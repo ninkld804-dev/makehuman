@@ -56,3 +56,5 @@ native/system/test/bin/
 # Node heap snapshots and fatal-error reports that the source launchers write to the repository root.
 /Heap.*.heapsnapshot
 /report.*.json
+apps/desktop-tauri/src-tauri/target/
+apps/desktop-tauri/src-tauri/gen/
