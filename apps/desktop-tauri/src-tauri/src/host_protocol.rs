@@ -44,6 +44,18 @@ pub fn is_owned_host_url(value: &str) -> bool {
         && url.fragment().is_none()
 }
 
+/// Whether `value` is a canonical 8-4-4-4-12 hex UUID with version 1-8 and an RFC variant (or nil/max), as zod's `z.uuid()`.
+fn is_uuid(value: &str) -> bool {
+    let groups: Vec<&str> = value.split('-').collect();
+    if groups.iter().map(|g| g.len()).collect::<Vec<_>>() != [8, 4, 4, 4, 12]
+        || !value.bytes().all(|b| b == b'-' || b.is_ascii_hexdigit()) { return false; }
+    let lower = value.to_ascii_lowercase();
+    if lower == "00000000-0000-0000-0000-000000000000" || lower == "ffffffff-ffff-ffff-ffff-ffffffffffff" { return true; }
+    let version = groups[2].as_bytes()[0];
+    let variant = groups[3].as_bytes()[0].to_ascii_lowercase();
+    (b'1'..=b'8').contains(&version) && matches!(variant, b'8' | b'9' | b'a' | b'b')
+}
+
 /// Parse and validate one newline-delimited JSON IPC line.
 ///
 /// Returns an error for malformed JSON, a missing or unknown `type`, or fields that fail the same checks
@@ -54,7 +66,7 @@ pub fn parse_host_message(line: &str) -> Result<HostEvent, String> {
     match kind {
         "starting" => {
             let run_id = message.get("runId").and_then(Value::as_str).ok_or("starting: runId must be text")?;
-            uuid::Uuid::parse_str(run_id).map_err(|_| "starting: runId must be a UUID".to_string())?;
+            if !is_uuid(run_id) { return Err("starting: runId must be a UUID".into()); }
             Ok(HostEvent::Starting { run_id: run_id.to_string() })
         }
         "shutdown-complete" => Ok(HostEvent::ShutdownComplete),

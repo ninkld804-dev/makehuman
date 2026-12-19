@@ -1,8 +1,11 @@
 //! The Node Host child process and its Node IPC channel.
 //!
-//! Mirrors `DesktopHostProcess` in `apps/desktop/src/host-process.ts` and `parent-authentication.ts`.
+//! Mirrors `apps/desktop/src/host-process.ts` and `apps/desktop/src/parent-authentication.ts`.
 //! Node's IPC channel is a bidirectional stream passed as file descriptor 3 (`NODE_CHANNEL_FD`) carrying
-//! newline-delimited JSON (`NODE_CHANNEL_SERIALIZATION_MODE=json`). Unix only.
+//! newline-delimited JSON (`NODE_CHANNEL_SERIALIZATION_MODE=json`). Unix only; Windows needs a named-pipe port.
+
+#[cfg(not(unix))]
+compile_error!("the Tauri shell Host IPC uses a Unix socketpair; the Windows named-pipe IPC port is not implemented");
 
 use crate::host_protocol::{parse_host_message, HostEvent};
 use crate::protocol::HostTarget;
@@ -12,8 +15,9 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
-use std::sync::Arc;
+use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::unix::OwnedWriteHalf;
@@ -22,6 +26,12 @@ use tokio::sync::{mpsc, Mutex};
 
 /// Most Host stderr kept for failure reports (`MAX_HOST_DIAGNOSTIC_CHARS`).
 const MAX_HOST_DIAGNOSTIC_BYTES: usize = 64 * 1024;
+/// Graceful shutdown wait before SIGTERM; mirrors `stop` in `apps/desktop/src/host-process.ts`.
+const GRACEFUL_STOP_TIMEOUT: Duration = Duration::from_secs(10);
+/// Wait after SIGTERM before SIGKILL; mirrors `stop` in `apps/desktop/src/host-process.ts`.
+const TERM_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+/// Wait after SIGKILL before reporting failure; mirrors `stop` in `apps/desktop/src/host-process.ts`.
+const KILL_STOP_TIMEOUT: Duration = Duration::from_secs(5);
 /// Descriptor number Node expects the channel on; matches `NODE_CHANNEL_FD`.
 const CHANNEL_FD: i32 = 3;
 
@@ -101,35 +111,51 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
         .stdout(Stdio::inherit())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
-    // SAFETY: only async-signal-safe `dup2` runs between fork and exec.
+    // SAFETY: only async-signal-safe `dup2` and `fcntl` run between fork and exec.
     unsafe {
         command.as_std_mut().pre_exec(move || {
-            if libc::dup2(child_fd, CHANNEL_FD) < 0 { return Err(std::io::Error::last_os_error()); }
+            if child_fd == CHANNEL_FD {
+                // The socketpair end is close-on-exec; dup2 onto itself would keep that flag.
+                let flags = libc::fcntl(child_fd, libc::F_GETFD);
+                if flags < 0 || libc::fcntl(child_fd, libc::F_SETFD, flags & !libc::FD_CLOEXEC) < 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+            } else if libc::dup2(child_fd, CHANNEL_FD) < 0 {
+                return Err(std::io::Error::last_os_error());
+            }
             Ok(())
         });
     }
     let mut child = command.spawn().map_err(|e| format!("dsh desktop host failed to start ({}): {e}", config.node.display()))?;
     drop(child_end);
+    let Some(pid) = child.id() else { return Err("dsh desktop host exited during startup".into()) };
+    let pid = pid as i32;
 
-    let std_stream = std::os::unix::net::UnixStream::from(parent_end);
-    std_stream.set_nonblocking(true).map_err(|e| e.to_string())?;
-    let stream = tokio::net::UnixStream::from_std(std_stream).map_err(|e| e.to_string())?;
+    // Everything fallible after the spawn is here so a failure kills the child before any task exists.
+    let stream = std::os::unix::net::UnixStream::from(parent_end);
+    let stream = stream.set_nonblocking(true).and_then(|()| tokio::net::UnixStream::from_std(stream));
+    let stream = match stream {
+        Ok(stream) => stream,
+        Err(e) => {
+            let _ = child.start_kill();
+            return Err(format!("host IPC channel setup failed: {e}"));
+        }
+    };
     let (read_half, write_half) = stream.into_split();
     let writer = Arc::new(Mutex::new(write_half));
     let (notice_tx, notice_rx) = mpsc::unbounded_channel();
     let (exit_tx, exit_rx) = tokio::sync::watch::channel(false);
 
-    let stderr_tail = Arc::new(std::sync::Mutex::new(Vec::<u8>::new()));
+    let stderr_tail = Arc::new(std::sync::Mutex::new(VecDeque::<u8>::new()));
     if let Some(mut stderr) = child.stderr.take() {
         let tail = stderr_tail.clone();
         tokio::spawn(async move {
             let mut buf = [0u8; 4096];
             while let Ok(n) = stderr.read(&mut buf).await {
                 if n == 0 { break; }
-                let mut t = tail.lock().expect("stderr lock");
-                t.extend_from_slice(&buf[..n]);
-                let over = t.len().saturating_sub(MAX_HOST_DIAGNOSTIC_BYTES);
-                t.drain(..over);
+                let mut t = tail.lock().unwrap_or_else(PoisonError::into_inner);
+                t.extend(&buf[..n]);
+                while t.len() > MAX_HOST_DIAGNOSTIC_BYTES { t.pop_front(); }
             }
         });
     }
@@ -145,8 +171,21 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
     tokio::spawn(async move {
         let mut lines = BufReader::new(read_half).lines();
         let mut delivered = false;
+        let mut ready_reported = false;
         let mut failed = false;
-        while let Ok(Some(line)) = lines.next_line().await {
+        loop {
+            let line = match lines.next_line().await {
+                Ok(Some(line)) => line,
+                outcome => {
+                    // EOF or a read error outside a requested stop leaves a Host the shell can no longer control.
+                    if !reader_stopping.load(Ordering::SeqCst) {
+                        let detail = match outcome { Err(e) => format!(": {e}"), _ => String::new() };
+                        let _ = reader_tx.send(HostNotice::Failed(format!("dsh desktop host IPC channel closed{detail}")));
+                        failed = true;
+                    }
+                    break;
+                }
+            };
             if line.trim().is_empty() { continue; }
             let event = match parse_host_message(&line) {
                 Ok(event) => event,
@@ -157,7 +196,7 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
                 }
             };
             match event {
-                HostEvent::Starting { .. } if !delivered && !reader_stopping.load(SeqCst) => {
+                HostEvent::Starting { .. } if !delivered && !reader_stopping.load(Ordering::SeqCst) => {
                     let payload = format!("{}\n", serde_json::json!({ "type": "desktop-auth", "secret": secret }));
                     // Write errors can echo the payload; report only a credential-free diagnostic.
                     if reader_writer.lock().await.write_all(payload.as_bytes()).await.is_err() {
@@ -174,13 +213,15 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
                         failed = true;
                         break;
                     }
-                    if !reader_stopping.load(SeqCst) {
+                    // Only the first `ready` navigates the page; later ones are ignored.
+                    if !ready_reported && !reader_stopping.load(Ordering::SeqCst) {
+                        ready_reported = true;
                         let target = HostTarget { url, cookie: format!("dsh-desktop-session={secret}") };
                         let _ = reader_tx.send(HostNotice::Ready { target });
                     }
                 }
                 HostEvent::ShutdownComplete => {
-                    if !reader_stopping.load(SeqCst) {
+                    if !reader_stopping.load(Ordering::SeqCst) {
                         let _ = reader_tx.send(HostNotice::Failed("dsh desktop host acknowledged an unrequested shutdown".into()));
                         failed = true;
                         break;
@@ -199,14 +240,14 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
     });
 
     // Process owner: delivers signals and reports an exit outside a requested stop.
-    let pid = child.id().ok_or("dsh desktop host exited during startup")? as i32;
     let watcher_stopping = stopping.clone();
     tokio::spawn(async move {
         loop {
             tokio::select! {
                 status = child.wait() => {
-                    if !watcher_stopping.load(SeqCst) {
-                        let tail = String::from_utf8_lossy(&stderr_tail.lock().expect("stderr lock")).trim().to_string();
+                    if !watcher_stopping.load(Ordering::SeqCst) {
+                        let tail: Vec<u8> = stderr_tail.lock().unwrap_or_else(PoisonError::into_inner).iter().copied().collect();
+                        let tail = String::from_utf8_lossy(&tail).trim().to_string();
                         let suffix = if tail.is_empty() { String::new() } else { format!(": {tail}") };
                         let message = match status.ok().and_then(|s| s.code()) {
                             Some(code) if code != 0 => format!("dsh desktop host exited with {code}{suffix}"),
@@ -231,6 +272,8 @@ pub fn spawn(config: &HostConfig) -> Result<(Host, mpsc::UnboundedReceiver<HostN
 impl Host {
     async fn exits_within(&self, limit: Duration) -> bool {
         let mut exited = self.exited.clone();
+        // The binding drops the `watch::Ref` temporary before `exited`; returning the expression directly does not borrow-check.
+        #[allow(clippy::let_and_return)]
         let reached = tokio::time::timeout(limit, exited.wait_for(|done| *done)).await.is_ok();
         reached
     }
@@ -238,13 +281,13 @@ impl Host {
     /// Request a graceful shutdown over IPC, then SIGTERM after 10 s and SIGKILL after 5 s more, as
     /// `DesktopHostProcess.stop` does. Fails when the Host survives SIGKILL for 5 s.
     pub async fn stop(&self) -> Result<(), String> {
-        self.stopping.store(true, SeqCst);
+        self.stopping.store(true, Ordering::SeqCst);
         let _ = self.writer.lock().await.write_all(b"{\"type\":\"shutdown\"}\n").await;
-        if self.exits_within(Duration::from_secs(10)).await { return Ok(()); }
+        if self.exits_within(GRACEFUL_STOP_TIMEOUT).await { return Ok(()); }
         let _ = self.signal_tx.send(libc::SIGTERM);
-        if self.exits_within(Duration::from_secs(5)).await { return Ok(()); }
+        if self.exits_within(TERM_STOP_TIMEOUT).await { return Ok(()); }
         let _ = self.signal_tx.send(libc::SIGKILL);
-        if self.exits_within(Duration::from_secs(5)).await { return Ok(()); }
+        if self.exits_within(KILL_STOP_TIMEOUT).await { return Ok(()); }
         Err("dsh desktop host did not exit after SIGKILL".into())
     }
 }
@@ -261,23 +304,44 @@ mod tests {
         ]);
     }
 
+    fn node_available() -> bool {
+        let found = std::process::Command::new("node").arg("--version").output().is_ok_and(|o| o.status.success());
+        if !found { eprintln!("skipped: `node` is not on PATH"); }
+        found
+    }
+
+    const RUN_ID: &str = "2f4b7e1c-0a8d-4c1e-9f7b-3a5d6c8e9f01";
+
+    /// Lay out a runtime directory whose Host entry is `script`, and spawn it.
+    fn spawn_stub(script: &str) -> (tempfile::TempDir, Host, mpsc::UnboundedReceiver<HostNotice>) {
+        let dir = tempfile::tempdir().unwrap();
+        let entry_dir = dir.path().join("rt/node_modules/@deepseek-ai/dsh-desktop-host/lib");
+        std::fs::create_dir_all(&entry_dir).unwrap();
+        std::fs::create_dir_all(dir.path().join("proj")).unwrap();
+        std::fs::write(entry_dir.join("index.js"), script).unwrap();
+        let config = HostConfig {
+            node: "node".into(), runtime_dir: dir.path().join("rt"), project_dir: dir.path().join("proj"), primary_runtime: String::new(),
+        };
+        let (host, notices) = spawn(&config).unwrap();
+        (dir, host, notices)
+    }
+
+    async fn next(notices: &mut mpsc::UnboundedReceiver<HostNotice>) -> HostNotice {
+        tokio::time::timeout(Duration::from_secs(10), notices.recv()).await.unwrap().unwrap()
+    }
+
     /// A stub Node script plays the Host: it announces `starting`, expects `desktop-auth`, then reports ready.
     #[tokio::test]
     async fn ipc_handshake_with_node_child() {
-        let dir = std::env::temp_dir().join(format!("dsh-tauri-host-{}", uuid::Uuid::new_v4()));
-        let entry_dir = dir.join("rt/node_modules/@deepseek-ai/dsh-desktop-host/lib");
-        std::fs::create_dir_all(&entry_dir).unwrap();
-        std::fs::create_dir_all(dir.join("proj")).unwrap();
-        std::fs::write(entry_dir.join("index.js"), r#"
-process.send({type:'starting', runId:'2f4b7e1c-0a8d-4c1e-9f7b-3a5d6c8e9f01'})
-process.on('message', m => {
-  if (m.type === 'desktop-auth' && m.secret) process.send({type:'ready', url:'http://127.0.0.1:1/', injections:[]})
-  if (m.type === 'shutdown') { process.send({type:'shutdown-complete'}); process.exit(0) }
-})
-"#).unwrap();
-        let config = HostConfig { node: "node".into(), runtime_dir: dir.join("rt"), project_dir: dir.join("proj"), primary_runtime: String::new() };
-        let (host, mut notices) = spawn(&config).unwrap();
-        match tokio::time::timeout(Duration::from_secs(10), notices.recv()).await.unwrap().unwrap() {
+        if !node_available() { return; }
+        let (_dir, host, mut notices) = spawn_stub(&format!(r#"
+process.send({{type:'starting', runId:'{RUN_ID}'}})
+process.on('message', m => {{
+  if (m.type === 'desktop-auth' && m.secret) process.send({{type:'ready', url:'http://127.0.0.1:1/', injections:[]}})
+  if (m.type === 'shutdown') {{ process.send({{type:'shutdown-complete'}}); process.exit(0) }}
+}})
+"#));
+        match next(&mut notices).await {
             HostNotice::Ready { target, .. } => {
                 assert_eq!(target.url, "http://127.0.0.1:1/");
                 assert!(target.cookie.starts_with("dsh-desktop-session="));
@@ -285,6 +349,47 @@ process.on('message', m => {
             other => panic!("{other:?}"),
         }
         host.stop().await.unwrap();
-        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Closing the IPC channel while the process keeps running fails the Host and terminates it.
+    #[tokio::test]
+    async fn ipc_eof_fails_and_kills_host() {
+        if !node_available() { return; }
+        let (_dir, host, mut notices) = spawn_stub(&format!(r#"
+process.send({{type:'starting', runId:'{RUN_ID}'}})
+process.on('message', m => {{ if (m.type === 'desktop-auth') process.disconnect() }})
+setInterval(() => {{}}, 1000)
+"#));
+        match next(&mut notices).await {
+            HostNotice::Failed(message) => assert!(message.contains("IPC channel closed"), "{message}"),
+            other => panic!("{other:?}"),
+        }
+        host.stop().await.unwrap();
+    }
+
+    /// A repeated `ready` is not reported again, so the page is not reloaded twice.
+    #[tokio::test]
+    async fn second_ready_is_ignored() {
+        if !node_available() { return; }
+        let (_dir, host, mut notices) = spawn_stub(&format!(r#"
+process.send({{type:'starting', runId:'{RUN_ID}'}})
+process.on('message', m => {{
+  if (m.type === 'desktop-auth') {{
+    process.send({{type:'ready', url:'http://127.0.0.1:1/'}})
+    process.send({{type:'ready', url:'http://127.0.0.1:2/'}})
+    process.send({{type:'fatal', message:'done'}})
+  }}
+}})
+setInterval(() => {{}}, 1000)
+"#));
+        match next(&mut notices).await {
+            HostNotice::Ready { target } => assert_eq!(target.url, "http://127.0.0.1:1/"),
+            other => panic!("{other:?}"),
+        }
+        match next(&mut notices).await {
+            HostNotice::Failed(message) => assert_eq!(message, "done"),
+            other => panic!("{other:?}"),
+        }
+        host.stop().await.unwrap();
     }
 }
