@@ -1,0 +1,100 @@
+/* The brand kit lockup in the welcome heading, and the product name in the introduction (wasdengine-onboarding.tsx). */
+
+.brand {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/*
+ * At 1em high the wordmark's capitals are as tall as the heading's (75 of the lockup's 105.88 units), and lowering the
+ * lockup by its 17.11 units below the wordmark puts the wordmark on the text baseline.
+ */
+.lockup {
+  display: inline-block;
+  width: auto;
+  height: 1em;
+  vertical-align: -0.1616em;
+}
+
+/* The product name beside the lockup, for assistive technology and copied text only. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The brand font ships 300, 400, and 500; 500 sets the name apart from the 300 introduction without a synthesized bold. */
+.name {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+/*
+ * The column of the setup of another agent, which another plugin fills (wasdengine-onboarding-agents.ts): DesktopOnboarding gives it the
+ * process step's centered layout with this narrower width and tighter gap, which fits a heading, the agents' logos, and
+ * a prompt box. The doubled class outranks the process step's width whichever sheet loads last.
+ */
+.agents.agents {
+  gap: 32px;
+  max-width: 720px;
+}
+
+/*
+ * The row of the step's action that DesktopOnboarding shows with `forwardInNavigation`: the box of the upstream sheet's
+ * `.navigation`, the row under the page, at Back's 32-pixel height, with the action at its right, where Skip was, and
+ * centered on Back's line. Clicks pass through the row to Back, which it covers.
+ */
+.forward {
+  pointer-events: none;
+  position: absolute;
+  bottom: clamp(24px, 7.61vh, 70px);
+  left: 50%;
+  width: min(calc(100% - 2 * var(--page-padding)), 1200px);
+  height: 32px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.forward > button {
+  pointer-events: auto;
+  min-width: 160px;
+}
+
+.forward > button[aria-disabled='true'] { cursor: wait; }
+
+/*
+ * The box of the welcome step's art that another plugin draws (wasdengine-onboarding-welcome-art.tsx): the page from 40
+ * pixels left of the copy column's right edge, where the column's text stays above it, to the page's right edge, and
+ * from under the strip that drags the window to the page's bottom edge.
+ */
+.welcomeArt {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  bottom: 0;
+  left: calc(clamp(64px, calc(41.667vw - 300px), 200px) + 480px);
+}
+
+/*
+ * The page area where that plugin may follow the pointer: the welcome page under the strip that drags the window. The
+ * plugin's element with this class declines the window drag there, and clicks pass through it to the page.
+ */
+.welcomePointerArea {
+  position: absolute;
+  inset: 52px 0 0;
+  pointer-events: none;
+}
+
+/* The With another agent card's logos (wasdengine-onboarding-workflow.tsx), in the place and height of the card's icon. */
+.agentLogos {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 40px;
+  margin-bottom: 12px;
+}

@@ -1,0 +1,1 @@
+{"run": "scene", "path": "res://wasd_smoke/smoke.tscn", "expect": ["SMOKE_PASS protonscatter"], "timeoutSeconds": 60, "webNotes": ["RenderingDevice", "particle trails"]}

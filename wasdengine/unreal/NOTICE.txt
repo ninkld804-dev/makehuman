@@ -1,0 +1,14 @@
+WASD Engine's build of Unreal Engine @UNREAL@
+
+This is a fork of Unreal Engine that WASD Engine maintains independently of Epic Games. WASD Engine's scripts made it
+from Epic's Unreal Engine @UNREAL@: they leave out what WASD Engine does not use and add a game program of their own.
+https://github.com/WASDEngine/WASD-Engine/tree/main/wasdengine/unreal describes how.
+
+All of it is Licensed Technology under the Unreal Engine End User License Agreement. You may use it, also the files in
+source form, such as the shaders, scripts, and build rules, only under the terms of that agreement, of which LICENSE.md
+in this folder is a copy: https://www.unrealengine.com/en-US/eula/unreal
+
+The licenses of the third-party software in it are in Engine/Source/ThirdParty/Licenses.
+
+Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal® Engine, Copyright 1998 - @YEAR@, Epic Games, Inc. All rights reserved.

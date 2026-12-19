@@ -1,0 +1,77 @@
+/*
+ * In the introduction's layout for short windows, whose cards these outgrow by the status line, the step starts higher,
+ * so that its cards end above the row of Back and Continue down to the window's smallest height of 600 px. The doubled
+ * class outranks the introduction's whichever sheet loads last.
+ */
+@media (max-height: 760px) {
+  .step.step {
+    top: calc(50% - 228px);
+    gap: 28px;
+  }
+}
+
+/* The introduction's cards leave room under their text; the status line takes it. */
+.card.card { padding-bottom: 32px; }
+
+.card[data-unsupported] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A tile in the size and colors of the one that the Godot logo's file draws in its 40 px box. */
+.icon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  margin: 1.5px;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #f2f4f7;
+}
+
+.status {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* The introduction marks its page as English in every language but Chinese, and sets its text there in the brand's font. */
+.status:lang(en) { font-family: var(--dsw-font-family-brand); }
+
+/*
+ * Epic's trademark notice, centered in the band between the window's bottom edge and the bottom edge of Continue, which
+ * is 44 pixels high on the 32 pixel row that the introduction places clamp(24px, 7.61vh, 70px) above that edge: two
+ * lines in windows from about 700 pixels wide, three in narrower ones, which still fit at the smallest height of 600
+ * pixels.
+ */
+.notice {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(100% - 2 * var(--page-padding)), 720px);
+  height: calc(clamp(24px, 7.61vh, 70px) - 6px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+}
+
+.notice:lang(en) { font-family: var(--dsw-font-family-brand); }
+
+.failed {
+  margin: 0;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}

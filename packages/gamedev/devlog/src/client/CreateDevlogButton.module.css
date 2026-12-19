@@ -1,0 +1,418 @@
+/* Create devlog button beside Export / Share, in the same WASD Engine purple: a compact control in the Session header,
+   and a 28px control in the New Session row and among a project's actions in the projects view. Its dialog lists the
+   devlog's entries as rows, each with a strip of clip previews, then the video's format and the notes; the list scrolls
+   inside the window. In the projects view its last button shows the prompt for the other agent instead. */
+
+.trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsh-wasd-release-fill, rgb(142 99 255 / 16%));
+  color: var(--dsh-wasd-release-label, #8e63ff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger[data-placement='newSession'],
+.trigger[data-placement='project'] {
+  height: 28px;
+  margin-right: 6px;
+  margin-left: 0;
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-sm);
+  font-size: 13px;
+  line-height: 28px;
+}
+
+/* Under a project's title in the projects view, whose row spaces its buttons. */
+.trigger[data-placement='project'] {
+  margin-right: 0;
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--dsh-wasd-release-fill-hover, rgb(142 99 255 / 26%));
+  }
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #8e63ff;
+  outline-offset: 1px;
+}
+
+.icon {
+  flex: none;
+}
+
+/* On the line of their own that a narrow Session header gives its actions (ui-conversation,
+   ConversationRoot.module.css), the button is as tall as the header's other controls. */
+@container (width <= 700px) {
+  .trigger[data-placement='header'] {
+    height: 28px;
+    margin-left: 0;
+    border-radius: var(--dsw-radius-sm);
+    line-height: 28px;
+  }
+}
+
+/* On a phone that line has no room for this label beside that of Export / Share. */
+@container (width <= 360px) {
+  .trigger[data-placement='header'] {
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+
+  .trigger[data-placement='header'] .triggerLabel {
+    display: none;
+  }
+}
+
+/* Wide enough for three clip previews in a row; as tall as the window allows, with the content scrolling. */
+.dialog {
+  width: min(600px, 100%);
+  max-height: 100%;
+}
+
+.content {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.label {
+  padding: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The list's heading: its name, how many entries are chosen, and the buttons that choose all or none. */
+.listHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.listActions {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #8e63ff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.link:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.link:focus-visible {
+  outline: 2px solid #8e63ff;
+  outline-offset: 1px;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One entry: its checkbox, title, and date on one line, its summary, then its clips. */
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-primary, rgb(127 127 127 / 30%));
+  border-radius: var(--dsw-radius-sm);
+}
+
+.entry[data-chosen] {
+  border-color: #8e63ff;
+  background: rgb(142 99 255 / 6%);
+}
+
+.entryHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--dsw-alias-brand-primary);
+  cursor: inherit;
+}
+
+.box:focus-visible,
+.clipBox:focus-visible,
+.radio:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.entryTitle {
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.badge {
+  flex: none;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-fill-secondary, rgb(127 127 127 / 12%));
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.summary {
+  margin: 0 0 0 24px;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry > .hint {
+  margin-left: 24px;
+}
+
+/* The clips: 16:9 previews in a wrapping row under the title, each with its checkbox in a corner. */
+.clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 24px;
+}
+
+.clip {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: 90px;
+  overflow: hidden;
+  border-radius: var(--dsw-radius-xs);
+  background: #000;
+  cursor: pointer;
+}
+
+.clip[data-missing] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.noPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 8px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.clipBox {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--dsw-alias-brand-primary);
+  cursor: inherit;
+}
+
+.formats {
+  display: flex;
+  gap: 8px;
+}
+
+.format {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-border-primary, rgb(127 127 127 / 30%));
+  border-radius: var(--dsw-radius-sm);
+  cursor: pointer;
+}
+
+.format[data-selected] {
+  border-color: #8e63ff;
+  background: rgb(142 99 255 / 8%);
+  box-shadow: inset 0 0 0 0.5px #8e63ff;
+}
+
+/* The native radio keeps the keyboard behavior of a radio group; the card shows the selection. */
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.format:has(.radio:focus-visible) {
+  outline: 2px solid #8e63ff;
+  outline-offset: 1px;
+}
+
+.formatName {
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.notes {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border: 0.5px solid var(--dsw-alias-border-primary, rgb(127 127 127 / 30%));
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.notes:focus-visible {
+  outline: 2px solid #8e63ff;
+  outline-offset: 0;
+}
+
+/* The prompt for the agent that builds the game, read-only and tall enough for its steps. */
+.prompt {
+  min-height: 240px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.notice {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.warning {
+  margin: 0;
+  color: var(--dsw-alias-label-warning, #d97706);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

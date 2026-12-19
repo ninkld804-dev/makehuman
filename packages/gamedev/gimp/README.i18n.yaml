@@ -1,0 +1,112 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/gimp/README.md
+/:
+  en: 4a5c6e6b489cf601
+  zh: 945c6176f9336ecf
+/deepseek-ai-dsh-gimp:
+  en: bd37034fc8c39aae
+  zh: 50ff9d462fa9cda9
+/deepseek-ai-dsh-gimp/summary:
+  en: 7c3a20f69b5c018a
+  zh: d0eb375eaa336d77
+/deepseek-ai-dsh-gimp/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 725b47765ee8f30b
+/deepseek-ai-dsh-gimp/use-this-package:
+  en: e57725fc932f85e7
+  zh: acf37f8bf8ad1e63
+/deepseek-ai-dsh-gimp/use-this-package/default-composition:
+  en: f39035e9d3fb3af9
+  zh: ca17208bf1c9f5cf
+/deepseek-ai-dsh-gimp/use-this-package/turn-the-tools-off-or-change-their-settings:
+  en: f86a474920d683ea
+  zh: 81f59388556dc269
+/deepseek-ai-dsh-gimp/use-this-package/configuration:
+  en: 85f3373407520145
+  zh: aa9dc961ec8ea29e
+/deepseek-ai-dsh-gimp/use-this-package/find-and-install-gimp-3:
+  en: 0a2cdb3f329fba1e
+  zh: df033f736dd78d1b
+/deepseek-ai-dsh-gimp/use-this-package/gimp-in-the-desktop-app:
+  en: 3d6e686f7f2da0a7
+  zh: e4ee2b12d557c94b
+/deepseek-ai-dsh-gimp/use-this-package/the-gimp-profile-and-the-first-start:
+  en: bbafb968309c667f
+  zh: 9af6c7a5fbc2c5c9
+/deepseek-ai-dsh-gimp/use-this-package/tools:
+  en: 86b4d78bfc8c3b0e
+  zh: 3958a3e5841dbe58
+/deepseek-ai-dsh-gimp/use-this-package/image-and-layer-ids:
+  en: e6f79801e053b676
+  zh: 9faa91b0de9a1d90
+/deepseek-ai-dsh-gimp/use-this-package/one-gimp-session-per-conversation:
+  en: 5c9e32afd73e0568
+  zh: 912874122ca18774
+/deepseek-ai-dsh-gimp/use-this-package/files-under-the-data-directory:
+  en: 3319c4ec8b20b7ec
+  zh: 32f4bccf52a10c3e
+/deepseek-ai-dsh-gimp/use-this-package/plugin-icon:
+  en: 862fba10b5337bd0
+  zh: a67dc8a8c37020be
+/deepseek-ai-dsh-gimp/understand-the-implementation:
+  en: 0645ec6f0aa3df41
+  zh: bab4a5054bfd737b
+/deepseek-ai-dsh-gimp/understand-the-implementation/verify-against-real-gimp:
+  en: 4b352fab29241d5b
+  zh: e9459c9f4d569b03
+/deepseek-ai-dsh-gimp/further-exploration:
+  en: 235991c684f2bd6a
+  zh: a7e0fb032da904c7
+/deepseek-ai-dsh-gimp/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-gimp/model-experience/gimp-tool-declarations:
+  en: a42c03874a7d4791
+  zh: 146ddead54e3757c
+/deepseek-ai-dsh-gimp/model-experience/gimp-tool-declarations/what-the-model-sees:
+  en: 8ef6e0c15218c320
+  zh: 4ca9b5aec2c04cdd
+/deepseek-ai-dsh-gimp/model-experience/gimp-tool-declarations/token-effect:
+  en: b2d200f16fc36d5c
+  zh: f282d1de901591b8
+/deepseek-ai-dsh-gimp/model-experience/gimp-tool-declarations/kv-cache-effect:
+  en: 7d25bb5a3db0f60b
+  zh: 918e8b5dc77d77ab
+/deepseek-ai-dsh-gimp/model-experience/server-instructions-in-the-system-prompt:
+  en: 8643a279f586bfd3
+  zh: 208bccd112725bde
+/deepseek-ai-dsh-gimp/model-experience/server-instructions-in-the-system-prompt/what-the-model-sees:
+  en: cbc0a24f3c88297d
+  zh: 69d650bb8ff6682c
+/deepseek-ai-dsh-gimp/model-experience/server-instructions-in-the-system-prompt/what-the-model-sees/gimp-server-instructions:
+  en: 38cdd51279bb3319
+  zh: 8d08bee94bbe0dab
+/deepseek-ai-dsh-gimp/model-experience/server-instructions-in-the-system-prompt/token-effect:
+  en: af78d1e57ae67a95
+  zh: 3707f14ce00b7205
+/deepseek-ai-dsh-gimp/model-experience/server-instructions-in-the-system-prompt/kv-cache-effect:
+  en: 457158b3658aae47
+  zh: b6a061d2499c0716
+/deepseek-ai-dsh-gimp/model-experience/tool-results-and-images:
+  en: 5120649c8c29354d
+  zh: 445a2b087d242747
+/deepseek-ai-dsh-gimp/model-experience/tool-results-and-images/what-the-model-sees:
+  en: e375c29649e0d2d9
+  zh: ad85901019137135
+/deepseek-ai-dsh-gimp/model-experience/tool-results-and-images/what-the-model-sees/gimp-installation-message-on-an-intel-mac:
+  en: e02b25268e7c9b5f
+  zh: 2859f6ab45ae5c80
+/deepseek-ai-dsh-gimp/model-experience/tool-results-and-images/token-effect:
+  en: 877f75727e3c9f8e
+  zh: 60a178afe841849f
+/deepseek-ai-dsh-gimp/model-experience/tool-results-and-images/kv-cache-effect:
+  en: 00af0e13a5a63f94
+  zh: d47c97c3223c19f5
+/deepseek-ai-dsh-gimp/known-limitations-and-deferred-work:
+  en: de6365e4ee7db067
+  zh: a662f9c8a3174c48
+/deepseek-ai-dsh-gimp/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

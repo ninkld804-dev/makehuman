@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Historial y copias de seguridad",
+    "description": "Guarda una versión de cada proyecto de juego en cada turno del agente y entre turnos, permite restaurar archivos o deshacer un turno desde la pestaña Historial y hace copias de seguridad de los juegos en tu cuenta para continuarlos en otro equipo."
+  }
+}

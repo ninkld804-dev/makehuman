@@ -1,0 +1,241 @@
+# Build the native extensions that WASD Multiplayer's desktop builds use (wasdengine/voice-extensions/BUILD.md):
+# TwoVoip for voice chat and webrtc-native for player-hosted lobbies, for macOS (universal) and Windows (x86_64), and
+# package them as one archive. When run on the default branch, publish the archive as the GitHub pre-release
+# wasd-native-<version>, whose manifest.json names the digest that the WASD plugins' voiceExtensionsSha256 default
+# then pins. A run on another branch builds and uploads a workflow artifact only. Runs on manual dispatch only.
+#
+# Actions are pinned to full commit SHAs (the release is noted beside each).
+name: Native game extensions
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Archive version; the release is tagged wasd-native-<version>
+        required: true
+        default: 1.0.0
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: wasd-native-extensions-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  SCONS_VERSION: 4.11.1
+  MESON_VERSION: 1.12.1
+  NINJA_VERSION: 1.13.2
+
+jobs:
+  check:
+    name: Check the build scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the build scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: wasdengine/voice-extensions
+
+      - name: Lint build.sh
+        run: |
+          bash -n wasdengine/voice-extensions/build.sh
+          (cd wasdengine/voice-extensions && shellcheck build.sh)
+
+      - name: Test package.py
+        run: python3 -B -I -m unittest discover --start-directory wasdengine/voice-extensions --pattern 'test_*.py' --verbose
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            runner: macos-26
+            platform: macos
+            only: all
+            artifact: native-macos
+          # TwoVoip builds with Visual Studio, as its own releases do.
+          - name: TwoVoip for Windows
+            runner: windows-2025
+            platform: windows
+            only: twovoip
+            artifact: native-windows-twovoip
+          # webrtc-native builds with MinGW-w64, as its own releases do.
+          - name: webrtc-native for Windows
+            runner: ubuntu-24.04
+            platform: windows
+            only: webrtc
+            mingw: true
+            artifact: native-windows-webrtc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the build scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: wasdengine/voice-extensions
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Install the build tools
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/tools"
+          packages=("scons==$SCONS_VERSION" "meson==$MESON_VERSION" "ninja==$NINJA_VERSION" cmake)
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            packages+=(pywin32)
+            echo "$RUNNER_TEMP/tools/Scripts" >>"$GITHUB_PATH"
+          else
+            echo "$RUNNER_TEMP/tools/bin" >>"$GITHUB_PATH"
+          fi
+          uv pip install --python "$RUNNER_TEMP/tools" "${packages[@]}"
+
+      - name: Install MinGW-w64
+        if: matrix.mingw
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+
+      - name: Set up Visual Studio
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # the commit that TwoVoip's own workflow pins
+        with:
+          arch: x64
+
+      - name: Build
+        run: >-
+          wasdengine/voice-extensions/build.sh --platform "${{ matrix.platform }}" --only "${{ matrix.only }}"
+          --out "$RUNNER_TEMP/native-out" --work "$RUNNER_TEMP/native-work" ${{ matrix.mingw && '--mingw' || '' }}
+
+      - name: Upload the libraries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ runner.temp }}/native-out/${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    name: Package the archive
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check out the build scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: wasdengine/voice-extensions
+
+      - name: Download the macOS libraries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-macos
+          path: ${{ runner.temp }}/inputs/macos/macos
+
+      - name: Download TwoVoip for Windows
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-windows-twovoip
+          path: ${{ runner.temp }}/inputs/windows-twovoip/windows
+
+      - name: Download webrtc-native for Windows
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-windows-webrtc
+          path: ${{ runner.temp }}/inputs/windows-webrtc/windows
+
+      - name: Package
+        run: |
+          inputs="$RUNNER_TEMP/inputs"
+          python3 -B -I wasdengine/voice-extensions/package.py --version "$VERSION" --require macos,windows \
+            --url-base "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/wasd-native-$VERSION" \
+            --out "$RUNNER_TEMP/native-dist" "$inputs/macos" "$inputs/windows-twovoip" "$inputs/windows-webrtc"
+          digest=$(jq -j .archive.sha256 "$RUNNER_TEMP/native-dist/manifest.json")
+          echo "Native extensions $VERSION: SHA-256 \`$digest\`" >>"$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/native-dist/manifest.json"
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-extensions
+          path: |
+            ${{ runner.temp }}/native-dist/wasd-native-*.zip
+            ${{ runner.temp }}/native-dist/manifest.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    name: Publish wasd-native-${{ inputs.version }}
+    needs: package
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Download the archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-extensions
+          path: ${{ runner.temp }}/release
+
+      # The release starts as a draft, which stays hidden until its assets are attached; publishing it creates the tag
+      # at this run's commit. A draft that an earlier failed run left is moved to this run's commit and its assets are
+      # replaced. A published release is never changed, because the WASD plugins pin the archive's digest. It is a
+      # pre-release, so it never becomes the repository's latest release, which serves the Desktop update feed.
+      - name: Create and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          release_dir="$RUNNER_TEMP/release"
+          tag="wasd-native-$VERSION"
+          digest=$(jq -j .archive.sha256 "$release_dir/manifest.json")
+          title="Native game extensions $VERSION"
+          notes="WASD Engine native game extensions $VERSION: TwoVoip, for voice chat, and webrtc-native, for player-hosted lobbies, for macOS (universal) and Windows (x86_64), which WASD Engine's multiplayer setup puts into player-hosted games and games with voice chat as addons/wasd_native. wasd-native-$VERSION.zip (SHA-256 $digest) holds them with their licenses; wasdengine/voice-extensions/BUILD.md describes the files. Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" != true ]; then
+              echo "::error::The release $tag is already published and must not change; dispatch a new version."
+              exit 1
+            fi
+            gh release edit "$tag" --target "$GITHUB_SHA"
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi
+          gh release upload "$tag" "$release_dir"/wasd-native-*.zip --clobber
+          gh release upload "$tag" "$release_dir/manifest.json" --clobber
+          gh release edit "$tag" --draft=false --prerelease --title "$title" --notes "$notes"

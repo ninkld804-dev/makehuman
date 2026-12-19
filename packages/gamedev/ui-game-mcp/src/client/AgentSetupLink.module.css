@@ -1,0 +1,95 @@
+/* The agent status row at the sidebar foot, in the geometry of the sidebar's panel rows: 32px tall in the wide column,
+   the 36x36 box of the other rail controls in the rail. The sidebar root defines the --dsh-sidebar-* properties. */
+.link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--dsh-sidebar-label-gap);
+  min-height: 32px;
+  margin: 0;
+  padding: 5px calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  box-sizing: border-box;
+  border: 0;
+  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  background-clip: padding-box;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.link:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.link[data-collapsed='true'] {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-inline: 0;
+  background-clip: border-box;
+}
+
+/* The state's icon: a green check while an agent is connected, amber prompts to reconnect or to set up an agent that
+   sent an earlier token again, and red when the server stopped. */
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.link[data-state='connected'] .icon {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.link[data-state='reconnect'] .icon,
+.link[data-state='outdated'] .icon {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.link[data-state='failed'] .icon {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.spinner {
+  animation: agent-link-spin 1s linear infinite;
+}
+
+@keyframes agent-link-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialog {
+  width: min(560px, 100%);
+}

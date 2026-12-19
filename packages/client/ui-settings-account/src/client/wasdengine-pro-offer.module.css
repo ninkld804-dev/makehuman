@@ -1,0 +1,71 @@
+/* WASD Engine's Pro offer at the sidebar foot (fork-owned; wasdengine/FORK.md lists the fork changes). In the wide
+   column it is a 32px button, the height of the sidebar's panel rows, or taller where its label wraps, inside the
+   sidebar's 3px paint inset, so its edges line up with the hover paint of the AI usage row below it. It takes that
+   row's purple, the brand mark's, as a tint behind purple words and a hairline around them. In the rail it is the
+   36x36 box of the other rail controls, with the sparkle in that purple. The sidebar root defines the --dsh-sidebar-*
+   properties. */
+.offer {
+  --offer-purple: light-dark(#8e63ff, #a585ff);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  border-radius: var(--dsw-radius-md);
+  background: color-mix(in srgb, var(--offer-purple) 14%, transparent);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) color-mix(in srgb, var(--offer-purple) 45%, transparent);
+  color: light-dark(#6a3fe0, #c2aaff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .offer:hover {
+    background-color: color-mix(in srgb, var(--offer-purple) 22%, transparent);
+  }
+}
+
+.offer:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.offer > svg {
+  flex: none;
+}
+
+.offer[data-collapsed='true'] {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-inline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--offer-purple);
+}
+
+@media (hover: hover) {
+  .offer[data-collapsed='true']:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* The longest labels, in French, German, and Russian, wrap to a second line in the narrowest sidebar. */
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

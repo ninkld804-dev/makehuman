@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Historique et sauvegardes",
+    "description": "Enregistre une version de chaque projet de jeu à chaque tour de l'agent et entre les tours, permet de restaurer des fichiers ou d'annuler un tour depuis l'onglet Historique, et sauvegarde les jeux sur votre compte pour les continuer sur un autre ordinateur."
+  }
+}

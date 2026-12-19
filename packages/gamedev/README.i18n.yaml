@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/README.md
+/:
+  en: 156e5035044eb684
+  zh: a1619d335979b301
+/game-development-tools:
+  en: 9fb1ccab0f774fde
+  zh: 8d89440760003efc
+/game-development-tools/summary:
+  en: c164aad131780e42
+  zh: c78de176a303c947
+/game-development-tools/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: a8a3dceee2c9e943
+/game-development-tools/packages:
+  en: 6644de0a586bdc3e
+  zh: c13f1293da350e7c
+/game-development-tools/related-documentation:
+  en: 2a4da623813989fe
+  zh: 62658b007348ea1b
+/game-development-tools/dev-note:
+  en: 5de1d6304e00c58f
+  zh: 8d8225361cfa29e5

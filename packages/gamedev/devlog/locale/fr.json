@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Journal de développement",
+    "description": "Permet à l'agent et aux agents connectés de tenir le journal de développement du jeu : une entrée datée dans DEVLOG.md pour chaque changement important, avec des vidéos des changements visibles à l'écran, pour créer des devlogs plus tard."
+  }
+}

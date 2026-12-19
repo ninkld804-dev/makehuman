@@ -1,0 +1,239 @@
+/* The launch page's controls: a bar under the page, in the app's colors, never taller than two inches; its content
+   scrolls past that. Rows wrap in a narrow pane. Before a release: a heading and the two ways to publish, each a button
+   over what it means. A live game: who can find it as two segments with Release a new version at the right, what the
+   choice means or what a change came to, and the latest version's builds, which wrap between builds. */
+.controls {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 2in;
+  overflow-y: auto;
+  padding: 8px 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.heading {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* The two ways to publish side by side, one over the other in a narrow pane. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 6px 12px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.notice,
+.status {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warning {
+  margin: 0;
+  color: var(--dsw-alias-state-warn-label);
+  overflow-wrap: anywhere;
+}
+
+/* Who can find it, then the two segments, then Release a new version at the right. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.label {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segments {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segment[data-selected] {
+  background: rgb(142 99 255 / 16%);
+  box-shadow: inset 0 0 0 0.5px #8e63ff;
+  color: var(--dsw-alias-label-primary);
+}
+
+.segment[data-selected] .segmentIcon {
+  color: #8e63ff;
+}
+
+.segment[data-disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .segment:not([data-selected], [data-disabled]):hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+/* The native radio keeps the keyboard behavior of a radio group; the segment shows the selection. */
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.segment:has(.radio:focus-visible) {
+  outline: 2px solid #8e63ff;
+  outline-offset: 1px;
+}
+
+.segmentIcon {
+  flex: none;
+}
+
+.release {
+  margin-left: auto;
+}
+
+/* What a change does to the link, with Cancel and the change's button at the right. */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--dsw-alias-card-fill);
+}
+
+.confirmText {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  overflow-wrap: anywhere;
+}
+
+.confirmButtons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* The latest version's number, then its builds as text that wraps between builds: the platform's mark, its name, and
+   where its download stands. */
+.builds {
+  margin: 0;
+}
+
+.version {
+  margin-right: 12px;
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.buildList {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.build {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin-right: 12px;
+  vertical-align: top;
+}
+
+.buildLogo {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.buildName {
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+}
+
+.buildState {
+  min-width: 0;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.build[data-status='flagged'] .buildState,
+.build[data-status='failed'] .buildState {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.spinner {
+  flex: none;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

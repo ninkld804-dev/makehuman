@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/game-assets/README.md
+/:
+  en: eff5934641a3369a
+  zh: d34d178b412a06e9
+/deepseek-ai-dsh-game-assets:
+  en: cbf08ce5e61b0e83
+  zh: 3955d09669a27d72
+/deepseek-ai-dsh-game-assets/summary:
+  en: d294330e628d1f9f
+  zh: 76092704322f73a3
+/deepseek-ai-dsh-game-assets/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-game-assets/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-game-assets/use-this-package/default-composition:
+  en: 0b1628550ea415c3
+  zh: 1953158f47383b4e
+/deepseek-ai-dsh-game-assets/use-this-package/the-tools:
+  en: ba6e1726084b4a0d
+  zh: a2910409587d917d
+/deepseek-ai-dsh-game-assets/use-this-package/reading-a-project-s-files:
+  en: 313a14d73236ae3f
+  zh: 595dbb5fd9f79630
+/deepseek-ai-dsh-game-assets/understand-the-implementation:
+  en: 20b3bbfe1ffb94c1
+  zh: ec5b297855e045c8
+/deepseek-ai-dsh-game-assets/further-exploration:
+  en: 991af19a717ed76d
+  zh: 655c20384c60bb02
+/deepseek-ai-dsh-game-assets/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-game-assets/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-game-assets/model-experience/tool-declarations/what-the-model-sees:
+  en: 7654274e7c94b15b
+  zh: ad90fac582ac5071
+/deepseek-ai-dsh-game-assets/model-experience/tool-declarations/token-effect:
+  en: 59e49bc6f38785ec
+  zh: f7405751f12031de
+/deepseek-ai-dsh-game-assets/model-experience/tool-declarations/kv-cache-effect:
+  en: 0c34b7e6e0e2f470
+  zh: 55ed30e870b00f33
+/deepseek-ai-dsh-game-assets/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-game-assets/model-experience/tool-results/what-the-model-sees:
+  en: 3eb84c5898087db6
+  zh: 6373a915eb9355cf
+/deepseek-ai-dsh-game-assets/model-experience/tool-results/token-effect:
+  en: 28736494c2251c20
+  zh: c54ee0b85408d62a
+/deepseek-ai-dsh-game-assets/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-game-assets/known-limitations-and-deferred-work:
+  en: 19d9ad4f96b7abfc
+  zh: 9a7b09455f249ab1
+/deepseek-ai-dsh-game-assets/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

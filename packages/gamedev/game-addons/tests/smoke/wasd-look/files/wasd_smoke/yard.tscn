@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/wasd_weather/weather_3d.gd" id="weather"]
+
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(6, 4)
+
+[sub_resource type="PrismMesh" id="wedge"]
+left_to_right = 0.1
+
+[node name="Yard" type="Node3D"]
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("weather")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 5, 0)
+light_energy = 8.0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor")
+
+[node name="Wedge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, 0)
+mesh = SubResource("wedge")
+
+[node name="Mirrored" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.5, 0)
+mesh = SubResource("wedge")

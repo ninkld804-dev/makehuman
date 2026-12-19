@@ -1,0 +1,3 @@
+#!/bin/sh
+# Unreal's packaging asks Xcode to wrap a game into an app, which WASD Engine does itself with the tools of macOS.
+exit 0

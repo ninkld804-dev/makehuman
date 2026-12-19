@@ -1,0 +1,115 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/game-addons/README.md
+/:
+  en: 1684dc3f1df5af81
+  zh: 64ce06bfcb30d216
+/deepseek-ai-dsh-game-addons:
+  en: 6c333a3071931b56
+  zh: 8d1ac4e994a9ef8b
+/deepseek-ai-dsh-game-addons/summary:
+  en: 9a7b7f2e0341090b
+  zh: b1821534db325378
+/deepseek-ai-dsh-game-addons/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-game-addons/use-this-package:
+  en: 8d0ec56d781944a7
+  zh: 48ecb4157e45d0a3
+/deepseek-ai-dsh-game-addons/use-this-package/default-composition:
+  en: d6bde8b2846dd383
+  zh: 00c1c71aa7f76fc8
+/deepseek-ai-dsh-game-addons/use-this-package/the-catalog:
+  en: 18a0003419816b52
+  zh: 8bbed022371137f8
+/deepseek-ai-dsh-game-addons/use-this-package/the-tool:
+  en: 180d8954c91c3437
+  zh: 6c03d1502cd0a2db
+/deepseek-ai-dsh-game-addons/use-this-package/when-the-agent-installs-one:
+  en: ce7e6eacadc8da6d
+  zh: c71387e67df8d054
+/deepseek-ai-dsh-game-addons/use-this-package/guides-as-skills:
+  en: b7a24a95f9f57d2b
+  zh: 4e2341f3b381a60a
+/deepseek-ai-dsh-game-addons/use-this-package/blender-add-ons:
+  en: 82f033d6ad8c1a0b
+  zh: 83b71a247e86f538
+/deepseek-ai-dsh-game-addons/use-this-package/the-add-ons-dialog:
+  en: 78c6a0d8148ac2f8
+  zh: c02e72c2c4e602c2
+/deepseek-ai-dsh-game-addons/use-this-package/the-pages-on-each-part-of-a-game:
+  en: 3034a81e702547a8
+  zh: 4b0e7ee09d78d434
+/deepseek-ai-dsh-game-addons/use-this-package/plugin-icon:
+  en: 1a073cb87733d4ed
+  zh: df636a87730c8e08
+/deepseek-ai-dsh-game-addons/understand-the-implementation:
+  en: dd5a5dfec55c0a0d
+  zh: 94c39a0b1d432b62
+/deepseek-ai-dsh-game-addons/further-exploration:
+  en: 0909e8ce888e818c
+  zh: e19620c54268dbd2
+/deepseek-ai-dsh-game-addons/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section:
+  en: c17d2aa0c515f8f3
+  zh: 36ec89a86841b76c
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section/what-the-model-sees:
+  en: a53e0b59cfc69969
+  zh: 718b677818cacacc
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section/what-the-model-sees/section-text:
+  en: 0f7724bcd908c288
+  zh: 7f4887b7d5255b7d
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section/what-the-model-sees/index-lines:
+  en: 83fe944263563488
+  zh: 72b59f1727c57e6f
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section/token-effect:
+  en: b6e28dc242077371
+  zh: 9f478fe81fa8d4d0
+/deepseek-ai-dsh-game-addons/model-experience/system-prompt-section/kv-cache-effect:
+  en: c947bcce0b285d78
+  zh: 4cb5e8863ad2c46a
+/deepseek-ai-dsh-game-addons/model-experience/tool-declaration:
+  en: 5ae2356d17bdfb07
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-game-addons/model-experience/tool-declaration/what-the-model-sees:
+  en: 93c84a47b4cfceda
+  zh: ca771a0c16d8b7a5
+/deepseek-ai-dsh-game-addons/model-experience/tool-declaration/token-effect:
+  en: 7769db74091862f2
+  zh: 797a3d144cc45fbe
+/deepseek-ai-dsh-game-addons/model-experience/tool-declaration/kv-cache-effect:
+  en: f9644afc85a6b1ee
+  zh: 4d65a72a2dbd24d2
+/deepseek-ai-dsh-game-addons/model-experience/guides:
+  en: eab38325a0616133
+  zh: 77c1c842bf8351b0
+/deepseek-ai-dsh-game-addons/model-experience/guides/what-the-model-sees:
+  en: f805ff60e95f656b
+  zh: 8a0b9d07d0b79fce
+/deepseek-ai-dsh-game-addons/model-experience/guides/token-effect:
+  en: 0749581f41a634ed
+  zh: 7cbea326248fb9df
+/deepseek-ai-dsh-game-addons/model-experience/guides/kv-cache-effect:
+  en: a6184766c78367f9
+  zh: 6dad64fb49df482d
+/deepseek-ai-dsh-game-addons/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-game-addons/model-experience/tool-results/what-the-model-sees:
+  en: 662b70930b4fedfe
+  zh: 7d2ac2a7235deca0
+/deepseek-ai-dsh-game-addons/model-experience/tool-results/token-effect:
+  en: 0ebc56e5b2206c6b
+  zh: dc6cde780537c2e2
+/deepseek-ai-dsh-game-addons/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9733aea1aad0b2df
+/deepseek-ai-dsh-game-addons/known-limitations-and-deferred-work:
+  en: 66b8767bab8ac6ac
+  zh: 14b8231482f401ef
+/deepseek-ai-dsh-game-addons/known-limitations-and-deferred-work/dev-note:
+  en: 0d2c717dd3bae17c
+  zh: f0f03ac445da3295

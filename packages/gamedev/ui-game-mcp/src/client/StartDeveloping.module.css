@@ -1,0 +1,206 @@
+/* Start developing's dialog (StartDeveloping.tsx): the choices that write the start of a prompt for the user's agent,
+   over the prompt and its steps (PromptFooter.module.css). */
+
+/* Wide enough for four picture cards in a row; the choices scroll, and the prompt under them stays in view. */
+.dialog {
+  width: min(760px, 100%);
+  max-height: 100%;
+}
+
+.content {
+  /* The choices scroll on the dialog's raised surface, so the scrollbar takes that level's colors. */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tabs {
+  align-self: flex-start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.advanced {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.choices,
+.follow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The cameras and art styles of a newly chosen dimension fade in. Only their opacity changes: an entrance that moved them
+   would overhang the scrolling choices while it plays and show their scrollbar. */
+.follow {
+  animation: start-follow 160ms ease-out both;
+}
+
+@keyframes start-follow {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Until a dimension is chosen, in place of the cameras and art styles that follow it. */
+.waiting {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--dsw-alias-border-l3);
+  border-radius: 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Floated, the legend lays out as the fieldset's first line rather than in its border. */
+.legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cards {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+/* A choice's option: its picture, name, and hint; the whole card is the radio button's label. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 6px 10px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 12px;
+  background: var(--dsw-alias-settings-card-fill);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--dsw-alias-border-l3);
+  }
+}
+
+.card[data-selected] {
+  border-color: #8e63ff;
+  background: rgb(142 99 255 / 8%);
+  box-shadow: 0 0 0 1px #8e63ff;
+}
+
+.card:has(.radio:focus-visible) {
+  outline: 2px solid #8e63ff;
+  outline-offset: 2px;
+}
+
+/* The radio button stays in the page for the keyboard and screen readers; the card shows its state. */
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: #121219;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: #8e63ff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.card[data-selected] .check {
+  opacity: 1;
+  transform: none;
+}
+
+.cardLabel {
+  padding: 0 4px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cardHint {
+  padding: 0 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .check {
+    transition: none;
+  }
+
+  .follow {
+    animation: none;
+  }
+}

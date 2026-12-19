@@ -1,0 +1,8 @@
+# WASDEngine Desktop Host overlay (fork-owned; wasdengine/FORK.md lists the fork
+# changes). It is the last patch layer of the dsh-desktop-host bundle, which the
+# Desktop profile composes after the Web bundles. It switches off upstream's
+# remote configuration retrieval, which sends the Harness home's anonymous id
+# and a digest of the account id to DeepSeek's configuration endpoint; nothing
+# in WASD Engine reads those settings.
+- id: remote-config
+  disabled: true

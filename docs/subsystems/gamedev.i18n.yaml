@@ -1,0 +1,91 @@
+# Bilingual-pair consistency record for gamedev.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/gamedev.md
+/game-tools:
+  en: 9a8e5719d466350e
+  zh: 552c9586da30cf18
+/game-tools/composition:
+  en: 63ea1b70b0c1ff0b
+  zh: 6b1e82001a5f0243
+/game-tools/application-mcp-servers:
+  en: bf67a2fcee63152f
+  zh: 1cf765880fe0e9b0
+/game-tools/application-mcp-servers/worker-protocol:
+  en: 558a20a91602cd47
+  zh: 6c83eb8a4e7d581e
+/game-tools/application-mcp-servers/supercollider-bridge:
+  en: ef15c45487e0b489
+  zh: bccbf8c78a2957f0
+/game-tools/game-engines:
+  en: 1f70366d3babb353
+  zh: 509b03ae818aedba
+/game-tools/godot-runs:
+  en: 06333e1b4a2bc93f
+  zh: aa67c04ea757d93d
+/game-tools/godot-runs/runtime-resolution:
+  en: 684f65b649e91a22
+  zh: 9fb068820458d0b6
+/game-tools/godot-runs/run-lifecycle:
+  en: f8b2db0b4e92692e
+  zh: 4ca78d4786e6cb16
+/game-tools/godot-runs/harness-protocol:
+  en: bb990f444d3ad4c9
+  zh: f38071e25dfb2b9e
+/game-tools/godot-runs/input-events:
+  en: a2e08aee269d223c
+  zh: 594aa42afc1b89ad
+/game-tools/godot-runs/logs:
+  en: fd211237716715cc
+  zh: acc89e8f78e96deb
+/game-tools/godot-runs/script-check:
+  en: b79fff5eadd29b29
+  zh: 3315350f812c5ebb
+/game-tools/process-limits:
+  en: ab354a93146ea393
+  zh: d46c80e84554055f
+/game-tools/frame-stream:
+  en: 35034219c719ee71
+  zh: 37cada3077509a3c
+/game-tools/game-tab:
+  en: b37e488d69d5c3a1
+  zh: 0ec2e17d52faeb85
+/game-tools/game-tools-tabs:
+  en: 3911cec21225a5f4
+  zh: df2b5737a0573936
+/game-tools/game-add-ons:
+  en: 095baf44e33c590f
+  zh: e94294125c2310e3
+/game-tools/assets-tab:
+  en: 893f3e9f28961588
+  zh: a78b8f8d65ca3461
+/game-tools/audio-tab-and-audio-tools:
+  en: 4ea922a363a1d091
+  zh: 168541eae31b4a27
+/game-tools/art-references:
+  en: f9e8ece8a7015811
+  zh: 747c12fe219e4512
+/game-tools/graphics-review:
+  en: 23a33bbb0126178e
+  zh: cb3e8d5bb3ab1376
+/game-tools/devlog:
+  en: c87fb26855690ddb
+  zh: 54bafd36b164f7c1
+/game-tools/project-history:
+  en: bfd7d25df8051750
+  zh: af26efff6bcf964d
+/game-tools/mcp-server-for-other-agents:
+  en: 53aa03bc8754a3ba
+  zh: abeb5b3d3cdc85e9
+/game-tools/agent-feedback-and-mcp-usage:
+  en: 69d7d2525fc46604
+  zh: c2fe9f77e9cf1dd1
+/game-tools/agent-s-browser:
+  en: f5bb3430cfa3433f
+  zh: 84102920f1c0753b
+/game-tools/video-preview:
+  en: 8a47f72dac0b10d6
+  zh: 31108460c9e79a6d
+/game-tools/remote-types:
+  en: eb12a6e5c2536efa
+  zh: 848df6f933cf9f81

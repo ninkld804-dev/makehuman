@@ -1,0 +1,270 @@
+/* The 2D view: the pannable stage with the picture on a transparency checkerboard, over the info and zoom bar. */
+.root {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.viewport:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: calc(-1 * var(--dsw-focus-ring-width));
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+  text-align: center;
+}
+
+/* Laid out at its scaled size from the stage's top left corner; the transform places it. The checkerboard stays at
+   screen size behind transparent pixels. */
+.picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  background-color: #fff;
+  background-image: conic-gradient(#e8e8e8 25%, transparent 0 50%, #e8e8e8 0 75%, transparent 0);
+  background-size: 16px 16px;
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l3);
+  transform-origin: 0 0;
+}
+
+:global(body[data-ds-dark-theme]) .picture {
+  background-color: #2a2a2c;
+  background-image: conic-gradient(#363639 25%, transparent 0 50%, #363639 0 75%, transparent 0);
+}
+
+/* Until the picture reports its size it is hidden, so it never shows at its natural size first. */
+.measuring {
+  visibility: hidden;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.bar {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 3px 6px 3px 10px;
+  background: var(--dsw-alias-bg-base);
+  border-top: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.info {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+  white-space: nowrap;
+}
+
+.infoItem {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.infoItem:not(:first-child)::before {
+  margin: 0 6px;
+  content: '·';
+}
+
+.tool,
+.percent {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  cursor: pointer;
+}
+
+.tool {
+  width: 26px;
+}
+
+.percent {
+  min-width: 48px;
+  padding: 0 4px;
+}
+
+@media (hover: hover) {
+  .tool:hover:not(:disabled),
+  .percent:hover {
+    color: var(--dsw-alias-label-primary);
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.tool:focus-visible,
+.percent:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: calc(-1 * var(--dsw-focus-ring-width));
+}
+
+.tool:disabled {
+  color: var(--dsw-alias-label-tertiary);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.tool[aria-pressed='true'] {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
+/* An animation frame always draws its pixels as squares; frames are mostly pixel art. */
+.frame {
+  image-rendering: pixelated;
+}
+
+/* The sprite grid over the still image, in the image's pixels; lines stay one screen pixel wide. */
+.grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.grid rect {
+  fill: none;
+  stroke: #ff40a0;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The playing animation's controls, and the sprite grid's fields, above the info bar. */
+.timeline,
+.gridBar {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 2px 6px;
+  background: var(--dsw-alias-bg-base);
+  border-top: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+.gridBar {
+  flex-wrap: wrap;
+}
+
+.scrubber {
+  flex: 1 1 auto;
+  min-width: 40px;
+  accent-color: var(--dsw-alias-state-business-primary);
+}
+
+.counter,
+.gridTitle {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gridTitle {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 600;
+}
+
+.gridField {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary);
+  font: var(--dsw-font-xxs-12);
+}
+
+.gridField input {
+  box-sizing: border-box;
+  width: 48px;
+  height: 22px;
+  padding: 0 4px;
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-xxs-12);
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+}
+
+.gridField input:focus-visible,
+.menuButton:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-alias-state-business-primary);
+  outline-offset: calc(-1 * var(--dsw-focus-ring-width));
+}
+
+.menuButton {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  max-width: 140px;
+  height: 26px;
+  padding: 0 6px;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+  background: transparent;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  cursor: pointer;
+}
+
+.menuLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .menuButton:hover {
+    color: var(--dsw-alias-label-primary);
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}

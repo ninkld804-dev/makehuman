@@ -1,0 +1,45 @@
+diff --git a/platform/web/js/libs/library_godot_audio.js b/platform/web/js/libs/library_godot_audio.js
+index fb3dce4..6be6e3a 100644
+--- a/platform/web/js/libs/library_godot_audio.js
++++ b/platform/web/js/libs/library_godot_audio.js
+@@ -532,11 +532,13 @@ function GodotSampleDriver(audioContext, positionWorkletPath) {
+ 		}
+ 	}
+ 	/**
++	 * Moves a bus as `AudioServer::move_bus()` moves it: in front of the bus that was at `toIndex`, or last for `-1`
++	 * and for the index after the last bus.
+ 	 * @param {number} fromIndex
+ 	 * @param {number} toIndex
+ 	 */
+ 	function moveBus(fromIndex, toIndex) {
+-		if (fromIndex < 1 || toIndex < 1) {
++		if (fromIndex < 1 || (toIndex < 1 && toIndex !== -1)) {
+ 			GodotRuntime.error('Invalid bus index, driver bug');
+ 			return;
+ 		}
+@@ -545,8 +547,13 @@ function GodotSampleDriver(audioContext, positionWorkletPath) {
+ 			return;
+ 		}
+ 		const newBuses = buses.filter((_, i) => i !== fromIndex);
+-		// Inserts at index.
+-		newBuses.splice(toIndex - 1, 0, movedBus);
++		if (toIndex === -1) {
++			newBuses.push(movedBus);
++		} else if (toIndex < fromIndex) {
++			newBuses.splice(toIndex, 0, movedBus);
++		} else {
++			newBuses.splice(toIndex - 1, 0, movedBus);
++		}
+ 		buses = newBuses;
+ 	}
+ 	/** @param {number} index */
+@@ -1028,7 +1035,8 @@ const _GodotAudioSampleDriver = {
+ 			return;
+ 		}
+ 		const bus = GodotAudio.sample_driver.getBus(p_index);
+-		if (!bus) {
++		if (!bus || p_index === 0) {
++			// Cannot send from an invalid bus, and the master bus always plays to the output, as `AudioServer` mixes it.
+ 			return;
+ 		}
+ 		let target = GodotAudio.sample_driver.getBus(p_send_index);

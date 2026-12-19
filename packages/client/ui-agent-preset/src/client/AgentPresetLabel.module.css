@@ -1,0 +1,47 @@
+/* Session-header agent-preset label: static chrome, never a control. */
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 180px;
+  padding: 0 2px 0 0;
+  height: 22px;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-fill-tsp-secondary);
+  font-size: 12px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon {
+  flex: none;
+}
+
+/* First sacrifice when the title row (the enclosing inline-size container)
+   runs out of width: the preset is passive chrome, so it yields before any
+   interactive header action loses its label. */
+@container (max-width: 540px) {
+  .label {
+    display: none;
+  }
+}
+
+/* WASD Engine: beside a game project's actions, for which the title row sets the
+   property (ui-conversation, ConversationRoot.module.css), the label yields
+   before any of theirs does. Every language but English and Chinese needs the
+   room earlier. */
+@container (540px < width <= 1230px) {
+  :global(html:not(:lang(en), :lang(zh))) .label {
+    display: var(--dsh-header-beside-actions-display, inline-flex);
+  }
+}
+
+@container (540px < width <= 1070px) {
+  .label {
+    display: var(--dsh-header-beside-actions-display, inline-flex);
+  }
+}

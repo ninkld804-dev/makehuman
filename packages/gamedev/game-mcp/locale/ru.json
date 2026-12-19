@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Подключение агентов",
+    "description": "Позволяет Claude Code, Codex и другим агентам на этом компьютере использовать инструменты Godot, Blender, GIMP и SuperCollider, а их игры идут в WASD Engine."
+  }
+}

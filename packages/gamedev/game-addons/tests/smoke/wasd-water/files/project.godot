@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+
+config/name="Add-on smoke"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

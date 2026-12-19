@@ -1,0 +1,919 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`gives connected agents the server instructions, then the wasd_model reference, then the note on their Blender sessions > session note 1`] = `"Agents connected through WASD Engine's MCP server, such as you, share one Blender session among themselves, apart from the sessions of WASD Engine's own conversations, so another connected agent can change its state between your calls. Agents that work at the same time, such as the subagents of one session, each get a Blender session of their own by passing session, a name such as their task, to every blender_* call, and project, the absolute path of the game project folder, to the first."`;
+
+exports[`keeps the instructions within 6100 characters and names every tool the server provides > instructions 1`] = `
+"Blender runs headless: no window, viewport, or screenshot. Paths are absolute. Put .glb files in the game project, under the folder that holds project.godot, and scripts and .blend files in a folder with an empty .gdignore file, such as assets/blend/, so Godot imports only the .glb files.
+
+Make models with build_models:
+1. Write one Python script for each model, starting with \`from wasd_model import *\`. A script makes shapes, gives them materials, sets parts and empties, and ends. It does not unwrap, bake, export, save, or render.
+2. Build in rounds: first the model most likely to go wrong, alone, then two or three models per call. Before each call, plan only its models; then write their scripts and call build_models with them and sheet set, such as <game project>/.wasdengine/sheets/props.png.
+3. Read the measurements (judge colors by the baked hex, not a picture's light) and the pictures, and use what they show in later scripts. Put fixed scripts in the next call, and earlier .glb files in sheet_with.
+4. Review the batch's sheet with graphics_review three times, fixing what each lists first and rebuilding those models.
+Give each model the parts, empties, and size its line in the plan names; name a difference in your reply, not in the plan. Do not build a model step by step with execute_python or write your own helper library, bake, or render code.
+
+Script rules: meters; -Y is the front (+Z in Godot), +Z is up, the ground is z=0; colors are linear (r, g, b) from 0 to 1 or '#rrggbb'; at is a shape's center, or the origin of a profile or outline; rot is degrees about X, Y, Z. A where function gets N x 3 arrays of positions in the model and of normals. Join the shapes that move together into one part, name it for the game, and set its pivot with part(): a prop's base, a leg's joint, a lid's hinge. Godot animates a model by rotating its named parts, so build a creature from parts that overlap at the joints, not a skeleton; realistic people come from the mpfb add-on in a session, with clips from universal-animation-library. empty() marks a point the game needs. A name ending in -colonly becomes only a collision shape in Godot; -col adds one. Faces of two shapes in one plane flicker and bake black: sink one into the other. Give name= to each material the game looks up; the others share one, named after the model. The import gives bpy, math, and np too. Scripts can import a shared style.py from their folder; options() changes only what it names.
+
+wasd_model (shapes take mat=material):
+- box(name, size, at, rot, bevel=None) cylinder(name, r, h, at, rot, r2=None, sides=16) sphere(name, r or (rx, ry, rz), at, rot, sides=16) rock(name, size, at, rot, seed): a rough stone.
+- lathe(name, [(radius, z), ...], at, rot, sides=24, staves=0): spun about Z: up the outside and down the inside is a vessel, back to the start a ring or shell; staves makes boards.
+- tube(name, points, radius or radii, sides=8) extrude(name, [(x, z), ...], depth, at, rot): an outline given depth along Y, centered on at.
+- blob(name, [ball(at, r or (rx, ry, rz), hole=False), *limb(points, radii)], res=0.02): a smooth body of merging balls.
+- blocks(name, (w, d, h), at, rot, rows=4, cols=3, sides=2, tile=False, holes=[(x0, z0, x1, z1)], mortar=None): coursed stones on the -Y and +Y faces (a wall), or with sides=4 on all four (a base, a pillar); holes are openings from the left bottom corner.
+- planks(name, size, n=4, at, rot, along='x'): boards running along along; the thinnest other side is their thickness.
+- scatter(name, on, piece, count, where=None, lean=0, toward=(0, 0, -1)): copies of piece (built upright anywhere, then used up) stood on the surface by its bottom: rivets, studs, pebbles.
+- tufts(name, on, count, length, comb=(0, 1, -0.6), clump=4, where=None): fur, bristles, a mane, lying toward comb; join it to on. Each costs 9 triangles; tufts get at most half of tris.
+- bevel(ob, width) smooth(ob, levels) shade(ob, angle) cut(ob, cutter) (uses cutter up) dent(ob, amount, size): bumps size m across, amount m deep. warp(ob, fn): fn maps points to new points.
+- join(name, [obs]) copy(ob, name, move, mirror=None): mirror='x' reflects across x=0.
+- material(kind, color=None, color2=None, scale=1, wear=0.3, dirt=0.5, rough=None, axis='z', name=None): kind is plain, stone, brick, mortar, wood, bark, iron, steel, brass, gold, leather, cloth, bone, fur, skin, meat, gel, or clay. color is the middle tone, or with color2 the dark and light tones; scale above 1 makes the pattern finer; wear marks edges, dirt creases; axis is the grain.
+- pbr(folder, scale=1, tint=None, axis=None, name=None): a Poly Haven or ambientCG texture set.
+- glow(kind, color, strength=5, name=None): 'embers' or 'flat', glowing in the game. eye(name, at, r, look, color, strength, mat_name='GlowEyes'): a glowing eyeball.
+- flat(color, rough=0.5, metal=0, alpha=1, name='Flat'): its own material, untextured; alpha below 1 for glass and liquids.
+- paint(ob, mat, where=None) tint(ob, color, where=None, amount=1): soot, a pale belly, moss; where='occluded' fills hollows. smoothstep(a, b, x) makes soft masks.
+- part(ob, pivot, parent=None) empty(name, at, parent=None)
+- options(density=512, tris=None, tile=None): pixels per meter; a triangle budget, shared by visible area (about 6,000 for a creature); a kit piece's repeat, 4 along x or (4, 4) on a grid.
+
+The other tools work on a Blender session, for rigs, animation, and changes to a downloaded model or a .blend: new_scene and open_blend replace the scene, import_file adds to it, scene_info and object_info inspect it, execute_python changes it (wasd_model's finish(glb, blend) finishes an unrigged model), render_preview shows it, render uses a scene camera, python_api checks API names, undo returns to a checkpoint, and save_blend, export_gltf, and export_file write files (unsaved work is lost when Blender restarts). run_script runs other batch jobs in new Blender processes; edit_video cuts clips into a video. Sessions are few: when done, save, then call close_session. build_models takes no session or project."
+`;
+
+exports[`pins the tool declarations > tool declarations 1`] = `
+[
+  {
+    "description": "Build 3D models from Python scripts and finish them, many at once. Each script runs in a new Blender process and only makes the model with the wasd_model library: shapes, materials, parts, and empties (the Blender guide lists the functions). The tool then finishes every model the same way: it bakes all materials into one texture atlas, keeps glowing materials with their strength, exports the .glb, saves the .blend, measures the model, and renders one picture of it: two views from above, one from eye height in torchlight, and a close-up. The result lists for each model its size, triangles, parts and empties with their positions, textures, and notes on what looks wrong, followed by the pictures. A script that fails reports its error and line, and the other models are still built. To change a model, edit its script and call this tool again with only that model. Set sheet to also get one picture of all the models, each in its own cell with its name and size, which is the picture to pass to graphics_review. This tool does not use or change the Blender session's scene.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "description": "The models, one script each.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "args": {
+                "description": "Arguments the script reads from sys.argv after "--".",
+                "items": {
+                  "maxLength": 4096,
+                  "type": "string",
+                },
+                "maxItems": 16,
+                "type": "array",
+              },
+              "blend": {
+                "description": "The .blend file to save; default: the script's path ending in .blend. The measurements go beside it as .json.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+              "glb": {
+                "description": "The .glb file to write; its name without .glb is the model's name.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+              "replace": {
+                "description": "Replace the model's .glb and .blend even when this tool did not write them or they changed since, such as a .blend rigged in a session (default false).",
+                "type": "boolean",
+              },
+              "script": {
+                "description": "The model's Python script.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+            },
+            "required": [
+              "script",
+              "glb",
+            ],
+            "type": "object",
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "type": "array",
+        },
+        "pictures": {
+          "description": "Return each model's picture (default true); false returns only the sheet.",
+          "type": "boolean",
+        },
+        "sheet": {
+          "description": "A .png file for one picture of all the models, each in its own cell; a file there is replaced.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "sheet_with": {
+          "description": ".glb files from earlier calls to show on the sheet too.",
+          "items": {
+            "description": "A .glb file.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 24,
+          "type": "array",
+        },
+        "timeout_seconds": {
+          "description": "Seconds one model may take before it is stopped (default 300).",
+          "maximum": 870,
+          "minimum": 10,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "models",
+      ],
+      "type": "object",
+    },
+    "name": "build_models",
+    "title": "Build models",
+  },
+  {
+    "description": "Summarize the open Blender scene as JSON: file path and unsaved changes, frame range, render settings, units, the collection tree, and up to 300 objects with location, rotation (radians), scale, dimensions, data, materials, modifiers, visibility, and evaluated triangle counts for meshes.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "name": "scene_info",
+    "title": "Scene summary",
+  },
+  {
+    "description": "Describe one object as JSON: local and world transforms, world bounding box, mesh statistics (vertices, faces, triangles before and after modifiers, UV maps, vertex groups, shape keys), modifiers with their settings, materials with node types, Principled BSDF inputs, and image textures, constraints, custom properties, and animation.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Exact object name.",
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+    "name": "object_info",
+    "title": "Object details",
+  },
+  {
+    "description": "Run Python in the Blender session. bpy, bmesh, mathutils, math, and json are imported, and names you define persist between calls until new_scene or open_blend replaces the scene. Assign \`result\` to return a value as JSON (vectors become lists, datablocks become {type, name}, integers beyond ±(2^53 − 1) strings of digits, other objects their repr). Printed output is returned, up to 20000 characters. An exception makes the call fail and returns its traceback. When the timeout expires, Blender restarts and unsaved changes are lost. Pass preview to see the result in the same call: after code that raises no exception, it renders the scene as render_preview does with those arguments, such as {"views": ["front", "iso"]}.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "Python source to run.",
+          "maxLength": 200000,
+          "minLength": 1,
+          "type": "string",
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "type": "boolean",
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "objects": {
+                  "description": "Objects to frame and show with their children; omit for the whole scene.",
+                  "items": {
+                    "maxLength": 255,
+                    "minLength": 1,
+                    "type": "string",
+                  },
+                  "maxItems": 300,
+                  "minItems": 1,
+                  "type": "array",
+                },
+                "shading": {
+                  "description": "solid (default) or material.",
+                  "enum": [
+                    "solid",
+                    "material",
+                  ],
+                  "type": "string",
+                },
+                "views": {
+                  "description": "Several directions in one image instead of view, such as ["front", "right", "top", "iso"], tiled left to right and top to bottom.",
+                  "items": {
+                    "enum": [
+                      "iso",
+                      "front",
+                      "back",
+                      "left",
+                      "right",
+                      "top",
+                    ],
+                    "type": "string",
+                  },
+                  "maxItems": 6,
+                  "minItems": 1,
+                  "type": "array",
+                },
+              },
+              "type": "object",
+            },
+          ],
+          "description": "A small preview after the code, as render_preview renders it, at 512 pixels a view in an image at most 768 pixels a side; true or {} renders the iso solid preview. For a closer look, call render_preview.",
+        },
+        "timeout_seconds": {
+          "description": "Seconds before Blender is stopped and restarted (default 600).",
+          "maximum": 870,
+          "minimum": 1,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "code",
+      ],
+      "type": "object",
+    },
+    "name": "execute_python",
+    "title": "Run Blender Python",
+  },
+  {
+    "description": "Replace the open scene with a new one, discarding unsaved changes, checkpoints, and the names that execute_python defined.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "empty": {
+          "description": "true (default) starts with no objects; false starts with Blender's default cube, camera, and light.",
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "name": "new_scene",
+    "title": "New scene",
+  },
+  {
+    "description": "Open a .blend file, replacing the open scene and discarding unsaved changes, checkpoints, and the names that execute_python defined. Scripts stored in the file do not run.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Absolute path of the .blend file.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "open_blend",
+    "title": "Open .blend file",
+  },
+  {
+    "description": "Save the scene as a .blend file. With path, save under that name (creating missing folders) and keep using it; without path, save the current file.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Absolute path ending in .blend; omit to save the current file.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "save_blend",
+    "title": "Save .blend file",
+  },
+  {
+    "description": "Import a file into the open scene by its extension: .glb or .gltf, .fbx, .obj, .stl, .ply, .usd, .usda, .usdc, .usdz, .abc, .svg, or .blend (appends every object). Returns the names of the new objects.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Absolute path of the file to import.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "import_file",
+    "title": "Import file",
+  },
+  {
+    "description": "Export glTF 2.0 for a game engine: .glb (one file) or .gltf (with .bin and texture files). Exports the current scene, or only the selection objects and their children, hidden ones included. Output is +Y up and never Draco-compressed; missing folders are created, and a file already at path is deleted first, so a failed export leaves none.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "animations": {
+          "description": "Export animations (default true).",
+          "type": "boolean",
+        },
+        "apply_modifiers": {
+          "description": "Apply modifiers to exported meshes. Default: true when an exported object has a modifier other than Armature. Applying drops the shape keys of every mesh that has a modifier, Armature included.",
+          "type": "boolean",
+        },
+        "format": {
+          "description": "GLB for .glb paths (default), GLTF_SEPARATE for .gltf paths.",
+          "enum": [
+            "GLB",
+            "GLTF_SEPARATE",
+          ],
+          "type": "string",
+        },
+        "path": {
+          "description": "Absolute output path ending in .glb or .gltf.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "selection": {
+          "description": "Objects to export with their children; omit to export the whole scene.",
+          "items": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 300,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "export_gltf",
+    "title": "Export glTF",
+  },
+  {
+    "description": "Export the scene, or only the selection objects and their children, hidden ones included, as FBX (.fbx), OBJ (.obj), STL (.stl), or USD (.usd, .usda, .usdc, .usdz). Missing folders are created, and a file already at path is deleted first, so a failed export leaves none. Use export_gltf for game-engine assets.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "description": "Output format.",
+          "enum": [
+            "fbx",
+            "obj",
+            "stl",
+            "usd",
+          ],
+          "type": "string",
+        },
+        "path": {
+          "description": "Absolute output path with the extension of the format.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "selection": {
+          "description": "Objects to export with their children; omit to export the whole scene.",
+          "items": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 300,
+          "minItems": 1,
+          "type": "array",
+        },
+      },
+      "required": [
+        "path",
+        "format",
+      ],
+      "type": "object",
+    },
+    "name": "export_file",
+    "title": "Export file",
+  },
+  {
+    "description": "Look at the scene: render an image from an orthographic camera framed on every renderable object, or on the listed objects and their children with other geometry hidden. solid (default) is fast flat shading with outlines in material base colors; material renders node materials and textures with EEVEE, lit by the scene lights (or a temporary sun when there are none). views shows several directions in one image. The scene, its camera, and its render settings are left unchanged.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "description": "Image height in pixels, of each view in views (default 768).",
+          "maximum": 1568,
+          "minimum": 64,
+          "type": "integer",
+        },
+        "objects": {
+          "description": "Objects to frame and show with their children; omit for the whole scene.",
+          "items": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string",
+          },
+          "maxItems": 300,
+          "minItems": 1,
+          "type": "array",
+        },
+        "shading": {
+          "description": "solid (default) or material.",
+          "enum": [
+            "solid",
+            "material",
+          ],
+          "type": "string",
+        },
+        "view": {
+          "description": "Viewing direction (default iso, from front-right-above). front looks along +Y; top looks down -Z.",
+          "enum": [
+            "iso",
+            "front",
+            "back",
+            "left",
+            "right",
+            "top",
+          ],
+          "type": "string",
+        },
+        "views": {
+          "description": "Several directions in one image instead of view, such as ["front", "right", "top", "iso"], tiled left to right and top to bottom.",
+          "items": {
+            "enum": [
+              "iso",
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+            ],
+            "type": "string",
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array",
+        },
+        "width": {
+          "description": "Image width in pixels, of each view in views (default 768).",
+          "maximum": 1568,
+          "minimum": 64,
+          "type": "integer",
+        },
+      },
+      "type": "object",
+    },
+    "name": "render_preview",
+    "title": "Preview render",
+  },
+  {
+    "description": "Render the scene from its camera, or from the named camera object, to a PNG file and show the image. Width, height, engine, and samples apply to this render only; omitted ones use the scene settings. Fails when the scene has no camera; use render_preview to look at a scene without one.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "camera": {
+          "description": "Camera object to render from instead of the scene camera.",
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string",
+        },
+        "engine": {
+          "description": "Render engine.",
+          "enum": [
+            "EEVEE",
+            "CYCLES",
+            "WORKBENCH",
+          ],
+          "type": "string",
+        },
+        "height": {
+          "description": "Output height in pixels.",
+          "maximum": 2048,
+          "minimum": 16,
+          "type": "integer",
+        },
+        "path": {
+          "description": "Absolute output path ending in .png; default: a new file under the Blender data folder.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "samples": {
+          "description": "Samples for EEVEE or CYCLES.",
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "timeout_seconds": {
+          "description": "Seconds before Blender is stopped and restarted, losing unsaved changes (default 600). CYCLES stops sampling early to finish in time.",
+          "maximum": 870,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "width": {
+          "description": "Output width in pixels.",
+          "maximum": 2048,
+          "minimum": 16,
+          "type": "integer",
+        },
+      },
+      "type": "object",
+    },
+    "name": "render",
+    "title": "Render",
+  },
+  {
+    "description": "Read Blender Python API documentation from the running Blender: a type (bpy.types.Object), a property or function (bpy.types.Object.location), also through other properties (bpy.types.Scene.render.engine), an operator (bpy.ops.mesh.primitive_cube_add) or operator module (bpy.ops.mesh), bpy.data and bpy.context members, or mathutils, bmesh, and bpy_extras names. Shows types, defaults, ranges, enum items, parameters, and descriptions for this Blender version.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "description": "Dotted API name, for example bpy.types.Mesh.from_pydata.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "identifier",
+      ],
+      "type": "object",
+    },
+    "name": "python_api",
+    "title": "Blender Python API",
+  },
+  {
+    "description": "Run a Python file in new headless Blender processes, as blender --background --factory-startup --python <file> -- <args> does, for batch work such as processing many assets or animations: each run is a Blender process of its own that starts from the default scene, or from blend, and ends with the script, apart from the scene of the other tools. The script reads its arguments from sys.argv after "--", imports wasd_addons as execute_python does, and writes result files to the folder that the WASD_OUTPUT_DIR environment variable names. Pass runs to run it several times at once with other arguments, as many at a time as this computer allows. The result gives each run's exit code, last output line, files, and folder, which keeps its output.log; for a single run, also the end of its output.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "description": "Arguments of a single run.",
+          "items": {
+            "maxLength": 4096,
+            "type": "string",
+          },
+          "maxItems": 256,
+          "type": "array",
+        },
+        "blend": {
+          "description": "Absolute path of a .blend file that each run opens before the script; default: Blender's default scene.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "runs": {
+          "description": "Runs at once, instead of args: one item per run.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "args": {
+                "description": "Arguments of this run.",
+                "items": {
+                  "maxLength": 4096,
+                  "type": "string",
+                },
+                "maxItems": 256,
+                "type": "array",
+              },
+              "name": {
+                "description": "Name of this run, which its folder carries.",
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string",
+              },
+            },
+            "type": "object",
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array",
+        },
+        "script": {
+          "description": "Absolute path of the .py file.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "timeout_seconds": {
+          "description": "Seconds each run may take before it is stopped (default 600); all runs of a call end within 870 seconds.",
+          "maximum": 870,
+          "minimum": 1,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "script",
+      ],
+      "type": "object",
+    },
+    "name": "run_script",
+    "title": "Run a Blender script",
+  },
+  {
+    "description": "Cut video clips (.mp4, .mov, .webm, .mkv, animated .gif), images (.png, .jpg, .webp), and color cards into an .mp4 video with titles, captions, narration, music, and sound effects (.mp3, .wav, .ogg, .flac, .m4a), in a Blender process of its own: for devlogs, trailers, and store videos. Audio is brought to even levels, music drops under narration, and captions also go to an .srt file beside the video. Returns the timeline and sheets of frames labeled with their times: the middle of each shot, or with draft, three of each, to see what clips hold before cutting them and to check an edit.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "burn_captions": {
+          "description": "Draw the captions into the picture, as vertical videos need. Default: false.",
+          "type": "boolean",
+        },
+        "draft": {
+          "description": "Check the edit and show three frames of each shot without rendering.",
+          "type": "boolean",
+        },
+        "duck_db": {
+          "description": "Decibels music drops under narration. Default: -12.",
+          "maximum": 0,
+          "minimum": -40,
+          "type": "number",
+        },
+        "fps": {
+          "description": "Default: 30.",
+          "maximum": 60,
+          "minimum": 12,
+          "type": "integer",
+        },
+        "height": {
+          "description": "Default: 1080; 1080x1920 is vertical.",
+          "maximum": 3840,
+          "minimum": 320,
+          "multipleOf": 2,
+          "type": "integer",
+        },
+        "music": {
+          "description": "Music; it fades in and out and drops under narration.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "description": "Video second it ends at. Default: the end.",
+                "exclusiveMinimum": 0,
+                "type": "number",
+              },
+              "file": {
+                "description": "Audio file.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+              "from": {
+                "description": "Second of the file to start from. Default: 0.",
+                "minimum": 0,
+                "type": "number",
+              },
+              "start": {
+                "description": "Video second it starts at. Default: 0.",
+                "minimum": 0,
+                "type": "number",
+              },
+              "volume_db": {
+                "description": "Decibels from its even level. Default: 0.",
+                "maximum": 12,
+                "minimum": -30,
+                "type": "number",
+              },
+            },
+            "required": [
+              "file",
+            ],
+            "type": "object",
+          },
+          "maxItems": 20,
+          "type": "array",
+        },
+        "narration_db": {
+          "description": "Decibels from narration's even level. Default: 0.",
+          "maximum": 12,
+          "minimum": -30,
+          "type": "number",
+        },
+        "output": {
+          "description": ".mp4 file to write; a file there is replaced.",
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string",
+        },
+        "scenes": {
+          "description": "Scenes in the order they play.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "caption": {
+                "description": "The narration's words as captions; without narration, across the scene.",
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string",
+              },
+              "label": {
+                "description": "Heading at the top left for the first 3.5 s, such as a feature's name.",
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string",
+              },
+              "narration": {
+                "description": "Voice-over audio file; it must end before the scene does.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+              "narration_delay": {
+                "description": "Seconds into the scene it starts. Default: 0.3.",
+                "maximum": 60,
+                "minimum": 0,
+                "type": "number",
+              },
+              "shots": {
+                "description": "Shown in order, with cuts.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "color": {
+                      "description": "Solid #rrggbb color instead of a file.",
+                      "pattern": "^#[0-9a-f]{6}$",
+                      "type": "string",
+                    },
+                    "file": {
+                      "description": "Video or image file.",
+                      "maxLength": 4096,
+                      "minLength": 1,
+                      "type": "string",
+                    },
+                    "fit": {
+                      "description": "fit (default) shows the whole picture, on a blurred copy where shapes differ; fill crops to cover.",
+                      "enum": [
+                        "fit",
+                        "fill",
+                      ],
+                      "type": "string",
+                    },
+                    "from": {
+                      "description": "Video: second of the file to start at. Default: 0.",
+                      "minimum": 0,
+                      "type": "number",
+                    },
+                    "seconds": {
+                      "description": "Image or color: seconds shown. Default: 3.",
+                      "maximum": 600,
+                      "minimum": 0.2,
+                      "type": "number",
+                    },
+                    "speed": {
+                      "description": "Video playback speed. Default: 1.",
+                      "maximum": 4,
+                      "minimum": 0.25,
+                      "type": "number",
+                    },
+                    "to": {
+                      "description": "Video: second of the file to end at. Default: its end.",
+                      "exclusiveMinimum": 0,
+                      "type": "number",
+                    },
+                    "zoom": {
+                      "description": "Slow push-in to this scale. Default: 1.",
+                      "maximum": 1.5,
+                      "minimum": 1,
+                      "type": "number",
+                    },
+                  },
+                  "type": "object",
+                },
+                "maxItems": 60,
+                "minItems": 1,
+                "type": "array",
+              },
+              "subtitle": {
+                "description": "Line under title.",
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string",
+              },
+              "title": {
+                "description": "Large centered title over the dimmed scene, as on an opening or end card.",
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string",
+              },
+              "transition": {
+                "description": "Into this scene: dissolve (default) crossfades 0.5 s, fade dips to black, cut. The first scene fades in unless it cuts.",
+                "enum": [
+                  "dissolve",
+                  "fade",
+                  "cut",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "shots",
+            ],
+            "type": "object",
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "type": "array",
+        },
+        "sounds": {
+          "description": "Sound effects.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "description": "Video second it plays at.",
+                "minimum": 0,
+                "type": "number",
+              },
+              "file": {
+                "description": "Audio file.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string",
+              },
+              "volume_db": {
+                "description": "Decibels from its even level. Default: 0.",
+                "maximum": 12,
+                "minimum": -30,
+                "type": "number",
+              },
+            },
+            "required": [
+              "file",
+              "at",
+            ],
+            "type": "object",
+          },
+          "maxItems": 200,
+          "type": "array",
+        },
+        "timeout_seconds": {
+          "description": "Render time limit (default 600).",
+          "maximum": 870,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "width": {
+          "description": "Default: 1920.",
+          "maximum": 3840,
+          "minimum": 320,
+          "multipleOf": 2,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "output",
+        "scenes",
+      ],
+      "type": "object",
+    },
+    "name": "edit_video",
+    "title": "Edit a video",
+  },
+  {
+    "description": "Remember the current scene state so undo can return to it. new_scene and open_blend clear checkpoints.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "name": "checkpoint",
+    "title": "Checkpoint",
+  },
+  {
+    "description": "Return the scene to the latest checkpoint, discarding changes made since. Calling undo again right away goes back one more checkpoint, down to the scene as it was opened or created; Blender keeps only its 32 most recent undo steps, so older checkpoints expire.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "name": "undo",
+    "title": "Undo",
+  },
+  {
+    "description": "Quit this Blender session once you have finished with it, so another agent can start one: this computer runs only a few at once. Save what you need first: the open scene, unsaved changes, checkpoints, and execute_python names are lost, also for every agent that shares this session. A later call starts a fresh Blender with its default scene.",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "name": "close_session",
+    "title": "Close session",
+  },
+]
+`;

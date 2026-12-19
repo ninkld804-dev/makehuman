@@ -1,0 +1,59 @@
+{
+  "id": "wasd-loading",
+  "title": "WASD Loading",
+  "host": "godot",
+  "version": "1.0.2",
+  "category": "interface",
+  "cue": "loading screen and shader warm-up that work in browsers",
+  "summary": "Scene changes behind a loading screen with a bar that moves, in Web builds too, and every shader compiled before play, so the first explosion or enemy does not stall the game.",
+  "useWhen": "The game has more than one scene, a level that takes over a second to load, or stalls or hitches the first time an effect, an enemy, or a new material shows: a Web build above all, where Godot's background loading freezes the page and each shader compiles the moment it is first drawn.",
+  "avoidWhen": "The whole game is one small scene that shows every effect, enemy, and material from its first frame. One scene that stalls at a first spawn still needs it: Godot loads run/main_scene without a warm-up, so start in a small boot or menu scene that changes to the level with WasdLoader.",
+  "tags": [
+    "loading",
+    "loading-screen",
+    "scene-change",
+    "shader",
+    "warm-up",
+    "stutter",
+    "freeze",
+    "web",
+    "progress",
+    "preload",
+    "interface",
+    "transition",
+    "change-scene",
+    "compile",
+    "precompile",
+    "compilation"
+  ],
+  "stages": [
+    "content",
+    "polish",
+    "ship"
+  ],
+  "license": "CC0-1.0",
+  "copyright": "WASD Engine contributors, dedicated to the public domain",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-loading",
+  "godot": {
+    "addonDir": "wasd_loading",
+    "overlay": [
+      "wasd-loading/addon"
+    ],
+    "autoloads": [
+      {
+        "name": "WasdLoader",
+        "path": "res://addons/wasd_loading/loader.gd"
+      }
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/loader-circle.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-15"
+  }
+}

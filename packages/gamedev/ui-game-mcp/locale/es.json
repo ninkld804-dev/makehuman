@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Panel de configuración de agentes",
+    "description": "Configura Claude Code, Codex u otro agente después de iniciar sesión, como último paso de la introducción de escritorio y en la sección Otros agentes de Ajustes, con los logotipos de los agentes y el prompt que conecta el agente, y abre la sesión cuyo juego inicia un agente conectado."
+  }
+}

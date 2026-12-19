@@ -1,0 +1,34 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "WASD Engine",
+	"Description": "Connects a game or a windowless editor to the WASD Engine app that started it. WASD Engine loads it with -PLUGIN=, so no project and no packaged game contains it.",
+	"Category": "Other",
+	"CreatedBy": "WASD Engine",
+	"CreatedByURL": "https://wasdengine.com",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "WasdEngine",
+			"Type": "UncookedOnly",
+			"LoadingPhase": "PostEngineInit",
+			"PlatformAllowList": ["Mac", "Win64"]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "AllToolsets",
+			"Enabled": true
+		},
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": true
+		}
+	]
+}

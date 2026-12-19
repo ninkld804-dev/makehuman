@@ -1,0 +1,39 @@
+/* Share card body below an answer, spaced as the shared card frame's own body: the frame's title and brief, a status
+   or problem line, and Not now, Private link, and Share on Explore at the end of the last row, wrapping on a narrow
+   column. */
+
+.body {
+  padding: 12px 20px 20px;
+}
+
+.status {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "rigify",
+  "title": "Rigify",
+  "host": "blender",
+  "version": "0.6.10",
+  "category": "characters",
+  "cue": "control rigs for humans and animals",
+  "summary": "Auto-rigging that ships with Blender: add a human or animal meta-rig, generate a control rig with DEF- deform bones, skin meshes to it.",
+  "useWhen": "A humanoid or animal mesh needs a skeleton, weights and animation in Blender before it goes to Godot as a skinned .glb, and a hand-built armature would take too long.",
+  "avoidWhen": "A prop with one or two moving parts, where a plain bpy armature is simpler, or a character that already has a rig, such as mpfb's humans. Clips for humanoids come from universal-animation-library instead of being animated by hand.",
+  "tags": [
+    "rigging",
+    "character",
+    "animation",
+    "3d",
+    "skeleton",
+    "armature",
+    "bones",
+    "skinning"
+  ],
+  "stages": [
+    "content"
+  ],
+  "license": "GPL-2.0-or-later",
+  "copyright": "Copyright 2010-2023 Blender Foundation",
+  "homepage": "https://docs.blender.org/manual/en/latest/addons/rigging/rigify/index.html",
+  "blender": {
+    "module": "rigify",
+    "kind": "core"
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/blender/blender/v5.2.3/release/datafiles/icons_svg/armature_data.svg",
+    "license": "GPL-3.0-only",
+    "copyright": "Copyright (C) Blender Authors"
+  },
+  "verified": {
+    "bpy": "5.3.1",
+    "date": "2026-12-13"
+  }
+}

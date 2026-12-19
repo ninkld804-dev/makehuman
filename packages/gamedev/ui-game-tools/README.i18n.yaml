@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/ui-game-tools/README.md
+/:
+  en: 8dcb0860c9041e84
+  zh: e62050bccff1d27b
+/deepseek-ai-dsh-client-ui-game-tools:
+  en: c6f2b42c20fe9654
+  zh: b5aa1546b3fc517e
+/deepseek-ai-dsh-client-ui-game-tools/summary:
+  en: 0a9e959ab8aa963d
+  zh: b7cf697600461530
+/deepseek-ai-dsh-client-ui-game-tools/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package:
+  en: 6350bfbb1bf9e5c6
+  zh: cae49ff2a7013bed
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package/default-composition:
+  en: 0af405b22dddbefe
+  zh: ceb22ce5e286f8c7
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package/reading-a-card:
+  en: 209a6a193a84bd21
+  zh: 52de43b7ebc0fa07
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package/the-switch:
+  en: 54d6d45ac594779d
+  zh: b9b89960f547aa29
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package/usage-reports:
+  en: 6afba848655d5205
+  zh: a8014994badd9b37
+/deepseek-ai-dsh-client-ui-game-tools/use-this-package/reading-again-and-failures:
+  en: 8716982b3dc174be
+  zh: 0521c42e8101240e
+/deepseek-ai-dsh-client-ui-game-tools/understand-the-implementation:
+  en: 103da7aaae866525
+  zh: 6c13b811233deaad
+/deepseek-ai-dsh-client-ui-game-tools/further-exploration:
+  en: 6b4aba9d5d03ae73
+  zh: c51066b37939e89c
+/deepseek-ai-dsh-client-ui-game-tools/model-experience:
+  en: 1cc0014a04f86887
+  zh: 6400876c4d3ec684
+/deepseek-ai-dsh-client-ui-game-tools/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/deepseek-ai-dsh-client-ui-game-tools/known-limitations-and-deferred-work:
+  en: 5c33bae004107bcb
+  zh: 38e919c65d51a16a
+/deepseek-ai-dsh-client-ui-game-tools/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

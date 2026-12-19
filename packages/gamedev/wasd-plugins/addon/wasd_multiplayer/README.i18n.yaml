@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/wasd-plugins/addon/wasd_multiplayer/README.md
+/wasd-multiplayer:
+  en: 441afa3c4e7a80ac
+  zh: 092d94c10ca0b27a
+/wasd-multiplayer/modes:
+  en: c162eda9887f6a52
+  zh: a88ebbbaf33d097a
+/wasd-multiplayer/use-it:
+  en: 606c502f61477efa
+  zh: 45b657fe59b3dde8
+/wasd-multiplayer/api:
+  en: bd634b136af2501b
+  zh: 2f135d1d5020ecaa
+/wasd-multiplayer/voice-chat:
+  en: b2802c601aeee8f7
+  zh: 9e48d22345828cf1
+/wasd-multiplayer/configuration:
+  en: c6d677605945fb99
+  zh: 48c66c27ac088cbd
+/wasd-multiplayer/test-runs:
+  en: 9669bdd410ea7d84
+  zh: 987291cbfc249ebc
+/wasd-multiplayer/known-limitations:
+  en: e840c99f89a3477c
+  zh: 1a96460d9517cdc0

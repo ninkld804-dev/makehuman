@@ -1,0 +1,71 @@
+/* The Play pill in the middle of a game project's tile in the projects view, over the tile's picture: the Play icon and
+   label in dark text on a white fill, so it reads over any clip. */
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 20px 0 16px;
+  border: none;
+  border-radius: 999px;
+  corner-shape: round;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  color: #121219;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.play[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .play:hover {
+    box-shadow: 0 6px 22px rgb(0 0 0 / 45%);
+    transform: scale(1.04);
+  }
+}
+
+.play:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 3px;
+}
+
+.spinner {
+  animation: playtest-spin 0.9s linear infinite;
+}
+
+@keyframes playtest-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Why the last Playtest did not start the game, below the button. */
+.failure {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: var(--dsw-radius-sm);
+  background: rgb(18 18 25 / 78%);
+  color: #ffb4ab;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}

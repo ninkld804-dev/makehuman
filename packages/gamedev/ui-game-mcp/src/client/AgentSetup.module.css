@@ -1,0 +1,252 @@
+/* The setup for another agent (AgentSetup.tsx): the Desktop introduction's setup step and the Other agents section. */
+
+/* The step's logos and prompt under the introduction's heading, which supplies the column and the heading styles. */
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+/* The section, in the column and heading styles of the other Settings sections. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.intro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* The agents' logos, each on a small white tile as on the website, so dark logos read on dark themes too. */
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step .logos {
+  justify-content: center;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.1), 0 4px 12px -6px rgb(0 0 0 / 0.4);
+}
+
+.logo img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  user-select: none;
+}
+
+/* OpenAI's file carries its required clear space, so it fills the tile to match the others' size. */
+.logo img[data-agent='chatgpt'] {
+  width: 36px;
+  height: 36px;
+}
+
+/* The Desktop introduction's With another agent card shows the tiles smaller, in one line (AgentLogoRow). */
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.56vw, 6px);
+}
+
+.logoRow .logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.logoRow .logo img {
+  width: 16px;
+  height: 16px;
+}
+
+.logoRow .logo img[data-agent='chatgpt'] {
+  width: 28px;
+  height: 28px;
+}
+
+/* The prompt, with the server's status and the copy button under it. */
+.box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 12px;
+  background: var(--dsw-alias-settings-card-fill);
+  overflow: hidden;
+}
+
+.prompt {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  resize: none;
+  user-select: text;
+}
+
+.prompt:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+}
+
+/* A box that fills its flex column, as beside the projects view's New game tile: the prompt takes the height that the
+   footer leaves, at least two lines, and scrolls. */
+.box[data-fill] {
+  flex-grow: 1;
+}
+
+.box[data-fill] .prompt {
+  flex: 1 1 0;
+  min-height: 60px;
+}
+
+.boxFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--dsw-font-family-brand);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.status[data-connected] {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.status[data-failed] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.copy {
+  flex: none;
+}
+
+.spinner {
+  flex: none;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
+/* How the user builds games, under the setup: two radio buttons, each with a title and a description. */
+.workflow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.workflowLegend {
+  float: left;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.workflowOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.workflow:disabled .workflowOption {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.workflowOption input {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--dsw-alias-state-business-primary);
+}
+
+.workflowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.workflowTitle {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.workflowDescription {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workflowFailed {
+  margin: 0;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 13px;
+  line-height: 20px;
+}

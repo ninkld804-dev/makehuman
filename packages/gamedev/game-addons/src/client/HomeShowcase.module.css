@@ -1,0 +1,43 @@
+/*
+ * The blank home's page (HomeShowcase.tsx). Outside the blank home the frame adds no box. On it, the frame is the one
+ * scrolling column under the Conversation's header: the Conversation's scroll body keeps at least 58% of the frame's
+ * height and centres the headline and the composer in it, so they sit above the middle, and the section follows.
+ */
+.frame {
+  display: contents;
+}
+
+.frame[data-game-addons-home] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* The scroll body grows with its content instead of scrolling, so the frame scrolls it with the section. The attribute
+   twice outranks the Conversation's rule that makes the scroll body of the blank home scroll. */
+.frame[data-game-addons-home] :global([data-conversation-scroll][data-conversation-scroll]) {
+  flex: none;
+  min-height: 58%;
+  overflow-y: visible;
+}
+
+/* The section's column, the container whose width its inset follows. */
+.column {
+  flex: none;
+  container-type: inline-size;
+  padding-bottom: 48px;
+}
+
+/* The section's text starts at the composer card's left edge, and at least 32px from the frame's sides; its row of
+   slides runs through this inset, `--dsh-game-projects-inset` as in the Your games view, to the frame's edges. The
+   Conversation's body publishes the card's width and the end inset that it centres the card beside. */
+.inset {
+  --dsh-game-projects-inset: max(
+    32px,
+    calc((100cqi - var(--dsh-chat-end-inset, 0px) - var(--dsh-composer-card-max-width, 912px)) / 2)
+  );
+  padding: 0 var(--dsh-game-projects-inset);
+}

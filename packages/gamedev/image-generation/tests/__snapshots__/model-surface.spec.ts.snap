@@ -1,0 +1,335 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins image_generate's description and parameters for a Session and for connected agents > connected declaration 1`] = `
+{
+  "description": "Make images with Google's Nano Banana 3 and save them as .png, .jpg, or .webp files: game art such as sprites, characters, items, icons, portraits, backgrounds, and tiles; UI art such as buttons, panels, frames, and HUD pieces; mockups and concept art; and textures for 3D models. Make every image of a set in one call: put each image in items, the look they share in style, and references in images. The tool makes 4 at a time and returns one numbered picture of them all, so never send one call per image. For a single image, pass prompt and path. Describe the subject, art style, view, lighting, and colors. transparent makes the background transparent, and width and height give the saved file its exact pixel size, so icons, sprites, and UI pieces need no GIMP. For a texture, ask for a flat, evenly lit, top-down texture without shadows, then make it seamless with GIMP. Judge the images from the picture in the result, and make again only those that fall short: the same call with those items, better prompts, and replace: true.",
+  "inputSchema": {
+    "properties": {
+      "aspect_ratio": {
+        "description": "Shape, width to height. Default: the shape closest to width and height when you pass them, else the shape of the first image, or 1:1 without images.",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9",
+          "1:4",
+          "4:1",
+          "1:8",
+          "8:1",
+        ],
+        "type": "string",
+      },
+      "folder": {
+        "description": "Absolute path of the folder that the items' paths are relative to.",
+        "type": "string",
+      },
+      "height": {
+        "description": "Exact pixel height of the saved file, with width.",
+        "type": "integer",
+      },
+      "images": {
+        "description": "Absolute paths of existing images, or of a folder to send every image in it, such as <game project>/references/icons. At most 14 with an item's own: images to edit, references to work from, or images whose character, object, or art style to match. Default: none.",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "items": {
+        "description": "The images of a set, at most 48, made in about 6 seconds an image: each with path and prompt, what this one image shows. An item may also set images, aspect_ratio, size, transparent, width, height, and margin for itself.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "aspect_ratio": {
+              "enum": [
+                "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
+                "4:5",
+                "5:4",
+                "9:16",
+                "16:9",
+                "21:9",
+                "1:4",
+                "4:1",
+                "1:8",
+                "8:1",
+              ],
+              "type": "string",
+            },
+            "height": {
+              "type": "integer",
+            },
+            "images": {
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
+            },
+            "margin": {
+              "type": "integer",
+            },
+            "path": {
+              "description": "File to write, relative to folder, or absolute without it. Ends in .png, .jpg, .jpeg, or .webp.",
+              "type": "string",
+            },
+            "prompt": {
+              "description": "What this image shows.",
+              "type": "string",
+            },
+            "size": {
+              "enum": [
+                "1K",
+                "2K",
+                "4K",
+              ],
+              "type": "string",
+            },
+            "transparent": {
+              "type": "boolean",
+            },
+            "width": {
+              "type": "integer",
+            },
+          },
+          "required": [
+            "path",
+            "prompt",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "margin": {
+        "description": "Transparent pixels left around fitted art. Default: 4% to 8% of the smaller side, more for compact shapes, so a set looks even; pass 0 for art that touches the edges, such as a panel.",
+        "type": "integer",
+      },
+      "match_first": {
+        "description": "Make the first item alone, then send it with every other item as the art style to match, so a set shares one look. Default: false.",
+        "type": "boolean",
+      },
+      "path": {
+        "description": "For a single image: absolute path of the file to write, such as <game project>/art/items/potion.png. Ends in .png, .jpg, .jpeg, or .webp.",
+        "type": "string",
+      },
+      "prompt": {
+        "description": "For a single image: what to make, or what to change in the images. With style, at most 10000 characters.",
+        "type": "string",
+      },
+      "replace": {
+        "description": "Overwrite files that exist. Default: false.",
+        "type": "boolean",
+      },
+      "sheet": {
+        "description": "Absolute path of a new .jpg file for the picture of the set, such as <game project>/.wasdengine/sheets/icons-1.jpg, which Godot leaves out of the game; graphics_review takes it as image. Default: a new file in .wasdengine/sheets of the game project that holds the images, else in WASD Engine's data folder; the result names it.",
+        "type": "string",
+      },
+      "sheet_color": {
+        "description": "Color behind the images in the picture, as #rrggbb, such as the game's panel color. Default: a gray checkerboard.",
+        "type": "string",
+      },
+      "sheet_small": {
+        "description": "Also draw each image at this many pixels, from 16 to 128: the size the game shows it at. Default: none.",
+        "type": "integer",
+      },
+      "size": {
+        "description": "1K (about 1 megapixel), 2K (about 4), or 4K (about 16). Default: 1K.",
+        "enum": [
+          "1K",
+          "2K",
+          "4K",
+        ],
+        "type": "string",
+      },
+      "style": {
+        "description": "Text put before every prompt: the art style, view, lighting, framing, and what to leave out. Write it once here, not in each item.",
+        "type": "string",
+      },
+      "transparent": {
+        "description": "Make the image with a transparent background, saved as .png or .webp; with width and height, the tool trims it to the art. Default: false.",
+        "type": "boolean",
+      },
+      "width": {
+        "description": "Exact pixel width of the saved file, from 16 to 4096, with height. Transparent art is scaled to fit inside and centered; any other image is cropped around its center to that shape and scaled. Default: as generated.",
+        "type": "integer",
+      },
+    },
+    "type": "object",
+  },
+  "name": "image_generate",
+}
+`;
+
+exports[`pins image_generate's description and parameters for a Session and for connected agents > session declaration 1`] = `
+{
+  "description": "Make images with Google's Nano Banana 3 and save them as .png, .jpg, or .webp files: game art such as sprites, characters, items, icons, portraits, backgrounds, and tiles; UI art such as buttons, panels, frames, and HUD pieces; mockups and concept art; and textures for 3D models. Make every image of a set in one call: put each image in items, the look they share in style, and references in images. The tool makes 4 at a time and returns one numbered picture of them all, so never send one call per image. For a single image, pass prompt and path. Describe the subject, art style, view, lighting, and colors. transparent makes the background transparent, and width and height give the saved file its exact pixel size, so icons, sprites, and UI pieces need no GIMP. For a texture, ask for a flat, evenly lit, top-down texture without shadows, then make it seamless with GIMP. Judge the images from the picture in the result, and make again only those that fall short: the same call with those items, better prompts, and replace: true.",
+  "name": "image_generate",
+  "parameters": {
+    "properties": {
+      "aspect_ratio": {
+        "description": "Shape, width to height. Default: the shape closest to width and height when you pass them, else the shape of the first image, or 1:1 without images.",
+        "enum": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9",
+          "1:4",
+          "4:1",
+          "1:8",
+          "8:1",
+        ],
+        "type": "string",
+      },
+      "folder": {
+        "description": "Folder that the items' paths start from, relative to the working directory, such as assets/icons.",
+        "type": "string",
+      },
+      "height": {
+        "description": "Exact pixel height of the saved file, with width.",
+        "type": "integer",
+      },
+      "images": {
+        "description": "Paths of existing images, or of a folder to send every image in it, relative to the working directory, such as references/icons. At most 14 with an item's own: images to edit, references to work from, or images whose character, object, or art style to match. Default: none.",
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "items": {
+        "description": "The images of a set, at most 48, made in about 6 seconds an image: each with path and prompt, what this one image shows. An item may also set images, aspect_ratio, size, transparent, width, height, and margin for itself.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "aspect_ratio": {
+              "enum": [
+                "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
+                "4:5",
+                "5:4",
+                "9:16",
+                "16:9",
+                "21:9",
+                "1:4",
+                "4:1",
+                "1:8",
+                "8:1",
+              ],
+              "type": "string",
+            },
+            "height": {
+              "type": "integer",
+            },
+            "images": {
+              "items": {
+                "type": "string",
+              },
+              "type": "array",
+            },
+            "margin": {
+              "type": "integer",
+            },
+            "path": {
+              "description": "File to write, relative to folder, or to the working directory without it. Ends in .png, .jpg, .jpeg, or .webp.",
+              "type": "string",
+            },
+            "prompt": {
+              "description": "What this image shows.",
+              "type": "string",
+            },
+            "size": {
+              "enum": [
+                "1K",
+                "2K",
+                "4K",
+              ],
+              "type": "string",
+            },
+            "transparent": {
+              "type": "boolean",
+            },
+            "width": {
+              "type": "integer",
+            },
+          },
+          "required": [
+            "path",
+            "prompt",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "margin": {
+        "description": "Transparent pixels left around fitted art. Default: 4% to 8% of the smaller side, more for compact shapes, so a set looks even; pass 0 for art that touches the edges, such as a panel.",
+        "type": "integer",
+      },
+      "match_first": {
+        "description": "Make the first item alone, then send it with every other item as the art style to match, so a set shares one look. Default: false.",
+        "type": "boolean",
+      },
+      "path": {
+        "description": "For a single image: path of the file to write, relative to the working directory, such as art/items/potion.png. Ends in .png, .jpg, .jpeg, or .webp.",
+        "type": "string",
+      },
+      "prompt": {
+        "description": "For a single image: what to make, or what to change in the images. With style, at most 10000 characters.",
+        "type": "string",
+      },
+      "replace": {
+        "description": "Overwrite files that exist. Default: false.",
+        "type": "boolean",
+      },
+      "sheet": {
+        "description": "Path of a new .jpg file for the picture of the set, relative to the working directory, such as .wasdengine/sheets/icons-1.jpg, which Godot leaves out of the game; graphics_review takes it as image. Default: a new file in .wasdengine/sheets of the game project that holds the images, else in WASD Engine's data folder; the result names it.",
+        "type": "string",
+      },
+      "sheet_color": {
+        "description": "Color behind the images in the picture, as #rrggbb, such as the game's panel color. Default: a gray checkerboard.",
+        "type": "string",
+      },
+      "sheet_small": {
+        "description": "Also draw each image at this many pixels, from 16 to 128: the size the game shows it at. Default: none.",
+        "type": "integer",
+      },
+      "size": {
+        "description": "1K (about 1 megapixel), 2K (about 4), or 4K (about 16). Default: 1K.",
+        "enum": [
+          "1K",
+          "2K",
+          "4K",
+        ],
+        "type": "string",
+      },
+      "style": {
+        "description": "Text put before every prompt: the art style, view, lighting, framing, and what to leave out. Write it once here, not in each item.",
+        "type": "string",
+      },
+      "transparent": {
+        "description": "Make the image with a transparent background, saved as .png or .webp; with width and height, the tool trims it to the art. Default: false.",
+        "type": "boolean",
+      },
+      "width": {
+        "description": "Exact pixel width of the saved file, from 16 to 4096, with height. Transparent art is scaled to fit inside and centered; any other image is cropped around its center to that shape and scaled. Default: as generated.",
+        "type": "integer",
+      },
+    },
+    "type": "object",
+  },
+}
+`;

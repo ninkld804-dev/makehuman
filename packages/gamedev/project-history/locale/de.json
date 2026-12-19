@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Verlauf und Sicherungen",
+    "description": "Speichert bei jedem Zug des Agenten und zwischen den Zügen eine Version jedes Spielprojekts, stellt im Tab Verlauf Dateien wieder her oder macht einen Zug rückgängig und sichert Spiele in deinem Konto, damit du sie auf einem anderen Computer fortsetzen kannst."
+  }
+}

@@ -1,0 +1,1 @@
+{ "run": "render", "path": "res://wasd_smoke/smoke.tscn", "with": ["wasd-weather"], "prepare": { "path": "res://addons/wasd_look/bake.gd", "args": ["res://wasd_smoke/yard.tscn", "res://wasd_smoke/yard_polished.scn", "0.1"] }, "expect": ["SMOKE_PASS wasd-look"], "timeoutSeconds": 240, "webNotes": ["FogVolume"] }

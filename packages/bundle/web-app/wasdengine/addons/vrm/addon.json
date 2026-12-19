@@ -1,0 +1,37 @@
+{
+  "id": "vrm",
+  "title": "VRM Add-on for Blender",
+  "host": "blender",
+  "version": "4.10.5",
+  "category": "characters",
+  "cue": "import and export VRM avatars",
+  "summary": "Imports and exports VRM 0.x and 1.0 humanoid avatars (.vrm): humanoid bone mapping, metadata, expressions, spring bones and MToon materials.",
+  "useWhen": "The game or its tools use VRM avatars (VRoid-style characters): read .vrm files into Blender to fix or convert them to .glb, or turn a rigged humanoid into a .vrm.",
+  "avoidWhen": "Godot only needs a skinned .glb: export glTF directly; VRM adds nothing unless something expects .vrm files.",
+  "tags": [
+    "character",
+    "import",
+    "rigging",
+    "3d"
+  ],
+  "stages": [
+    "content"
+  ],
+  "license": "MIT OR GPL-3.0-or-later",
+  "copyright": "2020 Isamu Mogi, 2018 iCyP",
+  "homepage": "https://vrm-addon-for-blender.info",
+  "archive": {
+    "url": "https://extensions.blender.org/download/sha256:5f0dd6a277f33961cc453ca401d36ae99272f6bcd06994e8c375d2b922b44bf1/add-on-vrm-v4.10.5.zip",
+    "sha256": "5f0dd6a277f33961cc453ca401d36ae99272f6bcd06994e8c375d2b922b44bf1",
+    "bytes": 1649936,
+    "root": ""
+  },
+  "blender": {
+    "module": "vrm",
+    "kind": "extension"
+  },
+  "verified": {
+    "bpy": "5.3.1",
+    "date": "2026-12-13"
+  }
+}

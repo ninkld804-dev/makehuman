@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/git-runtime/README.md
+/:
+  en: 80a52c27e18f8913
+  zh: d742a173a7a7e9b6
+/deepseek-ai-dsh-git-runtime:
+  en: bb65b9adee3ba8a4
+  zh: 04601a7cb07717a6
+/deepseek-ai-dsh-git-runtime/summary:
+  en: 693f82726a31e459
+  zh: c3ba262c6577c5e4
+/deepseek-ai-dsh-git-runtime/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 364c80ee00a374ff
+/deepseek-ai-dsh-git-runtime/use-this-package:
+  en: 53eee9a1332e2bc5
+  zh: ed4ad14c697e94b8
+/deepseek-ai-dsh-git-runtime/use-this-package/find-a-git:
+  en: 980ccc39616508e2
+  zh: 00439c58e4b5de6c
+/deepseek-ai-dsh-git-runtime/use-this-package/the-shipped-runtime:
+  en: b5be6da725a80baf
+  zh: ef2c493d4ff90f1a
+/deepseek-ai-dsh-git-runtime/use-this-package/a-git-on-the-computer:
+  en: 6a9da0e24f94e252
+  zh: 87c8d7f71fcdba94
+/deepseek-ai-dsh-git-runtime/understand-the-implementation:
+  en: 206bf2058dc51d39
+  zh: b864c9bbd2c9ddf4
+/deepseek-ai-dsh-git-runtime/further-exploration:
+  en: 333b33bd1eafea7a
+  zh: f4b671fbe53a7598
+/deepseek-ai-dsh-git-runtime/model-experience:
+  en: fc7c112e6930c0cf
+  zh: 25e7828b52ddcbc5
+/deepseek-ai-dsh-git-runtime/model-experience/kv-cache-effect:
+  en: de6b342c35d3dfe8
+  zh: a875cd817d7e3466
+/deepseek-ai-dsh-git-runtime/known-limitations-and-deferred-work:
+  en: 8d1513bd7b4336fe
+  zh: 1f0b33efcaef66c4
+/deepseek-ai-dsh-git-runtime/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

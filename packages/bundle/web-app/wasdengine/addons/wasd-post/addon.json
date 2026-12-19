@@ -1,0 +1,61 @@
+{
+  "id": "wasd-post",
+  "title": "WASD Post",
+  "host": "godot",
+  "version": "1.0.0",
+  "category": "rendering",
+  "cue": "screen looks in one pass: film, noir, comic, sketch, CRT",
+  "summary": "The finished picture's look in one pass over the screen: color grade, vignette, grain, lens fringes, soft glow, ink lines, tilt-shift blur, pixels, scanlines, and sixteen named looks.",
+  "useWhen": "The game is playable and its picture should get a mood or a style: a film grade, noir, horror, a faded photograph, a comic, a pencil sketch, an old television, night vision, a dream, or a miniature, the same in Web builds as on desktop, without touching the HUD.",
+  "avoidWhen": "Only brightness, contrast, or saturation need a nudge, which wasd-look's values or the Environment give; ordinary bloom round lamps and screens, which is wasd-look's glow; outlines on the models themselves, which wasd-materials' toon draws; or blur by distance, which no Web build gives.",
+  "tags": [
+    "post-processing",
+    "color-grading",
+    "vignette",
+    "grain",
+    "tilt-shift",
+    "depth-of-field",
+    "chromatic-aberration",
+    "film",
+    "retro",
+    "crt",
+    "comic",
+    "halftone",
+    "sketch",
+    "night-vision",
+    "bloom",
+    "look",
+    "shader",
+    "2d",
+    "3d",
+    "black-and-white",
+    "grayscale",
+    "sepia",
+    "pixelate",
+    "vintage",
+    "horror",
+    "cinematic"
+  ],
+  "stages": [
+    "polish"
+  ],
+  "license": "CC0-1.0",
+  "copyright": "WASD Engine contributors, dedicated to the public domain",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-post",
+  "godot": {
+    "addonDir": "wasd_post",
+    "overlay": [
+      "wasd-post/addon"
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/clapperboard.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-10"
+  }
+}

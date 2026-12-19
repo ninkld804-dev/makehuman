@@ -1,0 +1,60 @@
+# Upstream paths the WASDEngine fork deletes. After every upstream merge,
+# wasdengine/sync-upstream.sh removes each tracked file that an entry names or
+# that lies under an entry's directory, which also resolves the conflicts that
+# upstream edits to those files cause. Fork-owned workflows and composite
+# actions are named wasd-* and are never removed. One literal path or directory
+# per line, relative to the repository root; wildcards are not expanded, and
+# scripts/verify-md-links.ts reads the entries the same way. Blank lines and
+# lines starting with # are ignored.
+
+# GitHub Actions and Dependabot: they target DeepSeek's runners, secrets,
+# release channels, and repository settings.
+.github/workflows
+.github/actions
+.github/dependabot.yml
+.github/dependabot.yaml
+
+# Specs that read the deleted workflow files.
+apps/desktop/tests/desktop-publish-local-preflight.spec.ts
+apps/desktop/tests/desktop-rollout.spec.ts
+apps/desktop-publisher/tests/workflow.spec.ts
+scripts/ci-compatible-selfhosted.spec.ts
+scripts/ci-workflow.spec.ts
+scripts/client-build-environment.client.spec.ts
+scripts/cua-helper/payload.spec.ts
+scripts/desktop-package-forms.spec.ts
+scripts/desktop-package-source.spec.ts
+scripts/desktop-publish-workflow.spec.ts
+scripts/macos-package-workflow.spec.ts
+scripts/preview-workflow.spec.ts
+scripts/tests/ci-master-platforms.spec.ts
+scripts/tests/ci-release-selfhosted.spec.ts
+scripts/windows-package-workflow.spec.ts
+
+# Issue templates, which the fork's .github/ISSUE_TEMPLATE/bug-report.yml and
+# feature-request.yml replace, and the issue-management scripts that the
+# deleted issue workflows ran against DeepSeek's organization and GitHub
+# Project; their tests read those workflows and templates. The Agent Note on
+# the workflows' review status commands links to the scripts' README pair, so
+# verify-translation-pairing rejects it once that pair is gone.
+.github/ISSUE_TEMPLATE/bug.md
+.github/ISSUE_TEMPLATE/feature.md
+.github/ISSUE_TEMPLATE/task.md
+.github/issue-management
+.agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.md
+.agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.zh.md
+.agents/notes/implemented/process/2026-08-10-event-directed-pr-review-status.i18n.yaml
+
+# The PR description skill, which asks for Chinese descriptions, the Issue
+# references that the deleted issue-management scripts validated, and an AI
+# declaration. The fork's AGENTS.md points to .github/pull_request_template.md
+# instead, and .claude/skills links to .agents/skills, so a kept copy would
+# still reach agents.
+.agents/skills/dsh-pr-description
+
+# Agent presets the fork does not ship: Game developer (wasdengine/gamedev.cordis.patch.yml)
+# takes the place of Standard, and PTC and Minimal are gone. Port upstream changes to
+# presets/standard.patch.yml into the gamedev preset when merging.
+packages/bundle/web-app/presets/standard.patch.yml
+packages/bundle/web-app/presets/ptc.patch.yml
+packages/bundle/web-app/presets/minimal.patch.yml

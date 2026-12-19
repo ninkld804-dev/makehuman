@@ -1,0 +1,80 @@
+{
+  "id": "wasd-ui",
+  "title": "WASD UI",
+  "host": "godot",
+  "version": "2.0.1",
+  "category": "interface",
+  "cue": "menus and HUD in one look: screens, bars, icons, dialogue",
+  "summary": "Six looks with their own typefaces, frames, and icons for every control, HUD parts that keep clear of one another, title, pause, settings, results, and dialogue screens, and a check for broken layout.",
+  "useWhen": "The game has any menu, HUD, or on-screen message: install it with the first control. Single calls build bars, stat chips, hotbar slots, toasts, damage numbers, prompts, title, pause, settings, and end screens, dialogs, and dialogue, in 2D and 3D, and an audit finds text that is cut off or overlaps.",
+  "avoidWhen": "The interface is drawn entirely from the game's own art, with its own Theme and textures. Its settings hold volume, fullscreen, and the game's own rows: key rebinding, video options, and credits come from maaacks-menus-template, which takes this look, and gamepad pictures from controller-icons.",
+  "tags": [
+    "ui",
+    "hud",
+    "theme",
+    "menu",
+    "health-bar",
+    "damage-numbers",
+    "toast",
+    "notification",
+    "crosshair",
+    "radar",
+    "minimap",
+    "prompt",
+    "fade",
+    "interface",
+    "font",
+    "typeface",
+    "style",
+    "button",
+    "title-screen",
+    "main-menu",
+    "pause",
+    "settings",
+    "options",
+    "results",
+    "game-over",
+    "hotbar",
+    "inventory",
+    "shop",
+    "dialogue",
+    "dialog",
+    "icons",
+    "gamepad",
+    "objectives",
+    "banner",
+    "stat",
+    "score",
+    "layout"
+  ],
+  "stages": [
+    "prototype",
+    "content",
+    "polish"
+  ],
+  "license": "CC0-1.0 AND OFL-1.1 AND ISC AND MIT",
+  "copyright": "WASD Engine contributors, dedicated to the public domain (code); typefaces Copyright 2018 The Manrope Project Authors, 2014 The Nunito Project Authors, 2011 The Lora Project Authors with Reserved Font Name \"Lora\", 2020 The Cinzel Project Authors, 2019 The Oxanium Project Authors, 2016 The Fredoka Project Authors, and 2021 The Pixelify Sans Project Authors (OFL-1.1); icons Copyright (c) 2026 Lucide Icons and Contributors (ISC) and, for those from Feather, Copyright (c) 2013-present Cole Bemis (MIT); license texts in addons/wasd_ui/licenses/",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-ui",
+  "godot": {
+    "addonDir": "wasd_ui",
+    "overlay": [
+      "wasd-ui/addon"
+    ],
+    "autoloads": [
+      {
+        "name": "WasdUi",
+        "path": "res://addons/wasd_ui/ui.gd"
+      }
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/layout-dashboard.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-10"
+  }
+}

@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for multiplayer.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/multiplayer.md
+/online-multiplayer:
+  en: 7e87fcf5279826a7
+  zh: 2f42671b3d94dad4
+/online-multiplayer/choose-a-mode:
+  en: f0d6a9e495cf94cf
+  zh: dccc410c4d778078
+/online-multiplayer/player-hosted-games:
+  en: cdedec5e6eb47749
+  zh: 0aaf902ea635e8e4
+/online-multiplayer/dedicated-servers:
+  en: 637c2811817415bb
+  zh: c6c6427044244552
+/online-multiplayer/players-sign-in:
+  en: b0454ad80bc2dcb7
+  zh: 2db914fad484529c

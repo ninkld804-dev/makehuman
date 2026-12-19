@@ -1,0 +1,47 @@
+{
+  "id": "wasd-cloth",
+  "title": "WASD Cloth",
+  "host": "godot",
+  "version": "1.1.2",
+  "category": "physics",
+  "cue": "cloth and ropes: flags, capes, curtains, cables, wind",
+  "summary": "Cloth and ropes for 3D games: soft-body sheets with fabric presets, spring-bone chains for capes and skirts, ropes and cables that hang and swing, wind zones, a flag shader, and a cloth checker.",
+  "useWhen": "A 3D game has cloth or rope that moves: flags, banners, sails, curtains, cloth that the player pushes, ropes, cables, hanging lamps, and vines, or capes, skirts, coat tails, and hair on the bone chains that wasd-cloth-blender adds to a model. Its sheets use SoftBody3D, which Jolt supports.",
+  "avoidWhen": "2D games, or cloth that never moves: drape it in Blender with wasd-cloth-blender. A human's clothes come with mpfb's humans and move with the body; only loose parts, such as a skirt or coat tails, need chains.",
+  "tags": [
+    "cloth",
+    "physics",
+    "softbody",
+    "flag",
+    "cape",
+    "wind",
+    "rope",
+    "cable",
+    "vine",
+    "chain",
+    "3d"
+  ],
+  "stages": [
+    "content",
+    "polish"
+  ],
+  "license": "CC0-1.0",
+  "copyright": "WASD Engine contributors, dedicated to the public domain",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-cloth",
+  "godot": {
+    "addonDir": "wasd_cloth",
+    "overlay": [
+      "wasd-cloth/addon"
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/flag.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-15"
+  }
+}

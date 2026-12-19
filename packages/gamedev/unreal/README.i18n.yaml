@@ -1,0 +1,103 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/unreal/README.md
+/:
+  en: 28552fb42d1da75a
+  zh: 645f9449641a8b5b
+/deepseek-ai-dsh-unreal:
+  en: 73c934b3fd2e7267
+  zh: 8bbe1051757e838b
+/deepseek-ai-dsh-unreal/summary:
+  en: d8ce3e76336adbb9
+  zh: 14b83983d9bd5bb6
+/deepseek-ai-dsh-unreal/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-unreal/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-unreal/use-this-package/default-composition:
+  en: 225b02bab4c334ed
+  zh: a260b01d8c055b69
+/deepseek-ai-dsh-unreal/use-this-package/which-unreal-engine-runs:
+  en: 3940d039f2b2902e
+  zh: 68381f53e38220ea
+/deepseek-ai-dsh-unreal/use-this-package/the-tools:
+  en: 7abc91baeacc8078
+  zh: 2c7c85584f92c46d
+/deepseek-ai-dsh-unreal/use-this-package/the-game:
+  en: 8ed7d52bef792aa9
+  zh: beab3a2c4ff83cf2
+/deepseek-ai-dsh-unreal/use-this-package/the-windowless-editor:
+  en: acd89bf120fd036e
+  zh: 4641fec17881d8ed
+/deepseek-ai-dsh-unreal/use-this-package/packaging:
+  en: 20bc2bfc771a2492
+  zh: 7457e80307b75ab9
+/deepseek-ai-dsh-unreal/use-this-package/connected-agents:
+  en: 34a40c102c545400
+  zh: 800b007c23b7129b
+/deepseek-ai-dsh-unreal/use-this-package/failure-codes:
+  en: b7dca073cbef0b73
+  zh: c545353c8dbb5fa8
+/deepseek-ai-dsh-unreal/use-this-package/what-a-process-may-reach:
+  en: f60f39d8726bb93f
+  zh: f02425441e03f394
+/deepseek-ai-dsh-unreal/use-this-package/epic-games-license:
+  en: f17f602f32d259da
+  zh: 1f00c997ace95ea2
+/deepseek-ai-dsh-unreal/understand-the-implementation:
+  en: 3dadd88c8e01d42b
+  zh: 1b60ccaafd6d56e8
+/deepseek-ai-dsh-unreal/further-exploration:
+  en: 31d6f7a3e88a147c
+  zh: de8864a38fd92302
+/deepseek-ai-dsh-unreal/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-unreal/model-experience/system-prompt:
+  en: cf78b9dd5596495f
+  zh: bd44560f8c2435e8
+/deepseek-ai-dsh-unreal/model-experience/system-prompt/what-the-model-sees:
+  en: dc13d7e7a8525f43
+  zh: 478e79a2b1d507d2
+/deepseek-ai-dsh-unreal/model-experience/system-prompt/what-the-model-sees/the-unreal-section:
+  en: d696418c9c21ca23
+  zh: 004dcbb462e57ae5
+/deepseek-ai-dsh-unreal/model-experience/system-prompt/token-effect:
+  en: 4c2e206391f1a736
+  zh: cf3ce3ef93201747
+/deepseek-ai-dsh-unreal/model-experience/system-prompt/kv-cache-effect:
+  en: 8e2c4a52018996ad
+  zh: 7fadf722872ba3f3
+/deepseek-ai-dsh-unreal/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-unreal/model-experience/tool-declarations/what-the-model-sees:
+  en: 6265575429f39f0c
+  zh: 363cc57f39f54798
+/deepseek-ai-dsh-unreal/model-experience/tool-declarations/token-effect:
+  en: 68f90506c4239626
+  zh: 15d71e3367d15fe6
+/deepseek-ai-dsh-unreal/model-experience/tool-declarations/kv-cache-effect:
+  en: da5635b7cf94911a
+  zh: df81cd22f0185b37
+/deepseek-ai-dsh-unreal/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-unreal/model-experience/tool-results/what-the-model-sees:
+  en: 703bb6ec59ded41f
+  zh: 482dd08996edbacc
+/deepseek-ai-dsh-unreal/model-experience/tool-results/token-effect:
+  en: 1e798e708057bcdd
+  zh: 9e06faee57dafa4f
+/deepseek-ai-dsh-unreal/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-unreal/known-limitations-and-deferred-work:
+  en: 98a118f5167f903c
+  zh: dd55ae95de13db61
+/deepseek-ai-dsh-unreal/known-limitations-and-deferred-work/dev-note:
+  en: be6753727cb455b5
+  zh: 5962730e925a720b

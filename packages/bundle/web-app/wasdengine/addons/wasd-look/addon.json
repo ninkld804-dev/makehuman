@@ -1,0 +1,73 @@
+{
+  "id": "wasd-look",
+  "title": "WASD Look",
+  "host": "godot",
+  "version": "1.5.1",
+  "category": "environment",
+  "cue": "lighting, landscapes, camera composition and shot review",
+  "summary": "Light 3D scenes on first play. Generate a mountain lake, forest and trail, apply outdoor materials, frame a shot and check the rendered view.",
+  "useWhen": "A new 3D game, terrain, a shoreline, a scene that needs lighting, a photographed sky or a day and night cycle.",
+  "avoidWhen": "A 2D game or an existing lighting system. For local fog and halos use wasd-light. For a film grade use wasd-post.",
+  "tags": [
+    "lighting",
+    "sky",
+    "sun",
+    "clouds",
+    "fog",
+    "day-night",
+    "hdri",
+    "environment",
+    "exposure",
+    "tonemapping",
+    "atmosphere",
+    "look",
+    "3d",
+    "skybox",
+    "sunset",
+    "night",
+    "moon",
+    "stars",
+    "time-of-day",
+    "shadows",
+    "cycle",
+    "bloom",
+    "glow",
+    "overcast",
+    "landscape",
+    "forest",
+    "mountains",
+    "camera",
+    "terrain",
+    "lake"
+  ],
+  "stages": [
+    "prototype",
+    "content",
+    "polish"
+  ],
+  "license": "CC0-1.0",
+  "copyright": "WASD Engine contributors, dedicated to the public domain",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-look",
+  "godot": {
+    "addonDir": "wasd_look",
+    "overlay": [
+      "wasd-look/addon"
+    ],
+    "autoloads": [
+      {
+        "name": "WasdVisuals",
+        "path": "res://addons/wasd_look/visuals.gd"
+      }
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/cloud-sun.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-15"
+  }
+}

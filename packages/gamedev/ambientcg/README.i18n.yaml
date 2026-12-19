@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/ambientcg/README.md
+/:
+  en: 62bb8d570429917d
+  zh: 1765e0885ef5d176
+/deepseek-ai-dsh-ambientcg:
+  en: 6ddca007ed224468
+  zh: 6863119af7173f7f
+/deepseek-ai-dsh-ambientcg/summary:
+  en: 1ae0e68c2fbea2f6
+  zh: b581e4f6534b76d3
+/deepseek-ai-dsh-ambientcg/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-ambientcg/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-ambientcg/use-this-package/default-composition:
+  en: 490a2ba9601465d3
+  zh: bb897c756494c984
+/deepseek-ai-dsh-ambientcg/use-this-package/the-tools:
+  en: b0153e047ed267c2
+  zh: 48c76c454683f5ae
+/deepseek-ai-dsh-ambientcg/use-this-package/ambientcg-s-terms:
+  en: 4a695b51265b8559
+  zh: 7ff7a87b3d556185
+/deepseek-ai-dsh-ambientcg/use-this-package/plugin-icon:
+  en: 488525184b54d5fe
+  zh: 3089a6120a264705
+/deepseek-ai-dsh-ambientcg/understand-the-implementation:
+  en: 38c2843467f9eed3
+  zh: 966367e0b23cfeff
+/deepseek-ai-dsh-ambientcg/further-exploration:
+  en: b6710040e9d7ad1a
+  zh: 9e9a48d3f01512b6
+/deepseek-ai-dsh-ambientcg/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-ambientcg/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-ambientcg/model-experience/tool-declarations/what-the-model-sees:
+  en: 06beecb283cb4bc5
+  zh: c046b380aa099584
+/deepseek-ai-dsh-ambientcg/model-experience/tool-declarations/token-effect:
+  en: e4724c27be6381ab
+  zh: 303ce74a41ee2981
+/deepseek-ai-dsh-ambientcg/model-experience/tool-declarations/kv-cache-effect:
+  en: 0c34b7e6e0e2f470
+  zh: 84fc57496e929860
+/deepseek-ai-dsh-ambientcg/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-ambientcg/model-experience/tool-results/what-the-model-sees:
+  en: 68eb6538ace15c71
+  zh: f3c19cd88b1d3d51
+/deepseek-ai-dsh-ambientcg/model-experience/tool-results/token-effect:
+  en: 347bcbf242d918be
+  zh: e363b74c0c24f421
+/deepseek-ai-dsh-ambientcg/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-ambientcg/known-limitations-and-deferred-work:
+  en: ded4a53f0462a1b2
+  zh: 3574589a7391a3a4
+/deepseek-ai-dsh-ambientcg/known-limitations-and-deferred-work/dev-note:
+  en: 225842a9bdd1e264
+  zh: f9e6916ca6638d67

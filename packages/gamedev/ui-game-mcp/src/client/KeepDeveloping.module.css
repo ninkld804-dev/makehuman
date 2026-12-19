@@ -1,0 +1,6 @@
+/* Keep developing's dialog (KeepDeveloping.tsx): its title and sentence over the prompt and its steps
+   (PromptFooter.module.css), wide enough for the steps and the buttons to share a row. */
+.dialog {
+  width: min(600px, 100%);
+  max-height: 100%;
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Histórico e backups",
+    "description": "Salva uma versão de cada projeto de jogo a cada turno do agente e entre turnos, permite restaurar arquivos ou desfazer um turno na aba Histórico e faz backup dos jogos na sua conta para continuá-los em outro computador."
+  }
+}

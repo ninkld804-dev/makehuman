@@ -1,0 +1,98 @@
+# WASDEngine service overlay (fork-owned; wasdengine/FORK.md lists the fork
+# changes). It is the last dsh-base patch layer, so every profile that layers
+# over dsh-base loads it: web (also the Desktop's desktop profile), acp,
+# headless, and sdk. The standalone sdk-minimal bundle carries the rows it
+# mounts in its own wasdengine/gateway.cordis.patch.yml. This file points the
+# DeepSeek provider rows and web search and fetch at the WASDEngine service and
+# switches off the Session log request field and the Session OpenTelemetry
+# export to the DeepSeek collector; every other row keeps its upstream value. A patch replaces the
+# target row's whole `config`, so each row restates every key it keeps.
+#
+# The WASDEngine service has two production origins: the Platform origin
+# https://app.wasdengine.com (sign-in pages and the account API) and the API
+# origin https://api.wasdengine.com (model, model-list, web search, page
+# fetch, and file requests). WASDENGINE_ORIGIN, read from the launching environment or from
+# $DSH_HOME/.env, replaces both with one origin, such as http://127.0.0.1:8000
+# for a local backend. A project .env is not consulted, so a cloned repository
+# cannot redirect WASDEngine credentials.
+#
+# The anchored &wasdengine-platform-origin and &wasdengine-api-origin
+# expressions below define the two origins; rows that need an origin itself
+# alias an anchor. A YAML alias cannot append a path or reach another file, so
+# llm-deepseek here and in the sdk-minimal overlay wraps the API expression
+# text in `new URL('/anthropic', ...)`;
+# packages/bundle/web-app/tests/wasdengine-overlay.spec.ts fails unless every
+# copy matches. Origins must be HTTPS; HTTP works only for localhost,
+# 127.0.0.1, and [::1].
+
+# Account sign-in: browser PKCE against the Platform origin's /dsh/authorize
+# plus the account API under its /auth-api and /api, which also serves the
+# account notifications (harnessOrigin; upstream's default, DeepSeek's harness
+# host, would receive the sign-in token and sign the user out on its 401). The
+# account token is released for model and file requests only to
+# inferenceOrigin. At startup the provider deletes a stored sign-in whose issuer
+# is not platformOrigin. The account requests ask for the Pro offer
+# (x-wasd-offers: pro-offer), which the sidebar shows under the AI usage row
+# (ui-settings-account's wasdengine-pro-offer.tsx), the out-of-usage tile shows
+# on a turn the used-up usage stopped, and WASD Engine's MCP server quotes to
+# connected agents (game-mcp's free-plan.ts); the service makes it only to an
+# app that asks, so apps that cannot show it never receive it.
+- id: deepseek-account
+  config:
+    platformOrigin: &wasdengine-platform-origin !!js >-
+      ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://app.wasdengine.com'
+    inferenceOrigin: &wasdengine-api-origin !!js >-
+      ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://api.wasdengine.com'
+    harnessOrigin: *wasdengine-platform-origin
+    # The provider honors this flag only for localhost, 127.0.0.1, and [::1];
+    # an HTTPS origin ignores it.
+    allowLoopbackHttp: true
+    # Restated from dsh-base's cordis.patch.yml.
+    desktopPlatform: !!js "ctx.get('profileContext')?.name === 'desktop' && ['darwin', 'win32'].includes(process.platform) ? process.platform : null"
+    accountRequestHeaders:
+      x-wasd-offers: pro-offer
+
+# Account route: x-dsh-auth-token to <API origin>/v1/messages; the model list
+# follows GET <API origin>/models.
+- id: llm-deepseek-account
+  config:
+    baseURL: *wasdengine-api-origin
+
+# API-key route ("deepseek-official"): x-api-key to
+# <API origin>/anthropic/v1/messages. The key is a WASDEngine API token, stored
+# by the Models page or exported as WASDENGINE_API_KEY, so an ambient
+# DEEPSEEK_API_KEY is never sent to the gateway. The catalog is the upstream
+# deepseek-flash entry alone.
+- id: llm-deepseek
+  config:
+    baseURL: !!js >-
+      new URL('/anthropic', ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://api.wasdengine.com').href
+    apiKeyEnv: WASDENGINE_API_KEY
+    models:
+      - id: deepseek-flash
+        name: DeepSeek-V4.1-Flash
+        contextWindow: 1048576
+        inputModalities: [text, image]
+        systemPromptUpdate: in-history
+        toolUpdate: addition-only
+
+# Web search and fetch: both go through the WASDEngine service, which prices
+# each successful request. The DeepSeek Search and Fetch API providers follow the
+# conversation's route: POST <API origin>/v1/tools/search and /v1/tools/fetch,
+# with x-dsh-auth-token on the account route and the WASDENGINE_API_KEY token as
+# Authorization: Bearer on the API-key route. Fetch replaces upstream's anonymous
+# local fetcher (http), which Settings can still select.
+- id: web
+  config:
+    searchProvider: deepseek-search-api
+    fetchProvider: deepseek-fetch-api
+
+# The provider copy of the full Session log (`dsh_session_log` on every model
+# request). Settings can still turn it on per user.
+- id: session-log-deepseek
+  config:
+    enabled: false
+
+# Session OTel export to the DeepSeek collector after user feedback.
+- id: session-telemetry-otel
+  disabled: true

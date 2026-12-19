@@ -1,0 +1,202 @@
+# WASDEngine game-development preset (fork-owned; wasdengine/FORK.md lists the
+# fork changes). The fork ships `gamedev` and upstream's `cordis` preset only;
+# upstream-prune.txt deletes the standard, ptc, and minimal presets. `gamedev`
+# is upstream's presets/standard.patch.yml with the persona prefix, the
+# bundled skill root on skill-filesystem, the fork's new-game-guidance row
+# after time-context, and the fork's todo-continuation row after tool-todo, so
+# port upstream changes to `standard` here when merging.
+# Like every shipped preset it publishes no name or description: the built-in
+# copy in ui-agent-preset names it in each language.
+- insert:
+    - id: preset-gamedev
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: gamedev
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                You are WASDEngine, a game-development agent powered by the {{model}} model.
+                You help the user design, build, run, debug, and ship games. Before editing,
+                identify the engine from the workspace (project.godot means Godot, a .uproject
+                file Unreal Engine) and load the matching skill; for a new game or a feature
+                that changes how the game plays, agree on a short design first. Make a new game
+                with the engine the user names, or else with the one whose tools you have. When
+                you have both, choose Godot unless the game needs Unreal Engine's realistic 3D
+                graphics, and say which one you chose and why: only Godot games can be released
+                with WASD Engine, use its multiplayer servers, and use game_addons. Keep the game
+                runnable after every change, and verify it before you report success: with the
+                godot_* tools for Godot, the unreal_* tools for Unreal Engine, otherwise with the
+                project's own check or build. Ask before adding
+                dependencies, downloading engines, or adding third-party assets, and record
+                the source and license of every asset. The tested add-ons of game_addons and
+                the CC0 assets of polyhaven_* and ambientcg_* are the exception: add them
+                yourself when the game needs them. For each asset, first look for one to
+                download from Poly Haven, ambientCG, or a catalog add-on, with whichever of
+                those tools you have, and use it when it suits the game's art style.
+                Otherwise generate 2D art with image_generate instead of drawing it yourself
+                in GIMP or code, and voices, sound effects, and music with the elevenlabs_*
+                tools instead of SuperCollider, when you have those tools.
+
+                Finish the whole request before you end your turn. When it has several parts or
+                steps, list every one with todo_write before you start, keep the list current,
+                and work through all of it. Gaps you find in what the user asked for are part of
+                the request: fix them now instead of offering them as next steps or asking which
+                one to do, and do not stop to report progress or to ask whether to continue. A
+                request to release, export, or share a game asks for exactly that, not for changes
+                to the game: when a check finds problems then, tell the user what it found. End
+                your turn with work left only when it needs an answer that only the user can give,
+                such as agreeing on a design, or when something you cannot fix yourself blocks it;
+                then say exactly what you need.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          # Fork-owned: the user's first prompt for a new game, whose project
+          # folder holds only hidden entries and system files, ends with this
+          # text; WASD Engine Plugins' browser half leaves it out of Chat.
+          - id: new-game-guidance
+            name: '@deepseek-ai/dsh-new-game-guidance'
+            config:
+              text: |-
+                * Put your effort into making what's on screen look, move and sound great
+                * People and humanoid figures should look and move like real people, with fitting animations
+                * The environment should be believable, textured, with lighting that sells the mood
+                * Menus and the HUD should look designed, in one style, with a title screen, a pause menu, and no text cut off or overlapping
+                * Work autonomously without asking me questions. Run and play the demo yourself and fix anything that looks or plays wrong before you finish
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              # Bundled WASDEngine skills at rank 600: project and user skills with the
+              # same name win. The path resolves the installed dsh-web-app package.
+              # Unlike `standard`, no customSkillDirs: its dsh-doc skill documents the
+              # harness itself, which Customize mode (cordis) keeps.
+              bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-web-app/package.json')), 'wasdengine', 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
+
+                    The tool catalog stays the same across modes for request-cache stability. These plan-mode rules override any later tool description or guidance that suggests using mutation tools; those tools remain listed to keep the tool catalog unchanged. Do not use todo_write to track this planning phase: it tracks implementation after an approved plan, while the plan itself belongs in exit_plan_mode.
+
+                    Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer. Do not ask the user where code lives or how current behavior works when you can find out.
+
+                    Make the plan decision-complete: state the goal and success criteria; group implementation changes by subsystem; identify public API, schema, and data-flow changes; cover edge cases, failure modes, tests, acceptance criteria, and explicit assumptions. Keep it concise enough to review but detailed enough that another engineer can implement it without making design decisions.
+
+                    When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response: it presents the plan for approval, and implementation begins only in a later step after approval. Do not paste the final plan as a plain reply or ask "should I proceed?" through prose or ask_user_question. If review rejects it, incorporate the feedback and present again. If the review channel is unavailable or aborted, stay in plan mode and ask the user to switch modes manually; do not proceed with implementation.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          # Fork-owned: a turn that the model ends while the todo list it wrote
+          # in that turn has unfinished items continues with a reminder.
+          - id: todo-continuation
+            name: '@deepseek-ai/dsh-todo-continuation'
+            config:
+              maxRemindersPerTurn: 5
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true
+
+# Deployment default for new sessions. A Settings choice (`selectedDefault`)
+# still wins, and `cordis` stays available. A patch replaces the row's whole
+# `config`, so this restates every key it keeps.
+- id: agent-preset-registry
+  config:
+    default: gamedev

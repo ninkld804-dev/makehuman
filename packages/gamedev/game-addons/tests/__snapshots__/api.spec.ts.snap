@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the declaration lists of the shipped catalog > pins the list of WASD FX, whose effects come with their comments and lights > wasd-fx 1`] = `
+"What wasd-fx declares (names that start with _ are left out):
+fx.gd: autoload WasdFx, class_name WasdFxLibrary, extends Node
+  const SHADER := preload("res://addons/wasd_fx/fx.gdshader")
+  const FLASH_SHADER := preload("res://addons/wasd_fx/thing_flash.gdshader")
+  const OUTLINE_SHADER := preload("res://addons/wasd_fx/thing_outline.gdshader")
+  const DISSOLVE_SHADER := preload("res://addons/wasd_fx/thing_dissolve.gdshader")
+  const STORE_SIZE := 16  # Effects of one name kept for use again.
+  const LAYER_SORTING := 0.01  # Meters nearer each layer of an effect counts than the one before when see-through things are sorted, so that…
+  var light_level := -1.0  # How brightly smoke, dust, and other covering particles are lit, from 0 to 1:
+  var gravity := Vector3(0.0, -9.8, 0.0)  # The pull on sparks, debris, and drops, in meters per second squared.
+  var wind := Vector3.ZERO  # The wind in meters a second along the world's axes:
+  func names() -> PackedStringArray  # The names of the effects.
+  func set_wind(value: Vector3) -> void
+  func play(effect: String, at: Vector3, options := {}) -> WasdFxInstance3D  # Plays an effect at a place in the world and returns it.
+  func flash(node: Node, color := Color.WHITE, seconds := 0.12) -> void  # Flashes a thing in one color, as when it is hit:
+  func outline(node: Node, color := Color(1.0, 0.85, 0.3), width := 3.0) -> void  # Draws an outline of \`width\` pixels round a thing:
+  func clear_outline(node: Node) -> void  # Takes the outline off a thing again.
+  func put_under(mesh: GeometryInstance3D, material: Material, was: Material) -> void  # For a pack that draws over things itself, as WASD Weather draws wet and snowy ground:
+  func dissolve(node: Node, seconds := 0.8, options := {}) -> void  # Dissolves a thing away over \`seconds\`:
+  func appear(node: Node, seconds := 0.8, options := {}) -> void  # The other way round:
+  func warm_up() -> void  # Draws every effect once, tiny and for a moment, before the camera that draws the scene, so that the one shade…
+fx_effects.gd: class_name WasdFxEffects, extends RefCounted
+  const LAYER := …  # What a layer has when it does not say:
+    "count", "life", "delay", "spawn_over", "shape", "spread", "radius", "offset", "speed", "gravity", "rise", "drag",
+    "wobble", "carried", "size", "size_variance", "stretch", "spin", "lies_flat", "look", "color_start", "color_mid",
+    "color_end", "mid_at", "energy", "rainbow", "through", "self_lit"
+  enum { ALL_ROUND, CONE, RING, STRAIGHT }  # Shapes of flight and looks of a card, as the shader numbers them.
+  enum { DOT, PUFF, STREAK, CIRCLE, STAR, SQUARE }
+  const EFFECTS := …
+    "sparks"  # Sparks off metal: a sword on a shield, a bullet on steel, a grinding wheel.
+      light: {"color": Color(1.0, 0.8, 0.5), "energy": 2.0, "range": 3.0, "seconds": 0.15}
+    "impact"  # A hit on stone, earth, or wood: a puff of dust and bits that fall.
+    "explosion"  # An explosion some meters across: flash, fireball, smoke, embers, debris, and a ring along the ground.
+      light: {"color": Color(1.0, 0.7, 0.35), "energy": 14.0, "range": 16.0, "seconds": 0.5}
+    "muzzle_flash"  # The flash at a gun's muzzle: along the effect's direction.
+      light: {"color": Color(1.0, 0.8, 0.5), "energy": 3.0, "range": 5.0, "seconds": 0.07}
+    "magic"  # A burst of magic: a ring, a flash, and glints that drift up.
+      light: {"color": Color(1, 1, 1), "energy": 5.0, "range": 7.0, "seconds": 0.4}
+    "pickup"  # Something picked up, a heal, a coin: glints that rise and a small ring.
+    "poof"  # A puff of smoke where something appears or vanishes.
+    "splash"  # Something falls into water: drops fly up, mist, and rings on the surface.
+    "shockwave"  # A ring that runs out along the ground: a stomp, a landing, a blast wave.
+    "zap"  # Electricity: short bright streaks that jump about for a moment.
+      light: {"color": Color(0.7, 0.85, 1.0), "energy": 3.0, "range": 4.0, "seconds": 0.15}
+    "confetti"  # Paper in every color that tumbles down: a win, a level cleared.
+    "splatter"  # Drops and a mist of a liquid: red as given, or slime, paint, oil by \`color\`.
+    "fire"  # A fire a meter across that burns on: flames, embers, smoke, and a light that flickers.
+      light: {"color": Color(1.0, 0.6, 0.3), "energy": 4.0, "range": 9.0, "height": 0.5}
+    "torch"  # A torch's or a candle's flame (scale 0.3 for a candle), with its light.
+      light: {"color": Color(1.0, 0.62, 0.32), "energy": 2.4, "range": 6.0, "height": 0.15}
+    "smoke"  # A column of dark smoke: a chimney, a wreck, a burnt field.
+    "steam"  # White steam: a kettle, a vent, a hot spring.
+    "sparkle"  # Glints that hang round something worth taking: a coin, a key, a chest.
+    "embers"  # Embers that drift up through some meters of air: over a fire, a forge, a burning town.
+  static func names() -> PackedStringArray  # The names of the effects.
+fx_instance_3d.gd: class_name WasdFxInstance3D, extends Node3D
+  signal finished  # The effect is over:
+  const WAY_STEP := 0.25  # Seconds of an effect's age between the samples it keeps of the way the air has gone, and how many it keeps:
+  const WAYS := 24
+  var effect := ""  # The effect's name, whether it runs on until stopped, and seconds since it began.
+  var looping := false
+  var age := 0.0
+  func stop(seconds := 0.6) -> void  # Ends a looping effect:"
+`;

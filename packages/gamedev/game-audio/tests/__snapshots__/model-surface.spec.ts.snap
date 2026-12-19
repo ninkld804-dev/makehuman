@@ -1,0 +1,167 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins the declarations of the two tools for a Session and for connected agents > connected declarations 1`] = `
+[
+  {
+    "description": "List the game project's sounds: sound effects, dialogue, and music in WAV, MP3, Ogg Vorbis and Opus, FLAC, and AIFF files, with each one's kind, format, channels, sample rate, and length, and how many of each kind each folder holds. A sound's kind comes from a word of its file or folder names, such as sfx, voice, or music, or else from its length: music from 30 seconds. Without a query, lists them folder by folder; with one, the sounds whose name or path contains it, best match first. Pass a path to audio_review to measure one.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "description": "Only sounds in this folder or below it, relative to the project folder.",
+          "type": "string",
+        },
+        "kind": {
+          "description": "Only sound effects (effect), dialogue, or music. Default: all three.",
+          "enum": [
+            "effect",
+            "dialogue",
+            "music",
+          ],
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most sounds to list, from 1 to 200. Default: 50.",
+          "type": "integer",
+        },
+        "offset": {
+          "description": "Sounds to skip, to list more. Default: 0.",
+          "type": "integer",
+        },
+        "project": {
+          "description": "Absolute path of the game project's folder, such as the folder that holds project.godot or the .uproject file.",
+          "type": "string",
+        },
+        "query": {
+          "description": "Text in the sound's name or path, such as "jump" or "music/boss". Default: every sound.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "project",
+      ],
+      "type": "object",
+    },
+    "name": "audio_search",
+  },
+  {
+    "description": "Measure sounds of the game project, since you cannot listen to them. With paths, measure many sounds or whole folders in one call and get one table: each sound's kind, length, loudness in LUFS, peak, silence at the start and end, and hits; picture adds one picture of their waveforms. With path, measure one sound in depth: its length and format, peak and RMS levels, loudness, clipping, DC offset, silence at the start and end, strongest frequency and spectral centroid, whether it clicks where it repeats, at the loop points Godot plays or else where its end meets its start, how its stereo channels relate, and how Godot imports it; picture adds its waveform and spectrogram. Pass start and end to measure part of a long track; a call measures at most 300 seconds of each sound, and the loop is measured wherever it lies. With paths, .wav files need no WASD Engine window; other formats do. Set show to open the sound in the user's Audio panel so they can listen to it.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "description": "Seconds into the sound where it ends. Default: the end of the sound, at most 300 seconds after start.",
+          "type": "number",
+        },
+        "path": {
+          "description": "The sound, relative to the project folder or absolute inside it, such as "audio/sfx/jump.wav".",
+          "type": "string",
+        },
+        "paths": {
+          "description": "Sounds or folders to measure in one table, relative to the project folder, at most 64 sounds; a folder adds the sounds in it and below it. Pass path instead for one sound in depth.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "picture": {
+          "description": "Draw a picture: with path, the sound's waveform and spectrogram, for when the figures leave a question, such as where a click lies; with paths, the waveforms of the .wav files, numbered as the table's rows. Default: false.",
+          "type": "boolean",
+        },
+        "project": {
+          "description": "Absolute path of the game project's folder, such as the folder that holds project.godot or the .uproject file.",
+          "type": "string",
+        },
+        "show": {
+          "description": "Also open the sound in the user's Audio panel, ready for them to play. Default: false.",
+          "type": "boolean",
+        },
+        "start": {
+          "description": "Seconds into the sound where the measurement starts. Default: 0.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "project",
+      ],
+      "type": "object",
+    },
+    "name": "audio_review",
+  },
+]
+`;
+
+exports[`pins the declarations of the two tools for a Session and for connected agents > session declarations 1`] = `
+[
+  {
+    "description": "List the game project's sounds: sound effects, dialogue, and music in WAV, MP3, Ogg Vorbis and Opus, FLAC, and AIFF files, with each one's kind, format, channels, sample rate, and length, and how many of each kind each folder holds. A sound's kind comes from a word of its file or folder names, such as sfx, voice, or music, or else from its length: music from 30 seconds. Without a query, lists them folder by folder; with one, the sounds whose name or path contains it, best match first. Pass a path to audio_review to measure one.",
+    "name": "audio_search",
+    "parameters": {
+      "properties": {
+        "folder": {
+          "description": "Only sounds in this folder or below it, relative to the project folder.",
+          "type": "string",
+        },
+        "kind": {
+          "description": "Only sound effects (effect), dialogue, or music. Default: all three.",
+          "enum": [
+            "effect",
+            "dialogue",
+            "music",
+          ],
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most sounds to list, from 1 to 200. Default: 50.",
+          "type": "integer",
+        },
+        "offset": {
+          "description": "Sounds to skip, to list more. Default: 0.",
+          "type": "integer",
+        },
+        "query": {
+          "description": "Text in the sound's name or path, such as "jump" or "music/boss". Default: every sound.",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+  },
+  {
+    "description": "Measure sounds of the game project, since you cannot listen to them. With paths, measure many sounds or whole folders in one call and get one table: each sound's kind, length, loudness in LUFS, peak, silence at the start and end, and hits; picture adds one picture of their waveforms. With path, measure one sound in depth: its length and format, peak and RMS levels, loudness, clipping, DC offset, silence at the start and end, strongest frequency and spectral centroid, whether it clicks where it repeats, at the loop points Godot plays or else where its end meets its start, how its stereo channels relate, and how Godot imports it; picture adds its waveform and spectrogram. Pass start and end to measure part of a long track; a call measures at most 300 seconds of each sound, and the loop is measured wherever it lies. With paths, .wav files need no WASD Engine window; other formats do. Set show to open the sound in the user's Audio panel so they can listen to it.",
+    "name": "audio_review",
+    "parameters": {
+      "properties": {
+        "end": {
+          "description": "Seconds into the sound where it ends. Default: the end of the sound, at most 300 seconds after start.",
+          "type": "number",
+        },
+        "path": {
+          "description": "The sound, relative to the project folder or absolute inside it, such as "audio/sfx/jump.wav".",
+          "type": "string",
+        },
+        "paths": {
+          "description": "Sounds or folders to measure in one table, relative to the project folder, at most 64 sounds; a folder adds the sounds in it and below it. Pass path instead for one sound in depth.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "picture": {
+          "description": "Draw a picture: with path, the sound's waveform and spectrogram, for when the figures leave a question, such as where a click lies; with paths, the waveforms of the .wav files, numbered as the table's rows. Default: false.",
+          "type": "boolean",
+        },
+        "show": {
+          "description": "Also open the sound in the user's Audio panel, ready for them to play. Default: false.",
+          "type": "boolean",
+        },
+        "start": {
+          "description": "Seconds into the sound where the measurement starts. Default: 0.",
+          "type": "number",
+        },
+      },
+      "type": "object",
+    },
+  },
+]
+`;

@@ -1,0 +1,347 @@
+# The fork's checks on every push to main and every pull request: the build, the vitest runs that steps 3 to 7 of
+# the merge checklist name (wasdengine/FORK.md), the recorded-session snapshot replays, the runtime script tests, the
+# documentation checks of step 10, and, in jobs of their own, the hygiene gates and lint of step 8, the fork's Web e2e
+# of step 9, and the game tools' end-to-end suites.
+# Upstream's CI targets DeepSeek's runners and secrets, so the fork deletes it; this workflow runs the part the fork
+# relies on, on macOS, where the fork is developed.
+#
+# Actions are pinned to full commit SHAs (the release is noted beside each).
+name: WASD checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: wasd-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Test runs never report to the telemetry endpoint the CLI profile names.
+  DSH_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Build and fork checks
+    runs-on: macos-15
+    # About 35 minutes as a rule, and more than an hour on a slow macOS runner.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm release that package.json's packageManager names.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      # About 970 spec files share one hosted runner, whose load delays cases that render a client or start processes
+      # past Vitest's 5 s default; vitest.config.ts gives every case, hook, and expect.poll this budget instead, as
+      # upstream's lanes on shared hosts do.
+      - name: Fork specs and the upstream specs the fork edits
+        env:
+          DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
+        run: >-
+          pnpm exec vitest run
+          packages/bundle
+          packages/client/ui-settings-account/tests
+          packages/account/deepseek-account/tests/wasdengine-allowance.spec.ts
+          packages/account/deepseek-account/tests/wasdengine-auto-recharge.spec.ts
+          packages/account/deepseek-account/tests/remote.spec.ts
+          packages/account/deepseek-account/tests/wasdengine-harness-origin.spec.ts
+          packages/web/web-deepseek-api/tests/wasdengine-usage-limit.spec.ts
+          apps/desktop/tests
+          apps/desktop-host/tests/wasdengine-idle-inspection.spec.ts
+          packages/util/home-paths/tests
+          packages/shell/shell-env/tests
+          packages/context/agent-instructions/tests
+          scripts/verify-dsh-package-licenses.spec.ts
+          apps/cli/tests/windows-shell.spec.ts
+          apps/cli/tests/wasdengine-h2-idle.spec.ts
+          packages/core/system-prompt/tests/system-prompt.spec.ts
+          packages/core/agent-loop/tests/loop.spec.ts
+          packages/preset/persona/tests/persona.spec.ts
+          packages/fs/tool-fs/tests/tools.spec.ts
+          packages/fs/tool-fs-search/tests/tools.spec.ts
+          packages/web/tool-web/tests/tool-web.spec.ts
+          packages/context/harness-dev-context/tests/harness-dev-context.spec.ts
+          scripts/rescope-vendor.spec.ts
+          packages/subagent/subagent/tests/continuation-presets.spec.ts
+          packages/experimental/im/tests/tools.spec.ts
+          packages/web/web-deepseek-api/tests/transport.spec.ts
+          packages/web/web-deepseek-api/tests/credential-resolution.spec.ts
+          packages/web/web-deepseek-api/tests/composition.spec.ts
+          scripts/project-doc-site.spec.ts
+          packages/client/ui-brand-official
+          packages/client/ui-chat
+          packages/client/ui-sidebar-right
+          packages/client/ui-sidebar/tests
+          packages/client/ui-layout/tests
+          apps/web/tests/app-icons.spec.ts
+          apps/web/tests/wasdengine-app-icons.spec.ts
+          packages/client/locale/tests/wasdengine-copy.client.spec.ts
+          packages/client/web/tests/boot-page.client.spec.ts
+          packages/client/ui-plugin-manager/tests/wasdengine-copy.client.spec.ts
+          packages/client/ui-sidebar-documentpreview/tests/wasdengine-copy.client.spec.ts
+          packages/client/ui-sidebar-documentpreview/tests/office-registration.client.spec.ts
+          packages/experimental/cua/tests/wasdengine-copy.client.spec.ts
+          packages/api/workspace-controller
+          packages/client/ui-workspace
+          packages/client/ui-conversation
+          packages/client/ui-model-selection
+          packages/api/session-controller/tests/session-models.host.spec.ts
+          packages/api/session-controller/tests/wasdengine-question-answer.host.spec.ts
+          packages/api/session-controller/tests/wasdengine-question-answer.client.spec.ts
+          packages/client/ui-settings-models
+          packages/experimental/client-ui-forge
+          packages/experimental/liveshare/tests/endpoint-classification.client.spec.ts
+          packages/client/ui-agent-preset
+          packages/preset/agent-preset-registry
+          packages/client/ui-settings-general
+          packages/client/ui-entry-customization
+          packages/gamedev
+          packages/client/modules/tests/assets.client.spec.ts
+          packages/experimental/webworker-runtime/tests/package-assets.spec.ts
+          packages/api/remotes/tests
+          packages/mcp/mcp-client
+          packages/client/ui-plugin-manager/tests/components.client.spec.tsx
+          packages/util/official-bundles
+          packages/boot/plugin-manager/tests/manager.spec.ts
+          packages/extensions/plugin-recommendations
+          scripts/optional-bundles.spec.ts
+          scripts/wasdengine-absent-paths.spec.ts
+          scripts/install-lefthook.spec.ts
+          scripts/wasdengine-install-lefthook.spec.ts
+          scripts/verify-client-packages.spec.ts
+          packages/experimental/webworker-packer/tests/profile-image.spec.ts
+          packages/client/ui-theme/tests
+          packages/client/ui-sidebar-browser
+          packages/client/ui-primitives/tests/web-block.client.spec.tsx
+          packages/client/ui-primitives/tests/wasdengine-web-block-links.client.spec.tsx
+          packages/client/ui-primitives/tests/menu-anchor-visibility.client.spec.tsx
+          packages/client/ui-primitives/tests/menu-anchor-width.client.spec.tsx
+          packages/client/ui-primitives/tests/wasdengine-menu-owner-renders.client.spec.tsx
+          packages/client/ui-tool/tests/web-card.client.spec.tsx
+          packages/client/ui-tool/tests/tool-row.client.spec.tsx
+          packages/client/ui-tool/tests/wasdengine-web-links.client.spec.tsx
+          packages/client/ui-user-questions
+          scripts/client-bundle-purity.spec.ts
+
+      # Runs the built launch update in a real Electron, because mocked windows cannot show that a window keeps the app
+      # from quitting to install an update, as in 1.2.0 and 1.2.1. No window appears.
+      - name: Update restart in Electron
+        run: pnpm exec vitest run --config vitest.e2e.config.ts apps/desktop/tests/wasdengine-update-quit.e2e.ts
+
+      # Keyless: every case replays its recorded model responses through the shipped profiles, the fork's overlay included.
+      - name: Recorded-session snapshot replays
+        run: pnpm run test:snapshot
+
+      - name: Runtime script tests
+        run: |
+          python3 -B -m unittest discover --start-directory wasdengine/libgodot --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/supercollider --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/gimp --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/blender --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/git --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/web-template --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory packages/gamedev/blender/tests --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/voice-extensions --pattern 'test_*.py'
+          python3 -B -m unittest discover --start-directory wasdengine/unreal --pattern 'test_*.py'
+
+      # The doc-sync gates read only the checked-out commit and its files, so the shallow checkout is enough.
+      # The macos-15 runner has 7 GB of memory, where Node's default heap (about a quarter of it) is too small for the
+      # doc graphs and the documentation build; each gate gets a 4 GB heap, and they run one at a time to fit.
+      - name: Documentation checks
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          DSH_GATE_CONCURRENCY: '1'
+        run: |
+          node wasdengine/brand-docs.mjs --check
+          pnpm run doc-sync
+
+  # The hygiene gates and lint of step 8 of the merge checklist, apart from the tests so that neither stops the other.
+  # The publint and node-next-types gates read the built packages, so the job builds the fork too.
+  static:
+    name: Lint and package gates
+    runs-on: macos-15
+    # About 40 minutes as a rule, and more than an hour on a slow macOS runner.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm release that package.json's packageManager names.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      # The artifacts alone: the checks job's complete build type-checks the tests and scripts of every commit. Its two
+      # type checks run at once and outgrow the runner's 7 GB, and here they took a slow runner 45 minutes more.
+      - name: Build
+        run: pnpm run build:artifacts
+
+      # The optional dependency imports and plugin entry exports gates outgrow Node's default heap on the 7 GB
+      # runner, so, as in the documentation checks, each gate gets a 4 GB heap, and they run one at a time to fit.
+      - name: Hygiene gates
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          DSH_GATE_CONCURRENCY: '1'
+        run: pnpm run hygiene
+
+      # Lint compiles the Host declarations its type-aware rules read, so it also runs after a failed build or hygiene
+      # gate. Its type-aware checker peaks near 5.5 GB of the runner's 7 GB.
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run lint
+
+  # The fork's Web e2e of step 9 of the merge checklist against the built Web UI, in Playwright's headless Chromium. It
+  # builds the fork a third time, in a job of its own, so that the two jobs that build stay within their time limits.
+  # No spec needs a model key.
+  web-e2e:
+    name: Web e2e
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm release that package.json's packageManager names.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The artifacts alone, as in the static job.
+      - name: Build
+        run: pnpm run build:artifacts
+
+      # Every spec launches Playwright's Chromium headless, which runs its headless shell alone: the job installs that,
+      # at the version of the Web frontend's Playwright.
+      - name: Install Playwright's headless Chromium
+        run: pnpm --filter @deepseek-ai/dsh-web-frontend exec playwright install --only-shell chromium
+
+      - name: Run the Web e2e
+        run: >-
+          pnpm exec vitest run --config vitest.web.config.ts
+          apps/web/tests/pwa-manifest.e2e.ts
+          apps/web/tests/desktop-updates.e2e.ts
+          apps/web/tests/interrupted-turn.e2e.ts
+          apps/web/tests/wasd-export-share-button.e2e.ts
+          apps/web/tests/game-addons.e2e.ts
+          apps/web/tests/game-assets.e2e.ts
+          apps/web/tests/game-mcp-project.e2e.ts
+          apps/web/tests/devlog-create-button.e2e.ts
+
+  # The game tools' end-to-end suites against the pinned macOS runtimes, LibGodot, which the Desktop app downloads, and
+  # Blender's bpy, GIMP, and SuperCollider, which it ships, all from their releases and checked against their digests
+  # (apps/desktop/scripts/wasdengine-e2e-runtimes.ts), as step 7 of the merge checklist runs them. The suites run their
+  # workers from source, so no build is needed. A suite skips its tests when it finds no runtime, which would pass
+  # silently, so the job fails a suite that passed no test.
+  e2e:
+    name: Game tools end-to-end
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm release that package.json's packageManager names.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stage the pinned runtimes
+        id: runtimes
+        run: pnpm --filter @deepseek-ai/dsh-desktop exec tsx scripts/wasdengine-e2e-runtimes.ts --env-out "$GITHUB_ENV"
+
+      # Without its cache, setup-uv globs no files: its default cache key walks the checkout for Python lock files,
+      # and pnpm's node_modules links make that walk fail with ENAMETOOLONG.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # The Blender add-on suite and the bpy module worker suite run bpy offline from uv's cache, as the Blender
+      # plugin's uv environment does.
+      - name: Cache bpy 5.3.1 for the Blender suites
+        run: uv run --python 3.13 --no-project --with bpy==5.3.1 python -I -c 'import bpy'
+
+      - name: Run the end-to-end suites
+        run: |
+          report="$RUNNER_TEMP/e2e-report.json"
+          pnpm exec vitest run --config vitest.e2e.config.ts --reporter=default --reporter=json --outputFile.json="$report" \
+            packages/gamedev/godot/tests packages/gamedev/blender/tests packages/gamedev/gimp/tests \
+            packages/gamedev/supercollider/tests packages/gamedev/wasd-plugins/tests/multiplayer-addon.e2e.ts \
+            packages/gamedev/wasd-plugins/tests/multiplayer-voice.e2e.ts
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs"
+            const { testResults } = JSON.parse(readFileSync(process.argv[1], "utf8"))
+            let empty = 0
+            for (const result of testResults) {
+              const passed = result.assertionResults.filter(test => test.status === "passed").length
+              console.log(`${result.name}: ${passed} tests passed`)
+              if (passed === 0) { console.log(`::error::${result.name} passed no test: it found no runtime`); empty += 1 }
+            }
+            process.exit(empty === 0 ? 0 : 1)
+          ' "$report"
+
+      # The Blender package's Python tests that run in its runtime, such as the model builds and the finishing step's
+      # tone matching, skip in the build job, which stages no runtime. They also run after failed end-to-end suites.
+      - name: Blender runtime script tests
+        if: ${{ !cancelled() && steps.runtimes.outcome == 'success' }}
+        run: python3 -B -m unittest discover --start-directory packages/gamedev/blender/tests --pattern 'test_*.py'

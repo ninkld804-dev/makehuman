@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ゲームツールタブ",
+    "description": "設定とプラグインページで Blender、GIMP、SuperCollider をロゴ付きで表示し、プラグインページでそれぞれのオン・オフを切り替えます。"
+  }
+}

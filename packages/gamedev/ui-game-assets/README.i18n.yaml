@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/ui-game-assets/README.md
+/:
+  en: c26504e351edff88
+  zh: ada29b9ba668f356
+/deepseek-ai-dsh-client-ui-game-assets:
+  en: 7d66f29372891b8c
+  zh: 77f9c3bc78a3e805
+/deepseek-ai-dsh-client-ui-game-assets/summary:
+  en: 895b93897764e06f
+  zh: b161fc58f807e176
+/deepseek-ai-dsh-client-ui-game-assets/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package:
+  en: 2eac94e3b6a31b91
+  zh: d89e3ba8d105b21e
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/default-composition:
+  en: 89b581abf992b5fd
+  zh: 6611ee0bd292813a
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/what-the-tab-lists:
+  en: 7adaac4d16a79c04
+  zh: 3ade57e07e37c635
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/picking-an-asset:
+  en: 02acdce9f3114ac6
+  zh: 5cc557e42445d0df
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/images:
+  en: 191eca493b613c31
+  zh: 5b934743f185b0ac
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/2d-animations:
+  en: a401d0362338deac
+  zh: eb659374981fce42
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/models:
+  en: c18519d696cf84b0
+  zh: 5d99c9433d5d5dd0
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/blender-files:
+  en: ce8c53c23c87db83
+  zh: 8a979276c7f54fee
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/failures:
+  en: b275d6e6267d2a20
+  zh: 0791224a8b39fc67
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/for-the-agent:
+  en: 15fc233eeed8398a
+  zh: e0aac2ac69a7a9bb
+/deepseek-ai-dsh-client-ui-game-assets/use-this-package/the-introduction-s-welcome-art:
+  en: 9bc49c8fa8d7f2fb
+  zh: a0e0dfabf334e4de
+/deepseek-ai-dsh-client-ui-game-assets/understand-the-implementation:
+  en: 8c11a3b32e280868
+  zh: f80c756acef8c67a
+/deepseek-ai-dsh-client-ui-game-assets/further-exploration:
+  en: 1faf4e09df380464
+  zh: c29747a7b9cf6576
+/deepseek-ai-dsh-client-ui-game-assets/model-experience:
+  en: e694aff03c2c7329
+  zh: 7cd66629f5557bf3
+/deepseek-ai-dsh-client-ui-game-assets/model-experience/kv-cache-effect:
+  en: 9b82bbb04cc4a409
+  zh: bdf8dd27e964fa86
+/deepseek-ai-dsh-client-ui-game-assets/known-limitations-and-deferred-work:
+  en: c20c092904c4f678
+  zh: 42781c5eeac8d788
+/deepseek-ai-dsh-client-ui-game-assets/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

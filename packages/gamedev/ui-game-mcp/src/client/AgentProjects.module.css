@@ -1,0 +1,322 @@
+/* The projects view (AgentProjects.tsx), which fills the main column in place of the conversation. */
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* The window's top strip, draggable like the conversation header's: at least the frame's top clearance tall, and clear
+   of the window chrome that the frame publishes while macOS hides the collapsed sidebar (ui-layout AppFrame). Its right
+   end holds the switch back to the built-in agent at the place where the conversation header holds it: 10px down, in the
+   header's 28px right padding. Like the header's title row, it is the inline-size container whose width the switch
+   reads to drop its labels. */
+.toolbar {
+  flex: none;
+  container-type: inline-size;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-height: max(28px, var(--dsh-frame-top-clearance, 0px));
+  padding: 10px 28px 0 20px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The heading and the tiles, aligned to the column's left edge. The column's side padding, `--dsh-game-projects-inset`,
+   is published to the `game-mcp.projects.areas` section, which runs its row of slides through it to the view's edges. */
+.column {
+  --dsh-game-projects-inset: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+  box-sizing: border-box;
+  padding: 8px var(--dsh-game-projects-inset) 48px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+  justify-content: start;
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A tile, then the title and folder, then the labeled actions. */
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* The square picture: the placeholder, the cover over it, and the Play button over both. */
+.tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 12px;
+  background: var(--dsw-alias-settings-card-fill);
+}
+
+/* The project whose Session the window shows, and so whose Game tab the right column shows. */
+.project[data-current] .tile {
+  border-color: var(--dsw-alias-state-business-primary);
+  box-shadow: 0 0 0 1px var(--dsw-alias-state-business-primary);
+}
+
+/* Shows wherever the cover leaves the tile empty: while the devlog has no clip, or until the clip loads. The letter
+   sits in the bottom-left corner, clear of the Play pill in the middle. */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 0 14px 18px;
+  background:
+    radial-gradient(circle at 30% 20%, rgb(142 99 255 / 28%), transparent 60%),
+    radial-gradient(circle at 80% 90%, rgb(64 156 255 / 22%), transparent 55%),
+    linear-gradient(160deg, #1d1b2e, #121219);
+  color: rgb(255 255 255 / 22%);
+  font-size: 72px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+}
+
+/* The cover's own empty element leaves the placeholder visible. */
+.cover:empty {
+  display: none;
+}
+
+/* The square's button, over the picture and under the pills in its middle, which opens the project. The tile shows its
+   focus ring as the New game tile does, and outlines the square while the pointer is on the button. */
+.open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.project .tile {
+  transition: border-color 120ms ease;
+}
+
+.tile:has(> .open:focus-visible) {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .tile:has(> .open:hover) {
+    border-color: var(--dsw-alias-state-business-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project .tile {
+    transition: none;
+  }
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  pointer-events: none;
+}
+
+/* Start developing while the project's folder holds no game, else the Play pill and Keep developing beside it; a narrow
+   tile stacks them. */
+.playRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+/* The Play pill over the message of its last Playtest. */
+.playSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.playSlot:empty {
+  display: none;
+}
+
+/* Only the buttons and the message take the pointer, so the tile's empty space stays inert; Start developing's and
+   Keep developing's pills take it on their own (ProjectButtons.module.css). */
+.playSlot > * {
+  pointer-events: auto;
+}
+
+.projectText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.projectTitle {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectPath {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions:empty {
+  display: none;
+}
+
+/* No project yet: the New game tile with the setup prompt beside it, top-aligned and as tall as the tile's square; the
+   prompt moves under the tile once the column leaves it less than 440px. */
+.start {
+  --dsh-new-game-tile-size: 280px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* The New game tile: a project tile's square, title, and line in one button as wide as a project's tile, which opens
+   the Create game project dialog. Its square shows the placeholder with a plus in place of the letter, and in its
+   middle the pill of Start developing (ProjectButtons.module.css), which lifts while the pointer is anywhere on the
+   tile. */
+.newGame {
+  display: flex;
+  flex: 0 1 var(--dsh-new-game-tile-size);
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.newGame .tile {
+  transition: border-color 120ms ease;
+}
+
+.newGame:focus-visible {
+  outline: none;
+}
+
+.newGame:focus-visible .tile {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 3px;
+}
+
+.newHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (hover: hover) {
+  .newGame:hover .tile {
+    border-color: var(--dsw-alias-state-business-primary);
+  }
+
+  .newGame:hover .newPill {
+    background: #9b76ff;
+    box-shadow: 0 6px 22px rgb(0 0 0 / 45%);
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newGame .tile {
+    transition: none;
+  }
+}
+
+/* No project yet: what to ask the agent, the agents' logos, and the setup prompt, from 440px to 720px wide beside the
+   New game tile, or under it. The box is as tall as the tile's square, its prompt taking the height left, and grows
+   only when its content needs more, such as a long error under a narrow prompt. */
+.empty {
+  display: flex;
+  flex: 1 1 440px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 720px;
+  min-height: var(--dsh-new-game-tile-size);
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px dashed var(--dsw-alias-border-l3);
+  border-radius: 14px;
+}
+
+.emptyHint {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}

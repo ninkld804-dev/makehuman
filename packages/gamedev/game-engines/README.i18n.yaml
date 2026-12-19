@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/game-engines/README.md
+/:
+  en: a329c5c1af6f79f1
+  zh: 32df82269a96e29f
+/deepseek-ai-dsh-game-engines:
+  en: 1e930cb861e2c985
+  zh: 1efb4416dca47b45
+/deepseek-ai-dsh-game-engines/summary:
+  en: 00866f32ae8fc889
+  zh: d4f9781f1c0ad9b9
+/deepseek-ai-dsh-game-engines/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-game-engines/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-game-engines/use-this-package/default-composition:
+  en: 3c87d9a0237b8622
+  zh: b0f7cf830544c90c
+/deepseek-ai-dsh-game-engines/use-this-package/what-a-choice-does:
+  en: 14e77ffcb2d8cb53
+  zh: c6a7b74c8564a05e
+/deepseek-ai-dsh-game-engines/use-this-package/the-introduction-s-step:
+  en: ed1036181ff21a07
+  zh: bc2953a2f5c1f5dd
+/deepseek-ai-dsh-game-engines/use-this-package/the-row-in-settings:
+  en: 7a17fec0ac2ee9da
+  zh: 0c479d222f2b43e1
+/deepseek-ai-dsh-game-engines/use-this-package/what-a-state-shows:
+  en: cc29db7fe781ac98
+  zh: 18cd6748b6a883c9
+/deepseek-ai-dsh-game-engines/use-this-package/an-introduction-that-never-asked:
+  en: 02d0549c759a70cb
+  zh: 055bb294fe4eecb8
+/deepseek-ai-dsh-game-engines/use-this-package/register-an-engine:
+  en: fb1b050d43e2e1f8
+  zh: 32839e0b51999b14
+/deepseek-ai-dsh-game-engines/use-this-package/remotes:
+  en: 3f6446ac29c74185
+  zh: 0cd1c489473ad205
+/deepseek-ai-dsh-game-engines/understand-the-implementation:
+  en: bbf9dad0f3cd5b98
+  zh: bad05dc94e68abcd
+/deepseek-ai-dsh-game-engines/further-exploration:
+  en: aa9ac61f81527f5d
+  zh: e43e16f04ea08ef8
+/deepseek-ai-dsh-game-engines/model-experience:
+  en: 8066fd8df7527cd5
+  zh: c3130598fa2434ec
+/deepseek-ai-dsh-game-engines/model-experience/kv-cache-effect:
+  en: 5372675751c42ba4
+  zh: b62b432ebf5ea9c2
+/deepseek-ai-dsh-game-engines/known-limitations-and-deferred-work:
+  en: 1d51b379a154da3a
+  zh: 34adfecfd43165f1
+/deepseek-ai-dsh-game-engines/known-limitations-and-deferred-work/dev-note:
+  en: f17b897f19daf527
+  zh: 92a04f1171fbbea8

@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for schedule.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/schedule.md
+/schedule-reminders:
+  en: c3cb91d1d53b7603
+  zh: 715ced3f1a2e9dd5
+/schedule-reminders/summary:
+  en: c581d8dd8e42dd59
+  zh: 7523175f7a8b16f7
+/schedule-reminders/table-of-contents:
+  en: c1d163bf7d366e24
+  zh: 34dccfbb0bf3701d
+/schedule-reminders/create-reminders:
+  en: 28b8a19533105590
+  zh: b9ee1e2ff6f49684
+/schedule-reminders/inspect-run-and-delete-tasks:
+  en: 7dc1579947061737
+  zh: 1c13e5442f8a1a2c
+/schedule-reminders/edit-a-task:
+  en: 6fde7a4a08b1b20d
+  zh: bd8e5adc329c90cd
+/schedule-reminders/timing-and-delivery-reference:
+  en: d7d530893f341e51
+  zh: 1bc5a3edaf18f62b
+/schedule-reminders/further-exploration:
+  en: 31ee9e10aaa4bac6
+  zh: 76806d231ce8966b
+/schedule-reminders/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

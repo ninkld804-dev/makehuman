@@ -1,0 +1,401 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins the declarations of the three tools for a Session and for connected agents > connected declarations 1`] = `
+[
+  {
+    "description": "List the game project's 2D art and 3D models: images (PNG, JPEG, WebP, GIF, BMP, SVG, AVIF, ICO, TGA, HDR, EXR) and models (glTF and GLB, OBJ, FBX, DAE, STL, PLY, VOX, and Blender files), with how many each folder holds. Without a query, lists them folder by folder; with one, the assets whose name or path contains it, best match first. Pass a path to asset_view to look at one.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "description": "Only assets in this folder or below it, relative to the project folder.",
+          "type": "string",
+        },
+        "kind": {
+          "description": "Only images (2d) or only models (3d). Default: both.",
+          "enum": [
+            "2d",
+            "3d",
+          ],
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most assets to list, from 1 to 200. Default: 50.",
+          "type": "integer",
+        },
+        "offset": {
+          "description": "Assets to skip, to list more. Default: 0.",
+          "type": "integer",
+        },
+        "project": {
+          "description": "Absolute path of the game project's folder, such as the folder that holds project.godot or the .uproject file.",
+          "type": "string",
+        },
+        "query": {
+          "description": "Text in the asset's name or path, such as "knight" or "ui/icons". Default: every asset.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "project",
+      ],
+      "type": "object",
+    },
+    "name": "asset_search",
+  },
+  {
+    "description": "Draw many of the game project's images on one numbered picture, save it, and return it: look at a set of icons, sprites, or textures at once, and pass the saved file to graphics_review as image. It needs no WASD Engine window. For a 3D model, or one image's details, use asset_view.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "description": "Color behind the images, as #rrggbb, such as the game's panel color. Default: a gray checkerboard.",
+          "type": "string",
+        },
+        "paths": {
+          "description": "Images or folders, relative to the project folder, at most 64 images. A folder adds the .png, .jpg, .jpeg, .webp, and .gif files in it and below it, in name order.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "project": {
+          "description": "Absolute path of the game project's folder, such as the folder that holds project.godot or the .uproject file.",
+          "type": "string",
+        },
+        "sheet": {
+          "description": "New .jpg file to write, relative to the project folder. Default: a new file in .wasdengine/sheets/, which Godot leaves out of the game.",
+          "type": "string",
+        },
+        "small": {
+          "description": "Also draw each image at this many pixels, from 16 to 128: the size the game shows it at. Default: none.",
+          "type": "integer",
+        },
+      },
+      "required": [
+        "project",
+        "paths",
+      ],
+      "type": "object",
+    },
+    "name": "asset_sheet",
+  },
+  {
+    "description": "Look at one 2D or 3D asset of the game project as the Assets panel draws it, and get the details needed to edit it. A model is drawn from the views you ask for, in its materials, as solid clay, or as wireframe, optionally with its skeleton over it; a summary gives its size, triangles, materials, bone count, and animation clips, and details: true lists its bounds, materials and their textures, its bones as a tree, its clips' animated bones, and its morph targets. The viewer draws the file's own materials and the clips stored in it; a game may shade and animate the model otherwise, which godot_view shows from the running game. An image is drawn at a readable size, pixel art enlarged without smoothing, with its pixel size, transparency, and colors, and the 2D animations it plays or takes part in: its own frames (animated GIF, WebP, or PNG), numbered images beside it, Godot SpriteFrames and Sprite2D frame grids that use it, sprite sheet JSON beside it, or a grid you give. Pass animation to see frames across a clip or 2D animation. A Blender file shows the model exported from it. Set show to open the asset in the user's Assets panel.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "animation": {
+          "description": "A clip name for a model, or an animation name for an image, as the details list them, to draw frames across it.",
+          "type": "string",
+        },
+        "details": {
+          "description": "List every detail: the bounds, each material and its textures, the bone tree, each clip's animated bones, and the morph target names. Default: false, a summary.",
+          "type": "boolean",
+        },
+        "fps": {
+          "description": "Images: frames per second of a grid, numbered images, or sheet without its own timing. Default: 12.",
+          "type": "number",
+        },
+        "frames": {
+          "description": "Frames to draw across the animation, from 1 to 16. Default: 6 for a clip; every frame of a 2D animation up to 16.",
+          "type": "integer",
+        },
+        "grid": {
+          "additionalProperties": false,
+          "description": "Images: read the image as a sprite sheet of this grid, frames left to right then top to bottom. The picture shows the grid over the image with each cell's number, and the details list it as an animation named grid; pass animation "grid" to see its frames.",
+          "properties": {
+            "columns": {
+              "description": "Frames across.",
+              "type": "integer",
+            },
+            "count": {
+              "description": "Frames in the sheet when its last row is not full.",
+              "type": "integer",
+            },
+            "rows": {
+              "description": "Frames down.",
+              "type": "integer",
+            },
+          },
+          "required": [
+            "columns",
+            "rows",
+          ],
+          "type": "object",
+        },
+        "path": {
+          "description": "The asset, relative to the project folder or absolute inside it, such as "art/hero.glb".",
+          "type": "string",
+        },
+        "project": {
+          "description": "Absolute path of the game project's folder, such as the folder that holds project.godot or the .uproject file.",
+          "type": "string",
+        },
+        "region": {
+          "additionalProperties": false,
+          "description": "Images: draw only this rectangle, in pixels from the top left corner, to see details up close.",
+          "properties": {
+            "height": {
+              "type": "integer",
+            },
+            "width": {
+              "type": "integer",
+            },
+            "x": {
+              "type": "integer",
+            },
+            "y": {
+              "type": "integer",
+            },
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height",
+          ],
+          "type": "object",
+        },
+        "shading": {
+          "description": "Models: material (default) draws its own materials and textures; solid draws a uniform clay that shows the shape; wireframe draws the edges of its triangles.",
+          "enum": [
+            "material",
+            "solid",
+            "wireframe",
+          ],
+          "type": "string",
+        },
+        "show": {
+          "description": "Also open the asset in the user's Assets panel, with the grid and playing the animation you name. Default: false.",
+          "type": "boolean",
+        },
+        "size": {
+          "description": "Longest edge of the returned image in pixels, from 256 to 1568. Default: 512.",
+          "type": "integer",
+        },
+        "skeleton": {
+          "description": "Models: draw the bones over the model. Default: false.",
+          "type": "boolean",
+        },
+        "time": {
+          "description": "Models: seconds into the animation to pose the model, instead of frames across it.",
+          "type": "number",
+        },
+        "views": {
+          "description": "Models: directions to draw, each a tile of the image. iso looks from the front right and above in perspective; the others look straight at one side without perspective, so proportions can be measured: front at the +Z side, back at -Z, right from +X, left from -X, top down from +Y, bottom up from -Y. Default: ["iso"].",
+          "items": {
+            "enum": [
+              "iso",
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+              "bottom",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "project",
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "asset_view",
+  },
+]
+`;
+
+exports[`pins the declarations of the three tools for a Session and for connected agents > session declarations 1`] = `
+[
+  {
+    "description": "List the game project's 2D art and 3D models: images (PNG, JPEG, WebP, GIF, BMP, SVG, AVIF, ICO, TGA, HDR, EXR) and models (glTF and GLB, OBJ, FBX, DAE, STL, PLY, VOX, and Blender files), with how many each folder holds. Without a query, lists them folder by folder; with one, the assets whose name or path contains it, best match first. Pass a path to asset_view to look at one.",
+    "name": "asset_search",
+    "parameters": {
+      "properties": {
+        "folder": {
+          "description": "Only assets in this folder or below it, relative to the project folder.",
+          "type": "string",
+        },
+        "kind": {
+          "description": "Only images (2d) or only models (3d). Default: both.",
+          "enum": [
+            "2d",
+            "3d",
+          ],
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most assets to list, from 1 to 200. Default: 50.",
+          "type": "integer",
+        },
+        "offset": {
+          "description": "Assets to skip, to list more. Default: 0.",
+          "type": "integer",
+        },
+        "query": {
+          "description": "Text in the asset's name or path, such as "knight" or "ui/icons". Default: every asset.",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+  },
+  {
+    "description": "Draw many of the game project's images on one numbered picture, save it, and return it: look at a set of icons, sprites, or textures at once, and pass the saved file to graphics_review as image. It needs no WASD Engine window. For a 3D model, or one image's details, use asset_view.",
+    "name": "asset_sheet",
+    "parameters": {
+      "properties": {
+        "color": {
+          "description": "Color behind the images, as #rrggbb, such as the game's panel color. Default: a gray checkerboard.",
+          "type": "string",
+        },
+        "paths": {
+          "description": "Images or folders, relative to the project folder, at most 64 images. A folder adds the .png, .jpg, .jpeg, .webp, and .gif files in it and below it, in name order.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+        "sheet": {
+          "description": "New .jpg file to write, relative to the project folder. Default: a new file in .wasdengine/sheets/, which Godot leaves out of the game.",
+          "type": "string",
+        },
+        "small": {
+          "description": "Also draw each image at this many pixels, from 16 to 128: the size the game shows it at. Default: none.",
+          "type": "integer",
+        },
+      },
+      "required": [
+        "paths",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "description": "Look at one 2D or 3D asset of the game project as the Assets panel draws it, and get the details needed to edit it. A model is drawn from the views you ask for, in its materials, as solid clay, or as wireframe, optionally with its skeleton over it; a summary gives its size, triangles, materials, bone count, and animation clips, and details: true lists its bounds, materials and their textures, its bones as a tree, its clips' animated bones, and its morph targets. The viewer draws the file's own materials and the clips stored in it; a game may shade and animate the model otherwise, which godot_view shows from the running game. An image is drawn at a readable size, pixel art enlarged without smoothing, with its pixel size, transparency, and colors, and the 2D animations it plays or takes part in: its own frames (animated GIF, WebP, or PNG), numbered images beside it, Godot SpriteFrames and Sprite2D frame grids that use it, sprite sheet JSON beside it, or a grid you give. Pass animation to see frames across a clip or 2D animation. A Blender file shows the model exported from it. Set show to open the asset in the user's Assets panel.",
+    "name": "asset_view",
+    "parameters": {
+      "properties": {
+        "animation": {
+          "description": "A clip name for a model, or an animation name for an image, as the details list them, to draw frames across it.",
+          "type": "string",
+        },
+        "details": {
+          "description": "List every detail: the bounds, each material and its textures, the bone tree, each clip's animated bones, and the morph target names. Default: false, a summary.",
+          "type": "boolean",
+        },
+        "fps": {
+          "description": "Images: frames per second of a grid, numbered images, or sheet without its own timing. Default: 12.",
+          "type": "number",
+        },
+        "frames": {
+          "description": "Frames to draw across the animation, from 1 to 16. Default: 6 for a clip; every frame of a 2D animation up to 16.",
+          "type": "integer",
+        },
+        "grid": {
+          "additionalProperties": false,
+          "description": "Images: read the image as a sprite sheet of this grid, frames left to right then top to bottom. The picture shows the grid over the image with each cell's number, and the details list it as an animation named grid; pass animation "grid" to see its frames.",
+          "properties": {
+            "columns": {
+              "description": "Frames across.",
+              "type": "integer",
+            },
+            "count": {
+              "description": "Frames in the sheet when its last row is not full.",
+              "type": "integer",
+            },
+            "rows": {
+              "description": "Frames down.",
+              "type": "integer",
+            },
+          },
+          "required": [
+            "columns",
+            "rows",
+          ],
+          "type": "object",
+        },
+        "path": {
+          "description": "The asset, relative to the project folder or absolute inside it, such as "art/hero.glb".",
+          "type": "string",
+        },
+        "region": {
+          "additionalProperties": false,
+          "description": "Images: draw only this rectangle, in pixels from the top left corner, to see details up close.",
+          "properties": {
+            "height": {
+              "type": "integer",
+            },
+            "width": {
+              "type": "integer",
+            },
+            "x": {
+              "type": "integer",
+            },
+            "y": {
+              "type": "integer",
+            },
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height",
+          ],
+          "type": "object",
+        },
+        "shading": {
+          "description": "Models: material (default) draws its own materials and textures; solid draws a uniform clay that shows the shape; wireframe draws the edges of its triangles.",
+          "enum": [
+            "material",
+            "solid",
+            "wireframe",
+          ],
+          "type": "string",
+        },
+        "show": {
+          "description": "Also open the asset in the user's Assets panel, with the grid and playing the animation you name. Default: false.",
+          "type": "boolean",
+        },
+        "size": {
+          "description": "Longest edge of the returned image in pixels, from 256 to 1568. Default: 512.",
+          "type": "integer",
+        },
+        "skeleton": {
+          "description": "Models: draw the bones over the model. Default: false.",
+          "type": "boolean",
+        },
+        "time": {
+          "description": "Models: seconds into the animation to pose the model, instead of frames across it.",
+          "type": "number",
+        },
+        "views": {
+          "description": "Models: directions to draw, each a tile of the image. iso looks from the front right and above in perspective; the others look straight at one side without perspective, so proportions can be measured: front at the +Z side, back at -Z, right from +X, left from -X, top down from +Y, bottom up from -Y. Default: ["iso"].",
+          "items": {
+            "enum": [
+              "iso",
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+              "bottom",
+            ],
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "path",
+      ],
+      "type": "object",
+    },
+  },
+]
+`;

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'">
+    <title></title>
+    <link rel="stylesheet" href="design-platform.css">
+    <link rel="stylesheet" href="launch-update.css">
+  </head>
+  <body>
+    <script src="shell-theme.js"></script>
+    <main id="content" hidden>
+      <img class="brand" src="assets/welcome-brand.svg" alt="" width="177" height="15">
+      <div class="status-row">
+        <p id="status" role="status"></p>
+        <span id="percent" aria-hidden="true"></span>
+      </div>
+      <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+      <div id="footer" class="footer">
+        <p id="detail"></p>
+        <button id="later" type="button"></button>
+      </div>
+    </main>
+    <script src="launch-update.js"></script>
+  </body>
+</html>

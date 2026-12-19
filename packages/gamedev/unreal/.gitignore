@@ -1,0 +1,5 @@
+# What Unreal's build tool writes beside the plugin's source when somebody builds it in place.
+/plugin/Binaries/
+/plugin/Intermediate/
+# WASD Engine's own build of Unreal Engine in a source checkout, from wasdengine/unreal/build.sh --install.
+/runtime/

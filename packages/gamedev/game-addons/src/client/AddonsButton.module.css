@@ -1,0 +1,291 @@
+/* Session header Add-ons button and dialog: a compact control after the Export / Share button, and a scrolling catalog list under a search field. */
+
+.trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--dsw-radius-xs);
+  background: var(--dsw-alias-bg-layer-3, rgb(127 127 127 / 12%));
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #8e63ff;
+  outline-offset: 1px;
+}
+
+.icon {
+  flex: none;
+}
+
+/* The label yields to the icon, with that of Multiplayer, where the Session header's title row, the query container, would leave
+   the title less than a word or two. In English and Chinese it is short enough to stay in a 1280px window. */
+@container (width <= 1080px) {
+  :global(html:not(:lang(en), :lang(zh))) .trigger {
+    justify-content: center;
+    width: 28px;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  :global(html:not(:lang(en), :lang(zh))) .triggerLabel {
+    display: none;
+  }
+}
+
+@container (width <= 940px) {
+  .trigger {
+    justify-content: center;
+    width: 28px;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .triggerLabel {
+    display: none;
+  }
+}
+
+/* On the line of their own that a narrow Session header gives its actions (ui-conversation,
+   ConversationRoot.module.css), the button is as tall as the header's other controls. */
+@container (width <= 700px) {
+  .trigger {
+    height: 28px;
+    border-radius: var(--dsw-radius-sm);
+    line-height: 28px;
+  }
+}
+
+.dialog {
+  width: min(640px, 100%);
+  max-height: 100%;
+}
+
+.content {
+  /* The list scrolls on the dialog's raised surface, so its scrollbar takes that level's colors. */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The search field stays at the top while the list scrolls under it. Its bar paints the dialog's surface over the rows;
+ * the margins take back the padding, which shows only as air above and below the field once it sticks. */
+.searchBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  margin: -12px 0 -8px;
+  padding: 12px 0 8px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.search {
+  display: flex;
+}
+
+.search input {
+  font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  /* A smaller size makes a phone's browser zoom into the field. */
+  .search input {
+    font-size: 16px;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-primary, rgb(127 127 127 / 20%));
+}
+
+/* The add-on's own icon, or a tile with its title's first letter when it has none. */
+.addonIcon {
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--dsw-alias-bg-module-platform, rgb(127 127 127 / 12%));
+  object-fit: contain;
+}
+
+.addonLetter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.item:first-child {
+  border-top: none;
+}
+
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.itemTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .itemTitle:hover {
+    text-decoration: underline;
+  }
+}
+
+.meta {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.badge {
+  padding: 0 6px;
+  border-radius: var(--dsw-radius-xs);
+  background: rgb(142 99 255 / 16%);
+  color: #8e63ff;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* A neutral fact about the add-on, in the shape of the badge that marks the game's own. */
+.badgeHost {
+  background: var(--dsw-alias-bg-module-platform, rgb(127 127 127 / 12%));
+  color: var(--dsw-alias-label-secondary);
+}
+
+.summary {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.useWhen {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.itemAction {
+  flex: none;
+  padding-top: 4px;
+}
+
+/* An add-on that agents may not use: its switch stays as clear as the others, its description recedes. */
+.itemOff .addonIcon,
+.itemOff .itemText {
+  opacity: 0.55;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.warning {
+  margin: 0;
+  color: var(--dsw-alias-label-warning, #d97706);
+  font-size: 13px;
+}
+
+/* What a switch changed stays in sight at the bottom of the list, however far down the list goes. */
+.notice {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: -8px 0;
+  padding: 8px 0;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

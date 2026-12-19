@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "History and backups",
+    "description": "Keep a version of each game project at every agent turn and between turns, restore files or undo a turn from the History tab, and back up games to your account to continue them on another computer."
+  }
+}

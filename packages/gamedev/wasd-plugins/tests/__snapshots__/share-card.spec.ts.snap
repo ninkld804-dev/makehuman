@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`records the visibility the user chose once, refuses a choice without one, keeps Not now, and reports the choice on the next request > share status notice 1`] = `
+[
+  {
+    "text": "Latest status of action cards from user actions and background work. These are status facts, not a request to start or retry work. Use these receipts instead of the earlier proposal when describing progress. Share cards: dismissed means not now; shared means the user chose to share the game with that visibility and asks for the release in a message of their own, which can arrive after this status. Release the game only for that message, and only once. Offer a share card again after the game's next change, but after a shared card, only once its release is done. Continue with the user’s current request.
+[{"action":"share_game","title":"Share Neon Drift","phase":"shared","data":{"visibility":"public"}},{"action":"share_game","title":"Share Neon Drift","phase":"dismissed"}]",
+    "type": "text",
+  },
+]
+`;

@@ -1,0 +1,82 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/elevenlabs/README.md
+/:
+  en: ff41c70167a0f69b
+  zh: 365014b5601305d9
+/deepseek-ai-dsh-elevenlabs:
+  en: 285f30e1329ff1bb
+  zh: 0321ba961fa54bd5
+/deepseek-ai-dsh-elevenlabs/summary:
+  en: b22db0d915752969
+  zh: 3535b5d4e96afaaa
+/deepseek-ai-dsh-elevenlabs/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-elevenlabs/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-elevenlabs/use-this-package/default-composition:
+  en: d10760e1984e16de
+  zh: 124f234a16b0aa06
+/deepseek-ai-dsh-elevenlabs/use-this-package/the-tools:
+  en: 9251367caf24c23c
+  zh: 0c395d5ab10ad503
+/deepseek-ai-dsh-elevenlabs/use-this-package/music-and-ace-music-s-credit:
+  en: 43df7de721c34c07
+  zh: dd640689837478d6
+/deepseek-ai-dsh-elevenlabs/use-this-package/sound-effect-sets:
+  en: eab73215df1412e9
+  zh: 995131addc4ce577
+/deepseek-ai-dsh-elevenlabs/use-this-package/prices-and-the-account:
+  en: d5177fcc767ca6bb
+  zh: 4d3d0570bf285ca2
+/deepseek-ai-dsh-elevenlabs/use-this-package/failure-codes:
+  en: cd71452602191b66
+  zh: 47698954f932a69f
+/deepseek-ai-dsh-elevenlabs/use-this-package/voice-clones:
+  en: b63ca4f41ea46482
+  zh: 3e735f8cbe2cd73b
+/deepseek-ai-dsh-elevenlabs/use-this-package/plugin-icon:
+  en: 2cf7378675c30363
+  zh: 217bff4db8c771a4
+/deepseek-ai-dsh-elevenlabs/understand-the-implementation:
+  en: 56a58076490018da
+  zh: 436fd3bc7ba592a5
+/deepseek-ai-dsh-elevenlabs/further-exploration:
+  en: 9e8239bc343b1ae0
+  zh: 919ec17f2930d9af
+/deepseek-ai-dsh-elevenlabs/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-declarations/what-the-model-sees:
+  en: 21a1c8dc9330fa4c
+  zh: 08c7c0b4b8d8fcdc
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-declarations/token-effect:
+  en: 135e316ad015e9a3
+  zh: dbfca51aeb6a5db6
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-declarations/kv-cache-effect:
+  en: 0c34b7e6e0e2f470
+  zh: 9fd227b419b111fb
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-results/what-the-model-sees:
+  en: 8a3dee59587d792e
+  zh: 07208dfe57344bc9
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-results/token-effect:
+  en: b60af757b6be545d
+  zh: 7717168bc33534c2
+/deepseek-ai-dsh-elevenlabs/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-elevenlabs/known-limitations-and-deferred-work:
+  en: 6588a11f442ea448
+  zh: e3f8f37eba897825
+/deepseek-ai-dsh-elevenlabs/known-limitations-and-deferred-work/dev-note:
+  en: 4b02b69b3006832e
+  zh: 037968c039fe79b2

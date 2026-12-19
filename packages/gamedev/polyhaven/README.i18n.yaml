@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/polyhaven/README.md
+/:
+  en: 06877f65a90a6b31
+  zh: bb56ffbe2f6f8516
+/deepseek-ai-dsh-polyhaven:
+  en: 05f5327dcb829452
+  zh: 3c82a0b5be59ce72
+/deepseek-ai-dsh-polyhaven/summary:
+  en: 79738fb77d4f210e
+  zh: 3944f8e129c18725
+/deepseek-ai-dsh-polyhaven/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-polyhaven/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-polyhaven/use-this-package/default-composition:
+  en: d8015e549aca0f6f
+  zh: 9fc1892d245ad556
+/deepseek-ai-dsh-polyhaven/use-this-package/the-tools:
+  en: 417319f8f66ea0e6
+  zh: e25c641e86f2cae2
+/deepseek-ai-dsh-polyhaven/use-this-package/poly-haven-s-terms:
+  en: 20bb61cd621f9085
+  zh: abe2e1774d0f4aee
+/deepseek-ai-dsh-polyhaven/use-this-package/plugin-icon:
+  en: 27cbc578f615f136
+  zh: 4ea49f14784ebe5f
+/deepseek-ai-dsh-polyhaven/understand-the-implementation:
+  en: a79b265a2535cd2f
+  zh: 567c6fdeb8870296
+/deepseek-ai-dsh-polyhaven/further-exploration:
+  en: 03822046985f3439
+  zh: 3edc6cb568570f90
+/deepseek-ai-dsh-polyhaven/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-polyhaven/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-polyhaven/model-experience/tool-declarations/what-the-model-sees:
+  en: 6700bdc693abd954
+  zh: a5068676b58fb4f5
+/deepseek-ai-dsh-polyhaven/model-experience/tool-declarations/token-effect:
+  en: f32ef692c2325ace
+  zh: 6896a1e367e18d31
+/deepseek-ai-dsh-polyhaven/model-experience/tool-declarations/kv-cache-effect:
+  en: 0c34b7e6e0e2f470
+  zh: 84fc57496e929860
+/deepseek-ai-dsh-polyhaven/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-polyhaven/model-experience/tool-results/what-the-model-sees:
+  en: 0caed60e1354941f
+  zh: 4dd1bd66b171fa2b
+/deepseek-ai-dsh-polyhaven/model-experience/tool-results/token-effect:
+  en: 80560e248fd3c708
+  zh: 8d783c07e020e24e
+/deepseek-ai-dsh-polyhaven/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-polyhaven/known-limitations-and-deferred-work:
+  en: 529d0352fac9f469
+  zh: 7e4d0ac99af66d64
+/deepseek-ai-dsh-polyhaven/known-limitations-and-deferred-work/dev-note:
+  en: 7dc6f03cdc716e7d
+  zh: e36197bc44063b19

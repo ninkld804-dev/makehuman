@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for providers.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/providers.md
+/configure-models:
+  en: 1fd0059473767248
+  zh: eae70d2726e15b85
+/configure-models/use-the-wasd-engine-service:
+  en: de427a48885aa17b
+  zh: 87f3aec8c08cbddd
+/configure-models/add-a-third-party-provider:
+  en: 1043fe672fc51d1a
+  zh: fdf7974f32be6096
+/configure-models/add-a-custom-model-api:
+  en: 1f55d7d94cbfbd80
+  zh: 94e5a8bc7625d760
+/configure-models/add-a-custom-model-api/discover-models:
+  en: e0caf0279fcf62c9
+  zh: 88f9265d298762c7
+/configure-models/select-a-model:
+  en: e92ca9bb46f87505
+  zh: f392a3c5ad1fea89
+/configure-models/advanced-configuration:
+  en: 217be2655684ec9f
+  zh: 50bb9ce264c545f3
+/configure-models/advanced-configuration/image-input:
+  en: 8cbd1baaea758e01
+  zh: 2e64a1171ef81976
+/configure-models/advanced-configuration/wasd-engine-account-models:
+  en: 869bcc8609017e06
+  zh: fe14d7df35296423
+/configure-models/advanced-configuration/reasoning-effort:
+  en: c61e7d695de1c504
+  zh: ecb03c74406376b7
+/configure-models/advanced-configuration/request-compatibility:
+  en: cf531ba5fa83ecea
+  zh: 131cd734cfc06091
+/configure-models/advanced-configuration/providers-supplied-by-a-deployment:
+  en: 0b73233f039e4818
+  zh: d377cca36fdc812f
+/configure-models/troubleshooting:
+  en: 9050d88562fd6e5c
+  zh: 2ce20bc5fc21c763

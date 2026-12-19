@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Unreal Engine",
+    "description": "エージェントと Unreal Engine 5.9 のゲームを制作、編集、実行、テストします。Epic Games からインストールした Unreal Engine を、Xcode のある Mac または Visual Studio のある Windows PC で使います。"
+  }
+}

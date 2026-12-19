@@ -1,0 +1,103 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/supercollider/README.md
+/:
+  en: e0334d9736836a7b
+  zh: 3b23d7a618f36147
+/deepseek-ai-dsh-supercollider:
+  en: f32fd43a52119d78
+  zh: 02f1e630390b6752
+/deepseek-ai-dsh-supercollider/summary:
+  en: d367926e92d8949e
+  zh: 451454f41dadbe3f
+/deepseek-ai-dsh-supercollider/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 725b47765ee8f30b
+/deepseek-ai-dsh-supercollider/use-this-package:
+  en: 23167369c86285cf
+  zh: 496cad5fd8560865
+/deepseek-ai-dsh-supercollider/use-this-package/default-composition:
+  en: dbdacb8bae48c79d
+  zh: e7df8d7b9d254d16
+/deepseek-ai-dsh-supercollider/use-this-package/turn-the-tools-off-or-change-their-settings:
+  en: d36d33eafbd7da94
+  zh: 119df85f7711fcf3
+/deepseek-ai-dsh-supercollider/use-this-package/configuration:
+  en: 6eb1bfcea86b72e1
+  zh: ff89e5c5e3286e43
+/deepseek-ai-dsh-supercollider/use-this-package/find-supercollider:
+  en: c18bddb5cfb4cb51
+  zh: 324ece34847dc711
+/deepseek-ai-dsh-supercollider/use-this-package/one-interpreter-per-conversation:
+  en: 670903e1f4920c25
+  zh: 043aedc66d99a189
+/deepseek-ai-dsh-supercollider/use-this-package/tools:
+  en: c907b24af90771b9
+  zh: 18e92795b0187034
+/deepseek-ai-dsh-supercollider/use-this-package/files-under-the-data-directory:
+  en: 3ce79a8d9c44b07b
+  zh: 5e4587c131085170
+/deepseek-ai-dsh-supercollider/use-this-package/plugin-icon:
+  en: 8dc5541d4f0657a4
+  zh: 192289a21fc8dafa
+/deepseek-ai-dsh-supercollider/understand-the-implementation:
+  en: 5cb63817ed505449
+  zh: f5be8cfa25f54bdd
+/deepseek-ai-dsh-supercollider/understand-the-implementation/verify-against-real-supercollider:
+  en: 9d282332fc26a718
+  zh: 1276de4184994268
+/deepseek-ai-dsh-supercollider/further-exploration:
+  en: 41a9f99a591d801b
+  zh: ca9ad04fa9a3985b
+/deepseek-ai-dsh-supercollider/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-supercollider/model-experience/supercollider-tool-declarations:
+  en: 2e82889385e588c7
+  zh: bc71b5dcd4d98420
+/deepseek-ai-dsh-supercollider/model-experience/supercollider-tool-declarations/what-the-model-sees:
+  en: d084f50d5f99fa54
+  zh: d4167587889b7905
+/deepseek-ai-dsh-supercollider/model-experience/supercollider-tool-declarations/token-effect:
+  en: 365456ce9fd555bb
+  zh: 785e34adb7d3c4c1
+/deepseek-ai-dsh-supercollider/model-experience/supercollider-tool-declarations/kv-cache-effect:
+  en: d59ee37c5ea6d7f8
+  zh: 7b759614ca04d9aa
+/deepseek-ai-dsh-supercollider/model-experience/server-instructions-in-the-system-prompt:
+  en: 8643a279f586bfd3
+  zh: 208bccd112725bde
+/deepseek-ai-dsh-supercollider/model-experience/server-instructions-in-the-system-prompt/what-the-model-sees:
+  en: bf7d5cb45008dbb9
+  zh: d9f89240950255ae
+/deepseek-ai-dsh-supercollider/model-experience/server-instructions-in-the-system-prompt/what-the-model-sees/supercollider-server-instructions:
+  en: 613bbca94bb8e6ea
+  zh: 87bfbb3163379d76
+/deepseek-ai-dsh-supercollider/model-experience/server-instructions-in-the-system-prompt/token-effect:
+  en: 8eb53c5c70c594fa
+  zh: bfc8a1ee39f61da3
+/deepseek-ai-dsh-supercollider/model-experience/server-instructions-in-the-system-prompt/kv-cache-effect:
+  en: 457158b3658aae47
+  zh: c47906e0ef5d401d
+/deepseek-ai-dsh-supercollider/model-experience/tool-results-and-images:
+  en: 5120649c8c29354d
+  zh: 445a2b087d242747
+/deepseek-ai-dsh-supercollider/model-experience/tool-results-and-images/what-the-model-sees:
+  en: c7c5f11fc2c08fdf
+  zh: 614a17f07b2d9f69
+/deepseek-ai-dsh-supercollider/model-experience/tool-results-and-images/what-the-model-sees/missing-runtime-message:
+  en: 859d90af1f75cfb3
+  zh: ec2b54aeeae58a07
+/deepseek-ai-dsh-supercollider/model-experience/tool-results-and-images/token-effect:
+  en: 0fa9a3f943b92456
+  zh: 25fa89c868cb4060
+/deepseek-ai-dsh-supercollider/model-experience/tool-results-and-images/kv-cache-effect:
+  en: 00af0e13a5a63f94
+  zh: 21a0433bbdc9d3c0
+/deepseek-ai-dsh-supercollider/known-limitations-and-deferred-work:
+  en: 0a55e95024d0d20a
+  zh: 0703f52caa3652cc
+/deepseek-ai-dsh-supercollider/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,108 @@
+/*
+ * The Game card (GameGuideCard.tsx): the capsule of the guide's standard card (ui-sidebar-right GuideBody.module.css
+ * `.entry`, in its 380px cell), with a soft purple glow and a purple border that sweeps around it once every 4 seconds.
+ */
+
+/* The sweep's angle, registered so the keyframes can animate it. */
+@property --game-guide-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0turn;
+}
+
+.entry {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 20px;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsl-guide-entry-radius);
+  box-shadow: 0 0 18px -6px color-mix(in srgb, light-dark(#7C4DFF, #A585FF) 60%, transparent);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .entry:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+/* The sweeping border: two purple arcs of a conic gradient on a 1.5px ring over the hairline, which a mask cuts out of
+   a box of the capsule's size by keeping only its padding. */
+.entry::before {
+  content: '';
+  position: absolute;
+  inset: -0.5px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--game-guide-sweep),
+    transparent 0turn,
+    light-dark(#7C4DFF, #A585FF) 0.14turn,
+    light-dark(#B9A1FF, #D6C9FF) 0.25turn,
+    transparent 0.36turn 0.5turn,
+    light-dark(#7C4DFF, #A585FF) 0.64turn,
+    light-dark(#B9A1FF, #D6C9FF) 0.75turn,
+    transparent 0.86turn
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: sweep 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sweep {
+  to {
+    --game-guide-sweep: 1turn;
+  }
+}
+
+/* Under reduced motion the arcs hold still. */
+@media (prefers-reduced-motion: reduce) {
+  .entry::before {
+    animation: none;
+  }
+}
+
+/* The standard card's 26px glyph box, in the keycap purple that the guide's other tab glyphs take in WASD Engine. */
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: light-dark(#7C4DFF, #A585FF);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.description {
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

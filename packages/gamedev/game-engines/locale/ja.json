@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ゲームエンジン",
+    "description": "ゲームを作るエンジンを、Godot、Unreal Engine、または両方から選びます。選んだものは WASD Engine がインストールします。"
+  }
+}

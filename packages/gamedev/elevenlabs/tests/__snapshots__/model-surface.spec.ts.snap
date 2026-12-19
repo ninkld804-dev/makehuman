@@ -1,0 +1,585 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins the six declarations for a Session and for connected agents > connected declarations 1`] = `
+[
+  {
+    "description": "Find ElevenLabs voices for game characters, narrators, and announcers. Searches ElevenLabs' Voice Library of thousands of voices by description, such as "gruff dwarf blacksmith", "old British wizard", or "cheerful robot", and by gender, age, accent, language, and use case; lists ElevenLabs' default voices (source "default"); or lists the voices this account cloned (source "mine"). Lists each voice's id, name, labels, and description.",
+    "inputSchema": {
+      "properties": {
+        "accent": {
+          "description": "Accent label, such as "american", "british", or "australian".",
+          "type": "string",
+        },
+        "age": {
+          "enum": [
+            "young",
+            "middle_aged",
+            "old",
+          ],
+          "type": "string",
+        },
+        "gender": {
+          "enum": [
+            "male",
+            "female",
+            "neutral",
+          ],
+          "type": "string",
+        },
+        "language": {
+          "description": "ISO 639-1 language code, such as "en" or "ja".",
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most voices, from 1 to 30. Default: 10.",
+          "type": "integer",
+        },
+        "page": {
+          "description": "Page to list, from 0. Default: 0.",
+          "type": "integer",
+        },
+        "query": {
+          "description": "Words that describe the voice. Default: the most used voices.",
+          "type": "string",
+        },
+        "source": {
+          "description": "library: the Voice Library; default: ElevenLabs' default voices; mine: the voices this account cloned. Default: library.",
+          "enum": [
+            "library",
+            "default",
+            "mine",
+          ],
+          "type": "string",
+        },
+        "use_case": {
+          "description": "Use case label, such as "characters_animation", "narrative_story", "conversational", or "entertainment_tv".",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "name": "elevenlabs_voices",
+  },
+  {
+    "description": "Speak text in an ElevenLabs voice with Eleven v4 Turbo and save it as an .mp3 or .wav file, for character dialogue, narration, and announcer lines. Find a voice_id with elevenlabs_voices, and make one file per line. Audio tags in square brackets direct the delivery, such as [whispers], [laughs], [shouting], or [sarcastic].",
+    "inputSchema": {
+      "properties": {
+        "language": {
+          "description": "ISO 639-1 code of the text's language, such as "en" or "ja". Default: detected.",
+          "type": "string",
+        },
+        "next_text": {
+          "description": "The line spoken after this one, so the delivery leads into it.",
+          "type": "string",
+        },
+        "path": {
+          "description": "Absolute path of the file to write, such as <game project>/audio/voices/guard_halt.mp3. Ends in .mp3 or .wav.",
+          "type": "string",
+        },
+        "previous_text": {
+          "description": "The line spoken before this one, so the delivery continues it.",
+          "type": "string",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+        "seed": {
+          "description": "From 0 to 4294967295, for similar results across calls.",
+          "type": "integer",
+        },
+        "similarity": {
+          "description": "From 0 to 1: how closely to keep the original voice. Default: the voice's own.",
+          "type": "number",
+        },
+        "speed": {
+          "description": "From 0.7 (slower) to 1.2 (faster). Default: the voice's own.",
+          "type": "number",
+        },
+        "stability": {
+          "description": "From 0 (more expressive) to 1 (steadier). Default: the voice's own.",
+          "type": "number",
+        },
+        "style": {
+          "description": "From 0 to 1: how much to exaggerate the voice's style. Default: the voice's own.",
+          "type": "number",
+        },
+        "text": {
+          "description": "What to say, at most 5000 characters.",
+          "type": "string",
+        },
+        "voice_id": {
+          "description": "Voice id from elevenlabs_voices.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "text",
+        "voice_id",
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "elevenlabs_speech",
+  },
+  {
+    "description": "Make sound effects with ElevenLabs SFX v3 and save them as .wav files, best for effects, or .mp3. Make every sound of a set in one call: put each sound in items and the words they share in style. The tool makes 2 at a time, cuts the silence at both ends of each .wav, sets every .wav to one loudness, and returns one table of length, loudness, peak, and hits with one picture of the waveforms, so never send one call per sound and do not call audio_review for each file. For a single sound, pass prompt and path. Describe the sound itself, such as "sword strikes a wooden shield", "8-bit coin pickup", "footsteps on gravel", or "rain on a tin roof". Set duration_seconds for a fixed length, and loop for ambience and hums that repeat without a seam. Make a sound again only when the table or picture shows the wrong sound: the same call with those items, better prompts, and replace: true.",
+    "inputSchema": {
+      "properties": {
+        "duration_seconds": {
+          "description": "Length from 0.5 to 30 seconds. Default: ElevenLabs chooses.",
+          "type": "number",
+        },
+        "folder": {
+          "description": "Absolute path of the folder that the items' paths are relative to.",
+          "type": "string",
+        },
+        "items": {
+          "description": "The sounds of a set, at most 64: each with path and prompt, what this one sound is. An item may also set duration_seconds, loop, prompt_influence, and loudness for itself.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "duration_seconds": {
+                "type": "number",
+              },
+              "loop": {
+                "type": "boolean",
+              },
+              "loudness": {
+                "type": "number",
+              },
+              "path": {
+                "description": "File to write, relative to folder, or absolute without it. Ends in .wav or .mp3.",
+                "type": "string",
+              },
+              "prompt": {
+                "description": "What this sound is.",
+                "type": "string",
+              },
+              "prompt_influence": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "path",
+              "prompt",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "loop": {
+          "description": "Make a sound that loops without a seam; its ends are not cut. Default: false.",
+          "type": "boolean",
+        },
+        "loudness": {
+          "description": "Loudness each .wav is set to by gain alone, in LUFS from -40 to -10, with its peaks kept under -1 dBFS. Default: -20.",
+          "type": "number",
+        },
+        "path": {
+          "description": "For a single sound: absolute path of the file to write, such as <game project>/audio/sfx/door_open.wav. Ends in .wav or .mp3.",
+          "type": "string",
+        },
+        "prompt": {
+          "description": "For a single sound: what the sound is. With style, at most 2000 characters.",
+          "type": "string",
+        },
+        "prompt_influence": {
+          "description": "From 0 (freer) to 1 (closer to the prompt). Default: 0.3.",
+          "type": "number",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+        "style": {
+          "description": "Text put before every prompt, such as 'close, dry, no reverb, one isolated sound'. Write it once here, not in each item.",
+          "type": "string",
+        },
+        "trim": {
+          "description": "Cut the silence before and after the sound in each .wav that does not loop. Default: true.",
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "name": "elevenlabs_sound_effect",
+  },
+  {
+    "description": "Compose music from a description and save it as an .mp3 file: genre, mood, instruments, tempo, and structure, such as "tense orchestral boss battle, driving strings and brass, 150 BPM". Set duration_seconds, and instrumental for background music without vocals. WASD Engine's own servers compose an instrumental piece of 10 seconds or more with ACE Music v1 Flash (credit: ACE Music, https://acemusic.ai) when one is free, and ElevenLabs Music v2.5 composes the rest. Do not name artists or songs; describe the sound itself.",
+    "inputSchema": {
+      "properties": {
+        "duration_seconds": {
+          "description": "Length from 3 to 300 seconds. Default: ElevenLabs chooses.",
+          "type": "number",
+        },
+        "instrumental": {
+          "description": "Leave out vocals. Default: false.",
+          "type": "boolean",
+        },
+        "path": {
+          "description": "Absolute path of the file to write, such as <game project>/audio/voices/guard_halt.mp3. Ends in .mp3.",
+          "type": "string",
+        },
+        "prompt": {
+          "description": "What the music is, at most 2000 characters.",
+          "type": "string",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "prompt",
+        "path",
+      ],
+      "type": "object",
+    },
+    "name": "elevenlabs_music",
+  },
+  {
+    "description": "Clone a voice from 1 to 5 .wav or .mp3 recordings of one speaker, 10 seconds to 5 minutes in all and best 1 to 2 minutes of clear speech without music or noise, as a new voice that only this WASD Engine account can use. Clone only the user's own voice or a voice whose speaker gave the user express permission: show your user the consent statement and pass consent: true only if they confirm it. Needs a WASD Engine Pro or Max plan, which keeps up to 3 cloned voices. Pass the new voice_id to elevenlabs_speech.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "consent": {
+          "description": "true only once your user confirmed: "These recordings are of my own voice, or of a person who gave me express permission to clone their voice for this purpose, and I will not use the cloned voice to impersonate, deceive, or harm anyone."",
+          "type": "boolean",
+        },
+        "description": {
+          "description": "What the voice sounds like, at most 500 characters.",
+          "type": "string",
+        },
+        "name": {
+          "description": "Name of the voice, at most 60 characters, such as "Captain Rhea".",
+          "type": "string",
+        },
+        "remove_background_noise": {
+          "description": "Clean background noise from the recordings first; it can hurt clean recordings. Default: false.",
+          "type": "boolean",
+        },
+        "samples": {
+          "description": "Recordings to clone, each an absolute path, such as <game project>/recordings/rhea-1.wav. Each .wav or .mp3, at most 10 MB, and 29 MB in all.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "name",
+        "samples",
+        "consent",
+      ],
+      "type": "object",
+    },
+    "name": "elevenlabs_clone_voice",
+  },
+  {
+    "description": "Delete a voice this account cloned with elevenlabs_clone_voice, which frees its place for another clone. Audio already made with it keeps playing, but no new speech can use it. elevenlabs_voices with source "mine" lists the cloned voices.",
+    "inputSchema": {
+      "properties": {
+        "voice_id": {
+          "description": "The cloned voice's id.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "voice_id",
+      ],
+      "type": "object",
+    },
+    "name": "elevenlabs_delete_voice",
+  },
+]
+`;
+
+exports[`pins the six declarations for a Session and for connected agents > session declarations 1`] = `
+[
+  {
+    "description": "Find ElevenLabs voices for game characters, narrators, and announcers. Searches ElevenLabs' Voice Library of thousands of voices by description, such as "gruff dwarf blacksmith", "old British wizard", or "cheerful robot", and by gender, age, accent, language, and use case; lists ElevenLabs' default voices (source "default"); or lists the voices this account cloned (source "mine"). Lists each voice's id, name, labels, and description.",
+    "name": "elevenlabs_voices",
+    "parameters": {
+      "properties": {
+        "accent": {
+          "description": "Accent label, such as "american", "british", or "australian".",
+          "type": "string",
+        },
+        "age": {
+          "enum": [
+            "young",
+            "middle_aged",
+            "old",
+          ],
+          "type": "string",
+        },
+        "gender": {
+          "enum": [
+            "male",
+            "female",
+            "neutral",
+          ],
+          "type": "string",
+        },
+        "language": {
+          "description": "ISO 639-1 language code, such as "en" or "ja".",
+          "type": "string",
+        },
+        "limit": {
+          "description": "Most voices, from 1 to 30. Default: 10.",
+          "type": "integer",
+        },
+        "page": {
+          "description": "Page to list, from 0. Default: 0.",
+          "type": "integer",
+        },
+        "query": {
+          "description": "Words that describe the voice. Default: the most used voices.",
+          "type": "string",
+        },
+        "source": {
+          "description": "library: the Voice Library; default: ElevenLabs' default voices; mine: the voices this account cloned. Default: library.",
+          "enum": [
+            "library",
+            "default",
+            "mine",
+          ],
+          "type": "string",
+        },
+        "use_case": {
+          "description": "Use case label, such as "characters_animation", "narrative_story", "conversational", or "entertainment_tv".",
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+  },
+  {
+    "description": "Speak text in an ElevenLabs voice with Eleven v4 Turbo and save it as an .mp3 or .wav file, for character dialogue, narration, and announcer lines. Find a voice_id with elevenlabs_voices, and make one file per line. Audio tags in square brackets direct the delivery, such as [whispers], [laughs], [shouting], or [sarcastic].",
+    "name": "elevenlabs_speech",
+    "parameters": {
+      "properties": {
+        "language": {
+          "description": "ISO 639-1 code of the text's language, such as "en" or "ja". Default: detected.",
+          "type": "string",
+        },
+        "next_text": {
+          "description": "The line spoken after this one, so the delivery leads into it.",
+          "type": "string",
+        },
+        "path": {
+          "description": "File to write, relative to the working directory, such as audio/voices/guard_halt.mp3. Ends in .mp3 or .wav.",
+          "type": "string",
+        },
+        "previous_text": {
+          "description": "The line spoken before this one, so the delivery continues it.",
+          "type": "string",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+        "seed": {
+          "description": "From 0 to 4294967295, for similar results across calls.",
+          "type": "integer",
+        },
+        "similarity": {
+          "description": "From 0 to 1: how closely to keep the original voice. Default: the voice's own.",
+          "type": "number",
+        },
+        "speed": {
+          "description": "From 0.7 (slower) to 1.2 (faster). Default: the voice's own.",
+          "type": "number",
+        },
+        "stability": {
+          "description": "From 0 (more expressive) to 1 (steadier). Default: the voice's own.",
+          "type": "number",
+        },
+        "style": {
+          "description": "From 0 to 1: how much to exaggerate the voice's style. Default: the voice's own.",
+          "type": "number",
+        },
+        "text": {
+          "description": "What to say, at most 5000 characters.",
+          "type": "string",
+        },
+        "voice_id": {
+          "description": "Voice id from elevenlabs_voices.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "text",
+        "voice_id",
+        "path",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "description": "Make sound effects with ElevenLabs SFX v3 and save them as .wav files, best for effects, or .mp3. Make every sound of a set in one call: put each sound in items and the words they share in style. The tool makes 2 at a time, cuts the silence at both ends of each .wav, sets every .wav to one loudness, and returns one table of length, loudness, peak, and hits with one picture of the waveforms, so never send one call per sound and do not call audio_review for each file. For a single sound, pass prompt and path. Describe the sound itself, such as "sword strikes a wooden shield", "8-bit coin pickup", "footsteps on gravel", or "rain on a tin roof". Set duration_seconds for a fixed length, and loop for ambience and hums that repeat without a seam. Make a sound again only when the table or picture shows the wrong sound: the same call with those items, better prompts, and replace: true.",
+    "name": "elevenlabs_sound_effect",
+    "parameters": {
+      "properties": {
+        "duration_seconds": {
+          "description": "Length from 0.5 to 30 seconds. Default: ElevenLabs chooses.",
+          "type": "number",
+        },
+        "folder": {
+          "description": "Folder that the items' paths are relative to: absolute, or relative to the working directory.",
+          "type": "string",
+        },
+        "items": {
+          "description": "The sounds of a set, at most 64: each with path and prompt, what this one sound is. An item may also set duration_seconds, loop, prompt_influence, and loudness for itself.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "duration_seconds": {
+                "type": "number",
+              },
+              "loop": {
+                "type": "boolean",
+              },
+              "loudness": {
+                "type": "number",
+              },
+              "path": {
+                "description": "File to write, relative to folder, or to the working directory without it. Ends in .wav or .mp3.",
+                "type": "string",
+              },
+              "prompt": {
+                "description": "What this sound is.",
+                "type": "string",
+              },
+              "prompt_influence": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "path",
+              "prompt",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "loop": {
+          "description": "Make a sound that loops without a seam; its ends are not cut. Default: false.",
+          "type": "boolean",
+        },
+        "loudness": {
+          "description": "Loudness each .wav is set to by gain alone, in LUFS from -40 to -10, with its peaks kept under -1 dBFS. Default: -20.",
+          "type": "number",
+        },
+        "path": {
+          "description": "For a single sound: file to write, relative to the working directory, such as audio/sfx/door_open.wav. Ends in .wav or .mp3.",
+          "type": "string",
+        },
+        "prompt": {
+          "description": "For a single sound: what the sound is. With style, at most 2000 characters.",
+          "type": "string",
+        },
+        "prompt_influence": {
+          "description": "From 0 (freer) to 1 (closer to the prompt). Default: 0.3.",
+          "type": "number",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+        "style": {
+          "description": "Text put before every prompt, such as 'close, dry, no reverb, one isolated sound'. Write it once here, not in each item.",
+          "type": "string",
+        },
+        "trim": {
+          "description": "Cut the silence before and after the sound in each .wav that does not loop. Default: true.",
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+  },
+  {
+    "description": "Compose music from a description and save it as an .mp3 file: genre, mood, instruments, tempo, and structure, such as "tense orchestral boss battle, driving strings and brass, 150 BPM". Set duration_seconds, and instrumental for background music without vocals. WASD Engine's own servers compose an instrumental piece of 10 seconds or more with ACE Music v1 Flash (credit: ACE Music, https://acemusic.ai) when one is free, and ElevenLabs Music v2.5 composes the rest. Do not name artists or songs; describe the sound itself.",
+    "name": "elevenlabs_music",
+    "parameters": {
+      "properties": {
+        "duration_seconds": {
+          "description": "Length from 3 to 300 seconds. Default: ElevenLabs chooses.",
+          "type": "number",
+        },
+        "instrumental": {
+          "description": "Leave out vocals. Default: false.",
+          "type": "boolean",
+        },
+        "path": {
+          "description": "File to write, relative to the working directory, such as audio/voices/guard_halt.mp3. Ends in .mp3.",
+          "type": "string",
+        },
+        "prompt": {
+          "description": "What the music is, at most 2000 characters.",
+          "type": "string",
+        },
+        "replace": {
+          "description": "Overwrite the file when it exists. Default: false.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "prompt",
+        "path",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "description": "Clone a voice from 1 to 5 .wav or .mp3 recordings of one speaker, 10 seconds to 5 minutes in all and best 1 to 2 minutes of clear speech without music or noise, as a new voice that only this WASD Engine account can use. Clone only the user's own voice or a voice whose speaker gave the user express permission: WASD Engine asks the user to confirm that before anything is sent. Needs a WASD Engine Pro or Max plan, which keeps up to 3 cloned voices. Pass the new voice_id to elevenlabs_speech.",
+    "name": "elevenlabs_clone_voice",
+    "parameters": {
+      "properties": {
+        "description": {
+          "description": "What the voice sounds like, at most 500 characters.",
+          "type": "string",
+        },
+        "name": {
+          "description": "Name of the voice, at most 60 characters, such as "Captain Rhea".",
+          "type": "string",
+        },
+        "remove_background_noise": {
+          "description": "Clean background noise from the recordings first; it can hurt clean recordings. Default: false.",
+          "type": "boolean",
+        },
+        "samples": {
+          "description": "Recordings to clone, each relative to the working directory, such as recordings/rhea-1.wav. Each .wav or .mp3, at most 10 MB, and 29 MB in all.",
+          "items": {
+            "type": "string",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "name",
+        "samples",
+      ],
+      "type": "object",
+    },
+  },
+  {
+    "description": "Delete a voice this account cloned with elevenlabs_clone_voice, which frees its place for another clone. Audio already made with it keeps playing, but no new speech can use it. elevenlabs_voices with source "mine" lists the cloned voices.",
+    "name": "elevenlabs_delete_voice",
+    "parameters": {
+      "properties": {
+        "voice_id": {
+          "description": "The cloned voice's id.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "voice_id",
+      ],
+      "type": "object",
+    },
+  },
+]
+`;

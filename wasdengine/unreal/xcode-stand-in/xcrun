@@ -1,0 +1,14 @@
+#!/bin/sh
+# Answers Unreal Engine's questions about Apple's Xcode on a Mac without it. Unreal asks at each start, also when
+# nothing needs a compiler: the runtime's games have no C++ code, and Unreal turns shaders into Metal libraries with
+# Apple's Metal Shader Converter, which comes with it, or leaves them as Metal source code, which macOS compiles.
+case " $* " in
+  *" --find metal "*) echo "$DEVELOPER_DIR/usr/bin/metal"; exit 0 ;;
+  # The version is a part of the names under which Unreal caches shaders, so it stays the same for one runtime.
+  *" metal -v "*) printf 'Apple metal version 32023.0 (metalfe-32023.0)\nTarget: air64-apple-darwin18.7.0\nThread model: posix\n' >&2; exit 0 ;;
+  *" xcodebuild -license check "*) exit 0 ;;
+  # Leaves out the symbols of a shader; a shader with them works alike.
+  *" metal-strip "*) exit 0 ;;
+esac
+echo "Apple's developer tools are not installed: $*" >&2
+exit 72

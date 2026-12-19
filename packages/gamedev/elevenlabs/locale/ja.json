@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ElevenLabs",
+    "description": "エージェントが ElevenLabs でキャラクターの音声、効果音、音楽を作り、ゲームプロジェクトに保存します。WASD Engine プランの AI 使用量を使います。音楽は ElevenLabs の代わりに ACE Music で作曲される場合があります。"
+  }
+}

@@ -1,0 +1,1 @@
+{ "run": "script", "path": "res://wasd_smoke/smoke.gd", "prepare": { "path": "res://addons/wasd_cloth/check_cloth.gd", "args": ["res://wasd_smoke/torn.tscn", "--seconds=1.5"] }, "expect": ["SMOKE_PASS wasd-cloth"], "timeoutSeconds": 120 }

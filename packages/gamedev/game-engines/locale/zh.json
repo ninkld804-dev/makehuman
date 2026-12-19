@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "游戏引擎",
+    "description": "选择制作游戏所用的引擎：Godot、Unreal Engine 或两者。WASD Engine 会安装你选的引擎。"
+  }
+}

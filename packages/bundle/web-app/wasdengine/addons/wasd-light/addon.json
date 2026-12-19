@@ -1,0 +1,61 @@
+{
+  "id": "wasd-light",
+  "title": "WASD Light",
+  "host": "godot",
+  "version": "1.0.0",
+  "category": "rendering",
+  "cue": "light shafts, lamp halos, fog banks, dust, flicker",
+  "summary": "Light you can see in the air, on every renderer: shafts and beams, halos round lamps, fog that fills a box, drifting dust, embers, and snow, flames and lamps that flicker, shade from leaves or bars.",
+  "useWhen": "A 3D game should have air and mood: sunbeams through windows or trees, a flashlight's beam, a wide glow or bloom round lamps, lanterns, candles, neon, and headlights, mist, haze or smoke in a room, fireflies, a flickering torch, or dappled light. It stands in for volumetric fog in Web builds.",
+  "avoidWhen": "A 2D game, or weather over a whole map, which wasd-weather makes: these are placed pieces, each a box, a cone, or a card. The sky, the sun, fog by distance, and bloom are wasd-look's; a flame itself is wasd-fx's torch or fire effect, to which this adds the glow and flicker.",
+  "tags": [
+    "lighting",
+    "volumetric",
+    "god-rays",
+    "light-shaft",
+    "fog",
+    "mist",
+    "halo",
+    "lens-flare",
+    "dust",
+    "particles",
+    "fireflies",
+    "flicker",
+    "candle",
+    "gobo",
+    "shadow",
+    "atmosphere",
+    "3d",
+    "lamp",
+    "torch",
+    "smoke",
+    "haze",
+    "beam",
+    "lantern",
+    "motes",
+    "pollen"
+  ],
+  "stages": [
+    "content",
+    "polish"
+  ],
+  "license": "CC0-1.0",
+  "copyright": "WASD Engine contributors, dedicated to the public domain",
+  "homepage": "https://github.com/WASDEngine/WASD-Engine/tree/main/packages/bundle/web-app/wasdengine/addons/wasd-light",
+  "godot": {
+    "addonDir": "wasd_light",
+    "overlay": [
+      "wasd-light/addon"
+    ]
+  },
+  "icon": {
+    "file": "icon.svg",
+    "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1.77.0/icons/spotlight.svg",
+    "license": "ISC",
+    "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+  },
+  "verified": {
+    "godot": "4.8",
+    "date": "2026-12-10"
+  }
+}

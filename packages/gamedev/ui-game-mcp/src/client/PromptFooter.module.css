@@ -1,0 +1,178 @@
+/* The footer of a game project's prompt dialogs (PromptFooter.tsx): the prompt as it stands, which ends where the user
+   goes on in their agent, the steps, and the buttons. */
+
+/* The prompt, then the steps and the buttons. The Modal's footer row puts its child at its trailing edge, so this one
+   takes the row's width. */
+.footer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.previewLabel {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.previewBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: 12px;
+  background: var(--dsw-alias-settings-card-fill);
+  font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.tools,
+.sentenceLine {
+  margin: 0;
+}
+
+/* The line for the agent shows at most two lines, so a long project folder leaves the sentence its room; the copy and a
+   keyboard selection still take all of it. */
+.tools {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.sentenceLine {
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.name {
+  font-weight: 700;
+}
+
+/* A chosen basic, marked so the user sees each choice land in the sentence. */
+.chosen {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: rgb(142 99 255 / 16%);
+  color: var(--dsh-wasd-release-label, #8e63ff);
+  font-weight: 600;
+  box-decoration-break: clone;
+}
+
+/* Where the sentence stops: the user goes on from here in the agent. Not part of the copied prompt. */
+.blank {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+  padding: 0 8px 0 4px;
+  border: 1px dashed #8e63ff;
+  border-radius: 999px;
+  corner-shape: round;
+  color: var(--dsh-wasd-release-label, #8e63ff);
+  font-family: var(--dsw-font-sans, inherit);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  vertical-align: 1px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.caret {
+  width: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: currentcolor;
+  animation: prompt-caret 1.1s steps(1, end) infinite;
+}
+
+@keyframes prompt-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+/* What to do with the prompt, numbered; the first step shows as done once the prompt is copied. */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: prompt-step;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  counter-increment: prompt-step;
+}
+
+.steps li::before {
+  content: counter(prompt-step);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgb(142 99 255 / 16%);
+  color: var(--dsh-wasd-release-label, #8e63ff);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.steps li[data-done]::before {
+  content: '✓';
+  background: #8e63ff;
+  color: #fff;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

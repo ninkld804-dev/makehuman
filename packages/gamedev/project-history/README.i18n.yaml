@@ -1,0 +1,91 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/project-history/README.md
+/:
+  en: f2c99196f1c5ae70
+  zh: 898830fd1eb2188f
+/deepseek-ai-dsh-project-history:
+  en: b619ced5287aaea3
+  zh: 86ed399032722ffa
+/deepseek-ai-dsh-project-history/summary:
+  en: 6b93e63ac89f6388
+  zh: 96f86000a03d01a6
+/deepseek-ai-dsh-project-history/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 364c80ee00a374ff
+/deepseek-ai-dsh-project-history/use-this-package:
+  en: 691f04c48d7312a2
+  zh: e4f9ad35c60d9cc2
+/deepseek-ai-dsh-project-history/use-this-package/mount-the-plugin:
+  en: 2f148b35db3e2eb8
+  zh: 600a398395c9835b
+/deepseek-ai-dsh-project-history/use-this-package/configure-the-plugin:
+  en: 77cab1ae212e2e92
+  zh: 048c6429381bfc39
+/deepseek-ai-dsh-project-history/use-this-package/which-folders-keep-versions:
+  en: e9ad6c8da1d92ce5
+  zh: aa3010c69493f4f1
+/deepseek-ai-dsh-project-history/use-this-package/versions:
+  en: 3cabc0b3ca646462
+  zh: db485adcfb9434c9
+/deepseek-ai-dsh-project-history/use-this-package/restore-and-undo:
+  en: 9d10d3d09061ddf8
+  zh: d2370e5edeb08a9c
+/deepseek-ai-dsh-project-history/use-this-package/backups-and-other-computers:
+  en: 27d15f2d4d5b65f2
+  zh: 18be609a0b9af595
+/deepseek-ai-dsh-project-history/use-this-package/read-only-copies:
+  en: dd69bc36642f3390
+  zh: 34d61eaa6fab7d74
+/deepseek-ai-dsh-project-history/use-this-package/the-projecthistory-remote:
+  en: a532a4a6d106ed04
+  zh: ffb2b316b1f42479
+/deepseek-ai-dsh-project-history/use-this-package/git:
+  en: 998c65d6f4dcd2ca
+  zh: da6cad617d901ffa
+/deepseek-ai-dsh-project-history/understand-the-implementation:
+  en: 6e4d550dc1c2755e
+  zh: c5ad542e97395dbc
+/deepseek-ai-dsh-project-history/further-exploration:
+  en: 681a1f1d64162671
+  zh: 3ae6362ae01539f6
+/deepseek-ai-dsh-project-history/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-project-history/model-experience/changed-files-note:
+  en: 7c2139a577a57d5c
+  zh: a3db6de0531083a7
+/deepseek-ai-dsh-project-history/model-experience/changed-files-note/what-the-model-sees:
+  en: f9fc058f6b3f1d52
+  zh: f3c9190967ab45b7
+/deepseek-ai-dsh-project-history/model-experience/changed-files-note/what-the-model-sees/note:
+  en: 6462b7670515d78b
+  zh: a2cf9b08dbf9c9de
+/deepseek-ai-dsh-project-history/model-experience/changed-files-note/token-effect:
+  en: 64c7efd2f9c41d87
+  zh: 785f7e3c9de94792
+/deepseek-ai-dsh-project-history/model-experience/changed-files-note/kv-cache-effect:
+  en: 1a85362466f7183e
+  zh: 5de55acc5c8e0e5b
+/deepseek-ai-dsh-project-history/model-experience/hand-off-note:
+  en: ac2d65661637fab9
+  zh: baaed26a702b522a
+/deepseek-ai-dsh-project-history/model-experience/hand-off-note/what-the-model-sees:
+  en: fc9553addb2cbaec
+  zh: c3dddedb5691b17d
+/deepseek-ai-dsh-project-history/model-experience/hand-off-note/what-the-model-sees/hand-off:
+  en: f9ece2c1d5294c2f
+  zh: aa8bdb87e041aab7
+/deepseek-ai-dsh-project-history/model-experience/hand-off-note/token-effect:
+  en: 64b1a70439d44304
+  zh: f5c451b47b9219a2
+/deepseek-ai-dsh-project-history/model-experience/hand-off-note/kv-cache-effect:
+  en: 1a85362466f7183e
+  zh: 5de55acc5c8e0e5b
+/deepseek-ai-dsh-project-history/known-limitations-and-deferred-work:
+  en: daf549ef333ce214
+  zh: 37743dc7dc90829f
+/deepseek-ai-dsh-project-history/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

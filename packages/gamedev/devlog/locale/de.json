@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Entwicklungstagebuch",
+    "description": "Lässt den Agenten und verbundene Agenten das Entwicklungstagebuch des Spiels führen: ein datierter Eintrag in DEVLOG.md für jede wesentliche Änderung, mit Videos der Änderungen, die auf dem Bildschirm sichtbar sind, um später Devlogs zu erstellen."
+  }
+}

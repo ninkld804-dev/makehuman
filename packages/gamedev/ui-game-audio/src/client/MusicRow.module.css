@@ -1,0 +1,142 @@
+/* The `elevenlabs_music` row repeats the generic tool row's treatment (ui-tool's ToolRow.module.css): a 24px line of
+   [16 leading] gap 6 [title] gap 8 [2x2 dot] gap 8 [summary, ellipsized], whose texts read the secondary size of the
+   Settings font-size preference, and below it, while expanded, the IN/OUT card on the code block surface. The ACE
+   Music credit sits after the summary as the disclosure row's header accessory: the header's 8px gap, a dot, 8px, then
+   the link, which keeps its whole width while the summary ellipsizes. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.leading {
+  flex-shrink: 0;
+}
+
+.title {
+  font-weight: 400;
+}
+
+.sep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  margin: 0 8px;
+  background: var(--dsw-alias-label-caption);
+}
+
+.summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+}
+
+/* A failed call's summary: the failure's first line in the error color. */
+.errorSummary {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* An interrupted call's summary in the warning color. */
+.stoppedSummary {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+/* The credit: never shrinks, so a narrow row cuts the summary before it. */
+.credit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: calc(24px + var(--dsh-content-font-delta, 0px));
+}
+
+.creditSep {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  margin-right: 8px;
+  background: var(--dsw-alias-label-caption);
+}
+
+/* The link at the summary's size and line height (its color, weight, and states: AceMusicCredit.module.css). */
+.creditLink {
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+  white-space: nowrap;
+}
+
+/* Expanded body and Inspect pill, a sibling of the row, so clicks in it never toggle the row. */
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.ioCard {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  margin: 4px 0 4px 4px;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-markdown-code-block);
+  font: var(--dsw-font-markdown-code-block-small);
+}
+
+/* One section (IN or OUT), capped and scrolling on its own. */
+.ioSection {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 12px 16px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.ioSection::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.ioSection::-webkit-scrollbar-track {
+  margin: 6px 0;
+}
+
+.ioLabel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  color: var(--dsw-alias-label-caption);
+}
+
+.ioDivider {
+  grid-column: 1 / -1;
+  height: 0.5px;
+  background: var(--dsw-alias-border-l2);
+}
+
+.ioText {
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ioText[data-error] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

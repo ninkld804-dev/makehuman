@@ -1,0 +1,40 @@
+diff --git a/core/io/plist.cpp b/core/io/plist.cpp
+index e6974fc..bc804f8 100644
+--- a/core/io/plist.cpp
++++ b/core/io/plist.cpp
+@@ -422,7 +422,7 @@ void PListNode::store_text(String &p_stream, uint8_t p_indent) const {
+ 		case PList::PLNodeType::PL_NODE_TYPE_STRING: {
+ 			p_stream += String("\t").repeat(p_indent);
+ 			p_stream += "<string>";
+-			p_stream += String::utf8(data_string);
++			p_stream += String::utf8(data_string).xml_escape();
+ 			p_stream += "</string>\n";
+ 		} break;
+ 		case PList::PLNodeType::PL_NODE_TYPE_BOOLEAN: {
+@@ -460,7 +460,7 @@ void PListNode::store_text(String &p_stream, uint8_t p_indent) const {
+ 			for (const KeyValue<String, Ref<PListNode>> &E : data_dict) {
+ 				p_stream += String("\t").repeat(p_indent + 1);
+ 				p_stream += "<key>";
+-				p_stream += E.key;
++				p_stream += E.key.xml_escape();
+ 				p_stream += "</key>\n";
+ 				E.value->store_text(p_stream, p_indent + 1);
+ 			}
+@@ -806,7 +806,7 @@ bool PList::load_string(const String &p_string, String &r_err_out) {
+ 			value = p_string.substr(open_token_e + 1, end_token_s - open_token_e - 1);
+ 		}
+ 		if (token == "key") {
+-			key = value;
++			key = value.xml_unescape();
+ 		} else {
+ 			Ref<PListNode> var = nullptr;
+ 			if (token == "true") {
+@@ -818,7 +818,7 @@ bool PList::load_string(const String &p_string, String &r_err_out) {
+ 			} else if (token == "real") {
+ 				var = PListNode::new_real(value.to_float());
+ 			} else if (token == "string") {
+-				var = PListNode::new_string(value);
++				var = PListNode::new_string(value.xml_unescape());
+ 			} else if (token == "data") {
+ 				var = PListNode::new_data(value);
+ 			} else if (token == "date") {

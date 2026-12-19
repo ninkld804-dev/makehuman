@@ -1,0 +1,82 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/graphics-review/README.md
+/:
+  en: 06f3b9fa2a9deb1c
+  zh: b9aa0468fb3e0e02
+/deepseek-ai-dsh-graphics-review:
+  en: 317ba9bf282168dd
+  zh: e9e6e97b6c31631f
+/deepseek-ai-dsh-graphics-review/summary:
+  en: 501294a4a6afbb1e
+  zh: 83d422748c202a6f
+/deepseek-ai-dsh-graphics-review/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-graphics-review/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-graphics-review/use-this-package/default-composition:
+  en: f3f61c195d64847e
+  zh: 242c3cf3cc8aea04
+/deepseek-ai-dsh-graphics-review/use-this-package/the-tool:
+  en: 6c2edc630eaf27cd
+  zh: 5a810a09116b06e6
+/deepseek-ai-dsh-graphics-review/use-this-package/connected-agents:
+  en: d8897b6c986d6637
+  zh: b37062eb3e3991c2
+/deepseek-ai-dsh-graphics-review/understand-the-implementation:
+  en: 8a9695a12eb1264e
+  zh: 7e9c5bfe057f1706
+/deepseek-ai-dsh-graphics-review/further-exploration:
+  en: 1f792b2303f00e4c
+  zh: 22559afec4d0a372
+/deepseek-ai-dsh-graphics-review/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-graphics-review/model-experience/system-prompt:
+  en: cf78b9dd5596495f
+  zh: bd44560f8c2435e8
+/deepseek-ai-dsh-graphics-review/model-experience/system-prompt/what-the-model-sees:
+  en: 7fee4309bdda79e8
+  zh: 81f355df16de48b1
+/deepseek-ai-dsh-graphics-review/model-experience/system-prompt/what-the-model-sees/the-graphics-review-section:
+  en: 05639460fad865a0
+  zh: 69f577b182a7c495
+/deepseek-ai-dsh-graphics-review/model-experience/system-prompt/token-effect:
+  en: c7fa53857f6aa7f3
+  zh: 11a0506601ea8d1e
+/deepseek-ai-dsh-graphics-review/model-experience/system-prompt/kv-cache-effect:
+  en: 50c2c8ec683cbbf5
+  zh: a53d78c595ea32ab
+/deepseek-ai-dsh-graphics-review/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-graphics-review/model-experience/tool-declarations/what-the-model-sees:
+  en: 39513cb2a8db1229
+  zh: e3f466de96a5b652
+/deepseek-ai-dsh-graphics-review/model-experience/tool-declarations/token-effect:
+  en: 1607003769a8405d
+  zh: 3c7a6c4bd8f966de
+/deepseek-ai-dsh-graphics-review/model-experience/tool-declarations/kv-cache-effect:
+  en: ffbfd9eb395f50fe
+  zh: 96d5ded45e8c4c9a
+/deepseek-ai-dsh-graphics-review/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-graphics-review/model-experience/tool-results/what-the-model-sees:
+  en: 64b872257c46561d
+  zh: 29989451b35eeef8
+/deepseek-ai-dsh-graphics-review/model-experience/tool-results/token-effect:
+  en: bdee49d71a478457
+  zh: 51dbd10420d1d7c5
+/deepseek-ai-dsh-graphics-review/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: 9c36aea51ad3bba1
+/deepseek-ai-dsh-graphics-review/known-limitations-and-deferred-work:
+  en: fd87999aa202f449
+  zh: cff1f3e3693ce5ab
+/deepseek-ai-dsh-graphics-review/known-limitations-and-deferred-work/dev-note:
+  en: 56601f8898f1be09
+  zh: f4782cdc4d7a5b55

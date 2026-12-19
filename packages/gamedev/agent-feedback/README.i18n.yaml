@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/agent-feedback/README.md
+/:
+  en: 67ba30e7e7ef8d67
+  zh: 3a11ef2f3e937672
+/deepseek-ai-dsh-agent-feedback:
+  en: 485ec1a7e3234a16
+  zh: 5953a920c9d4f871
+/deepseek-ai-dsh-agent-feedback/summary:
+  en: 3ce8903853af803f
+  zh: 375213285b52d8a2
+/deepseek-ai-dsh-agent-feedback/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-agent-feedback/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-agent-feedback/use-this-package/default-composition:
+  en: a4412e8067fff795
+  zh: 275865d62b7f7b96
+/deepseek-ai-dsh-agent-feedback/use-this-package/the-feedback-tool:
+  en: a11d43a38e44db03
+  zh: cea902cd39c5b6c8
+/deepseek-ai-dsh-agent-feedback/use-this-package/the-usage-report:
+  en: 6d3d63fbd0c3ab77
+  zh: 29dcea8c8300bcae
+/deepseek-ai-dsh-agent-feedback/understand-the-implementation:
+  en: cff59e567aa65098
+  zh: fe1a22db5105a07f
+/deepseek-ai-dsh-agent-feedback/further-exploration:
+  en: 0b720da7fdcd82c7
+  zh: d6645d2b11b75c85
+/deepseek-ai-dsh-agent-feedback/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-declarations:
+  en: 4569c30d38d0009c
+  zh: 3db1377eb0f3c532
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-declarations/what-the-model-sees:
+  en: 93e8d1afa120ae60
+  zh: 84cc6c3fed445f59
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-declarations/token-effect:
+  en: a0186946f9bf0f9b
+  zh: 2fe4facf8e45bf99
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-declarations/kv-cache-effect:
+  en: 57e8b60b93ebbaa2
+  zh: c4bccdc8b8880602
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-results:
+  en: beaabb79f229692a
+  zh: 8573891441963be4
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-results/what-the-model-sees:
+  en: e925b6136916568e
+  zh: 665cbe93ae797f93
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-results/token-effect:
+  en: 2db190a05f8c6c46
+  zh: 48c2da2b77a95ade
+/deepseek-ai-dsh-agent-feedback/model-experience/tool-results/kv-cache-effect:
+  en: 49b9a70497a9d6bc
+  zh: a38ada6d71b98d2c
+/deepseek-ai-dsh-agent-feedback/known-limitations-and-deferred-work:
+  en: 1b8465906bea2fc0
+  zh: 02229b93d19e4f1e
+/deepseek-ai-dsh-agent-feedback/known-limitations-and-deferred-work/dev-note:
+  en: 880f2ac470a67f0a
+  zh: b2795af5c51b4c9f

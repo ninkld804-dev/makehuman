@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Conexão de agentes",
+    "description": "Permite que o Claude Code, o Codex e outros agentes deste computador usem as ferramentas de Godot, Blender, GIMP e SuperCollider, com seus jogos rodando no WASD Engine."
+  }
+}

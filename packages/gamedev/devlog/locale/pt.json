@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Diário de desenvolvimento",
+    "description": "Permite que o agente e os agentes conectados mantenham o diário de desenvolvimento do jogo: uma entrada com data em DEVLOG.md para cada mudança importante, com vídeos das mudanças que aparecem na tela, para criar devlogs depois."
+  }
+}

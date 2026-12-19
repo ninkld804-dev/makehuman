@@ -1,0 +1,1 @@
+{"run": "scene", "path": "res://wasd_smoke/smoke.tscn", "expect": ["SMOKE_PASS beehave"], "timeoutSeconds": 60, "errors": ["Capture not registered: 'beehave'"]}

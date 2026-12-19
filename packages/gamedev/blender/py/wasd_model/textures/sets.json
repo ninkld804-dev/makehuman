@@ -1,0 +1,157 @@
+{
+ "rock_01": {
+  "source": "https://polyhaven.com/a/rock_01",
+  "license": "CC0-1.0",
+  "size": 1024,
+  "mean": [
+   0.18362,
+   0.14979,
+   0.11285
+  ],
+  "p10": 0.09784,
+  "p90": 0.22011,
+  "lum": 0.15432,
+  "maps": [
+   "color",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.5161,
+  "rough_p10": 0.4784,
+  "rough_p90": 0.5608
+ },
+ "medieval_red_brick": {
+  "source": "https://polyhaven.com/a/medieval_red_brick",
+  "license": "CC0-1.0",
+  "size": 1024,
+  "mean": [
+   0.22745,
+   0.13331,
+   0.08824
+  ],
+  "p10": 0.08609,
+  "p90": 0.2489,
+  "lum": 0.15007,
+  "maps": [
+   "color",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.9378,
+  "rough_p10": 0.898,
+  "rough_p90": 0.9647
+ },
+ "wood_060": {
+  "source": "https://ambientcg.com/a/Wood060",
+  "license": "CC0-1.0",
+  "size": 1024,
+  "mean": [
+   0.14311,
+   0.06211,
+   0.03217
+  ],
+  "p10": 0.03389,
+  "p90": 0.12593,
+  "lum": 0.07717,
+  "maps": [
+   "color",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.6642,
+  "rough_p10": 0.5765,
+  "rough_p90": 0.7647
+ },
+ "bark_014": {
+  "source": "https://ambientcg.com/a/Bark014",
+  "license": "CC0-1.0",
+  "size": 1024,
+  "mean": [
+   0.2004,
+   0.1399,
+   0.0866
+  ],
+  "p10": 0.08288,
+  "p90": 0.22145,
+  "lum": 0.14891,
+  "maps": [
+   "color",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.6189,
+  "rough_p10": 0.498,
+  "rough_p90": 0.7451
+ },
+ "metal_053c": {
+  "source": "https://ambientcg.com/a/Metal053C",
+  "license": "CC0-1.0",
+  "size": 1024,
+  "mean": [
+   0.38139,
+   0.27034,
+   0.21383
+  ],
+  "p10": 0.11053,
+  "p90": 0.46373,
+  "lum": 0.28987,
+  "maps": [
+   "color",
+   "metal",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.5902,
+  "rough_p10": 0.3765,
+  "rough_p90": 0.8431,
+  "metal_mean": 0.5432,
+  "metal_p10": 0.0,
+  "metal_p90": 1.0
+ },
+ "metal_054a": {
+  "source": "https://ambientcg.com/a/Metal054A",
+  "license": "CC0-1.0",
+  "size": 512,
+  "mean": [
+   0.53148,
+   0.5543,
+   0.55871
+  ],
+  "p10": 0.49239,
+  "p90": 0.61204,
+  "lum": 0.54977,
+  "maps": [
+   "color",
+   "metal",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.1597,
+  "rough_p10": 0.1333,
+  "rough_p90": 0.1843,
+  "metal_mean": 0.9988,
+  "metal_p10": 1.0,
+  "metal_p90": 1.0
+ },
+ "leather_030": {
+  "source": "https://ambientcg.com/a/Leather030",
+  "license": "CC0-1.0",
+  "size": 512,
+  "mean": [
+   0.04296,
+   0.02098,
+   0.01543
+  ],
+  "p10": 0.01795,
+  "p90": 0.03338,
+  "lum": 0.02525,
+  "maps": [
+   "color",
+   "normal",
+   "rough"
+  ],
+  "rough_mean": 0.4805,
+  "rough_p10": 0.3804,
+  "rough_p90": 0.5882
+ }
+}

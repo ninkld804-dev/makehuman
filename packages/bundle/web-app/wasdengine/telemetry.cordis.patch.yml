@@ -1,0 +1,47 @@
+# WASDEngine product telemetry overlay (fork-owned; wasdengine/FORK.md lists the
+# fork changes). It is a dsh-web-app patch layer, so the Web and Desktop
+# profiles load it. It switches off the two dsh-web-app rows that report to the
+# DeepSeek collector, sends the account menu's Feedback item, with the
+# account and device details it appends, to WASDEngine instead of DeepSeek's
+# form, and inserts agent feedback, which reports to WASDEngine what agents
+# tell its team. The provider endpoints, the Session log request field, and the Session
+# OpenTelemetry export are set for every profile that layers over dsh-base by
+# packages/bundle/base/wasdengine/gateway.cordis.patch.yml.
+
+# Desktop product analytics and its OTel exporter to the DeepSeek collector.
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
+# The Feedback item opens this page with the account id, harness version, and
+# device description as URL parameters; the upstream row sets no other config.
+# A patch replaces the row's whole config, so the row also carries the sign-in
+# choice of first-run.cordis.patch.yml: account sign-in is the only way in, the
+# sign-in dialog offers no Add API Key, and every user signs in: the sign-in
+# dialogs cannot be closed, and losing the sign-in opens Get started again.
+# Settings › Account offers Upgrade without View usage: users see their monthly
+# AI usage as the share left in the AI usage row, not in tokens or requests.
+- id: ui-settings-account
+  config:
+    contactFormUrl: https://github.com/WASDEngine/WASD-Engine/issues/new
+    apiKeyEntry: false
+    signInRequired: true
+    usageLink: false
+
+# Agent feedback (packages/gamedev/agent-feedback): the feedback_send tool of
+# every Session and of the game tools' MCP server, and the usage report of how
+# often agents call WASD Engine's tools, with the MCP servers the user added
+# counted together without their names. Both post to the WASDEngine Platform
+# origin of the account sign-in (deepseek-account's platformOrigin in
+# packages/bundle/base/wasdengine/gateway.cordis.patch.yml) for the signed-in
+# account, and send nothing while signed out. `appVersion` names the app in
+# feedback; the Desktop app sets DSH_CLIENT_VERSION for its Host. The Plugins
+# page can switch the row off, and Settings › General's usage reports switch
+# (ui-game-tools) writes the row's `usageReports` to turn the report alone off.
+- insert:
+    - id: agent-feedback
+      name: '@deepseek-ai/dsh-agent-feedback'
+      config:
+        appVersion: !!js process.env.DSH_CLIENT_VERSION ?? ''

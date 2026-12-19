@@ -1,0 +1,1 @@
+{"run": "scene", "path": "res://wasd_smoke/smoke.tscn", "expect": ["SMOKE_PASS gaea"], "timeoutSeconds": 60, "webNotes": ["screen-space reflections"]}

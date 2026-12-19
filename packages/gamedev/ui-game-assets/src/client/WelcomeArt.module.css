@@ -1,0 +1,19 @@
+/*
+ * The welcome art: its canvas fills the box that the introduction's class places. The box's edges fade out, so the page
+ * cuts nothing off that the level turns past them.
+ */
+.root {
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

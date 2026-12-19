@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "release": "1.2.3",
+  "addons": {
+    "active-ragdoll": {
+      "version": "0.2.0",
+      "sha256": "fb2ebf0940c58615bdbbc02764ba45bdd08e72d309067360fa162c990c2fea8a"
+    },
+    "beehave": {
+      "version": "2.9.3+wasd.1",
+      "sha256": "8a1a15ff0b1989f46b3829a7c9342fc0a9fb9d63ab497d3d0077a8acfec02528"
+    },
+    "better-terrain": {
+      "version": "1.1",
+      "sha256": "a67bab15d57b8f52ae64f6e6dcb59d2851d1d6c71e10ed7437cadda52a7e4fd9"
+    },
+    "controller-icons": {
+      "version": "3.1.8",
+      "sha256": "91dff444a2469db3dbad3600b4b052c998f815a518ca9b9c569260a32bb9237e"
+    },
+    "dialogue-manager": {
+      "version": "4.2.0",
+      "sha256": "bf476e7927806a17d1ffdb97018e157265a67b5f9c4be735fa287193c1a5df91"
+    },
+    "drop-in-ragdoll": {
+      "version": "1.0.2+c7b56c7",
+      "sha256": "3e115592a1da23b73e983d56ace9399acfd506b5b9f0c0c27be263da548767c9"
+    },
+    "easy-vehicle-physics": {
+      "version": "2025.08.17+c392257",
+      "sha256": "ac9325634546dcc79172ffda245eb4786dc9f862b74fecf5b4440075d6445724"
+    },
+    "extra-import-hints": {
+      "version": "1.0",
+      "sha256": "a853216e5ae53d3cd05ca333dfacee92516cb2ba6acb1d406135312f210fad82"
+    },
+    "gaea": {
+      "version": "2.0.0-beta6",
+      "sha256": "58d3513f9cd8b2251b9f5ddcc382b59fd425208b2ca7c165da4768a02d086e6b"
+    },
+    "gdunit4": {
+      "version": "6.2.3",
+      "sha256": "fee89ef66994100d539422e87f106a3421d9db70c2e9acfa09f2752e7f977764"
+    },
+    "gloot": {
+      "version": "3.0.2",
+      "sha256": "dedccc9dba06f42c7ec30cbef32aff390bdd5e85fd757e80dad7e5fe01ca35e7"
+    },
+    "godot-state-charts": {
+      "version": "0.22.5",
+      "sha256": "82ba6ecb1710b3164c24e2fc83576ea9a0be8595b55ebd395fd678c15a828c0d"
+    },
+    "gut": {
+      "version": "9.7.1",
+      "sha256": "13ca588f6ac390f077a18a4b9b994573235d94c36e454c3506e6acca2e597f03"
+    },
+    "importality": {
+      "version": "0.4.0",
+      "sha256": "828389ef9bc5e0482064de849260238a1ec6eb597d70fbf469b5bc4f21c75038"
+    },
+    "ldtk-importer": {
+      "version": "2.0.1",
+      "sha256": "9b60dd8747677dfadccb276fd7e214f05b29a314eeeb5e6505dbd637f56ad104"
+    },
+    "lite-terrain": {
+      "version": "2.0+ce0a29d",
+      "sha256": "a0a25be3bca75550886b22594d3ea8666c4350eece63d2dfeaf957c51e666c32"
+    },
+    "maaacks-menus-template": {
+      "version": "1.7.2",
+      "sha256": "bb0c39772a33668839d89f79bc5b128bb74bcf3b122f23fc118a347dad27b0a3"
+    },
+    "mirror3d": {
+      "version": "1.9",
+      "sha256": "e8704234f9df86e9ce16552b90a20d4d8dc23988f8e131ca091818f5a95100ac"
+    },
+    "phantom-camera": {
+      "version": "0.11.0.4+wasd.1",
+      "sha256": "1c75109fc44c65698cf6b80c56b3f53c49117f6845394663547f6986c3e27b84"
+    },
+    "protonscatter": {
+      "version": "4.2.0-dev+7198cc0.wasd.1",
+      "sha256": "1581c11e027849edbb839047e5d58c01fb45e26f0477bb4bfbaf681cb368ea7e"
+    },
+    "road-generator": {
+      "version": "0.9.5",
+      "sha256": "8fd3b18ea374922c6d7d137f707a0909f479724fb8b1ac7ea9d75f9d5bbdb99a"
+    },
+    "shaker": {
+      "version": "1.0.7",
+      "sha256": "521b91744fa108674819b2932002aff65e415f4eda510a5c5c82abd82536a540"
+    },
+    "simple-dungeons": {
+      "version": "2025.04.02+15b3240",
+      "sha256": "321773f50669da7068258a266baa781c863ea9303ef2d0344d0087e677f37455"
+    },
+    "simple-grass-textured": {
+      "version": "2.1.1",
+      "sha256": "cf19367cfdd3d68a39e0679794b72522afdac1092449992c9dea219f826014e1"
+    },
+    "sky3d": {
+      "version": "2.1.0",
+      "sha256": "3481b7f581b801938b72b0f4c21642a9799d98ab427a398a51d961aa9a637fce"
+    },
+    "smartshape2d": {
+      "version": "3.3.2",
+      "sha256": "d4b5978030ca41917b39edbe4b000445be00b88b522bad25585506523bcd734a"
+    },
+    "sofluffy": {
+      "version": "2024.02.13+09af7e6",
+      "sha256": "6dec1a99b77d2293c79f624dafbb6961414b5315eb857e6a06aba21da4a2ab16"
+    },
+    "starter-kit-3d-platformer": {
+      "version": "2026.03.12+3fa8a04",
+      "sha256": "26c017fa0f9b2a00ec9266857083b6e96e1c510036123dd8771f7c2672dfea03"
+    },
+    "starter-kit-fps": {
+      "version": "2026.03.12+185fd23",
+      "sha256": "eeddc3239952467b9688831f76d6b23ac3a8abce98f06e467789e3ee90588557"
+    },
+    "starter-kit-racing": {
+      "version": "2026.08.21+2f2e5f2",
+      "sha256": "8393585fd3b31ec73671bcb04f24484d40dddd90749f251bebaf5a8daa1b1091"
+    },
+    "trail-renderer": {
+      "version": "2026.01.30+b08e01e",
+      "sha256": "d3f6c366f013d1ed0c825187dcd61066ce2404715f7410da71092cb8dafc0195"
+    },
+    "universal-animation-library": {
+      "version": "2025.03.25+wasd.1",
+      "sha256": "c86737c67ee4e766ef16879ac9d0562b9dd7b09d4f05b7ada2b7d5d6f04401bc"
+    },
+    "universal-animation-library-2": {
+      "version": "2026.01.22+wasd.1",
+      "sha256": "2a63c4a1a8cb25a131f00b450ae931bb1d1beab7cc254fe06e54e15ffb96d268"
+    },
+    "voronoi-shatter": {
+      "version": "0.3",
+      "sha256": "fee670c74fb0d22f0be307c4eeacfe3e76bef32d6997c1e08a695a75bdd26ac3"
+    },
+    "wasd-character": {
+      "version": "1.3.1",
+      "sha256": "db338a3b57828411df199f7deab2171cdc3817847efe2c8b07beecb2ee56f303"
+    },
+    "wasd-cloth": {
+      "version": "1.1.2",
+      "sha256": "7a0757664edd176723104871a095964f122ff064480b44b6f36a3fa6218fcdfd"
+    },
+    "wasd-crowd": {
+      "version": "1.0.0",
+      "sha256": "cc61a4c47418b64942111e145ad29041fd8270da5d3795382e0f25f56c6825ab"
+    },
+    "wasd-decals": {
+      "version": "1.0.0",
+      "sha256": "db59781d2b1cd28a99e24ce20fcf78bc0f11f0eb490700594a0b1b2502ecfc4d"
+    },
+    "wasd-face": {
+      "version": "1.2.1",
+      "sha256": "3a81943de5a4e7fe56e01fe20150520969814e5d011158c92702630ca51e3885"
+    },
+    "wasd-fx": {
+      "version": "1.0.1",
+      "sha256": "312a3a3a613417813fda3ce0e6ab733297ba197543cd41a28692d6ceaf38cc42"
+    },
+    "wasd-light": {
+      "version": "1.0.0",
+      "sha256": "ef1f5741c4c9aeaa7a8f55d4b57adfe34fa1ac1b54c773f0c747b7946cfe4c4f"
+    },
+    "wasd-loading": {
+      "version": "1.0.2",
+      "sha256": "1592873fcabf2190926e7402c79f5d0a2fba1d26720d300479f0d049f1ad4a90"
+    },
+    "wasd-look": {
+      "version": "1.5.1",
+      "sha256": "edc264188281bcfec2680111276e81e98befaae581859aa1f17a018452114aa7"
+    },
+    "wasd-materials": {
+      "version": "1.6.0",
+      "sha256": "df4507462f70c9842e96528a47ad03f2f7aa11263169440964b2419796585828"
+    },
+    "wasd-post": {
+      "version": "1.0.0",
+      "sha256": "ada19e846ffe92b69fd8d9910f66c768151f7c34ffbeb4e1a86ccbc75f69a8b7"
+    },
+    "wasd-ui": {
+      "version": "2.0.1",
+      "sha256": "274d11674576c6e5659ecc9aff7dfbcda3d486ebda8e29e31d0ebd8c0a6a6205"
+    },
+    "wasd-water": {
+      "version": "1.1.0",
+      "sha256": "9c92b7b4f003529ddcb3ed2ec5dfd1f108c369c42e465b06a21b2b455a0185d3"
+    },
+    "wasd-weather": {
+      "version": "1.0.1",
+      "sha256": "0562e78916fac57913daf94857e7723ad7b7e732878047ac3513101c75230e96"
+    },
+    "yati": {
+      "version": "2.2.9",
+      "sha256": "e761bce95ec39f5c645b5a11cb591a073aeabadb27c3884fb4e3773d9a4b5cc5"
+    }
+  }
+}

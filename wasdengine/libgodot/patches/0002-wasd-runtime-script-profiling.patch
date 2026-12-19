@@ -1,0 +1,294 @@
+diff --git a/modules/gdscript/gdscript.cpp b/modules/gdscript/gdscript.cpp
+index 053127a..5e3918e 100644
+--- a/modules/gdscript/gdscript.cpp
++++ b/modules/gdscript/gdscript.cpp
+@@ -2338,6 +2338,7 @@ void GDScriptLanguage::profiling_start() {
+ 		func.profile.last_frame_total_time = 0;
+ 		func.profile.native_calls.clear();
+ 		func.profile.last_native_calls.clear();
++		func.profile.accumulated_native_calls.clear();
+ 	}
+ 
+ 	profiling = true;
+@@ -2365,8 +2366,7 @@ int GDScriptLanguage::profiling_get_accumulated_data(ProfilingInfo *r_info_arr,
+ 
+ 	MutexLock lock(mutex);
+ 
+-	profiling_collate_native_call_data(true);
+-
++	// Each function lists its own native calls since profiling started: those of the earlier frames and of this one.
+ 	for (const GDScriptFunction &func : function_list) {
+ 		if (current >= p_info_max) {
+ 			break;
+@@ -2378,9 +2378,20 @@ int GDScriptLanguage::profiling_get_accumulated_data(ProfilingInfo *r_info_arr,
+ 		r_info_arr[current].signature = func.profile.signature;
+ 		current++;
+ 
++		HashMap<String, GDScriptFunction::Profile::NativeProfile> native_calls;
++		native_calls = func.profile.accumulated_native_calls;
++		for (const KeyValue<String, GDScriptFunction::Profile::NativeProfile> &E : func.profile.native_calls) {
++			GDScriptFunction::Profile::NativeProfile *total = native_calls.getptr(E.key);
++			if (total) {
++				total->call_count += E.value.call_count;
++				total->total_time += E.value.total_time;
++			} else {
++				native_calls.insert(E.key, E.value);
++			}
++		}
+ 		int nat_time = 0;
+-		HashMap<String, GDScriptFunction::Profile::NativeProfile>::ConstIterator nat_calls = func.profile.native_calls.begin();
+-		while (nat_calls) {
++		HashMap<String, GDScriptFunction::Profile::NativeProfile>::ConstIterator nat_calls = native_calls.begin();
++		while (nat_calls && current < p_info_max) {
+ 			r_info_arr[current].call_count = nat_calls->value.call_count;
+ 			r_info_arr[current].total_time = nat_calls->value.total_time;
+ 			r_info_arr[current].self_time = nat_calls->value.total_time;
+@@ -2418,7 +2429,7 @@ int GDScriptLanguage::profiling_get_frame_data(ProfilingInfo *r_info_arr, int p_
+ 
+ 			int nat_time = 0;
+ 			HashMap<String, GDScriptFunction::Profile::NativeProfile>::ConstIterator nat_calls = func.profile.last_native_calls.begin();
+-			while (nat_calls) {
++			while (nat_calls && current < p_info_max) {
+ 				r_info_arr[current].call_count = nat_calls->value.call_count;
+ 				r_info_arr[current].total_time = nat_calls->value.total_time;
+ 				r_info_arr[current].self_time = nat_calls->value.total_time;
+@@ -2665,6 +2676,15 @@ void GDScriptLanguage::frame() {
+ 			func.profile.last_frame_self_time = func.profile.frame_self_time.get();
+ 			func.profile.last_frame_total_time = func.profile.frame_total_time.get();
+ 			func.profile.last_native_calls = func.profile.native_calls;
++			for (const KeyValue<String, GDScriptFunction::Profile::NativeProfile> &E : func.profile.native_calls) {
++				GDScriptFunction::Profile::NativeProfile *total = func.profile.accumulated_native_calls.getptr(E.key);
++				if (total) {
++					total->call_count += E.value.call_count;
++					total->total_time += E.value.total_time;
++				} else {
++					func.profile.accumulated_native_calls.insert(E.key, E.value);
++				}
++			}
+ 			func.profile.frame_call_count.set(0);
+ 			func.profile.frame_self_time.set(0);
+ 			func.profile.frame_total_time.set(0);
+diff --git a/modules/gdscript/gdscript_compiler.cpp b/modules/gdscript/gdscript_compiler.cpp
+index 4fd867f..2edcb74 100644
+--- a/modules/gdscript/gdscript_compiler.cpp
++++ b/modules/gdscript/gdscript_compiler.cpp
+@@ -2485,7 +2485,8 @@ GDScriptFunction *GDScriptCompiler::_parse_function(Error &r_error, GDScript *p_
+ 	}
+ 
+ #ifdef DEBUG_ENABLED
+-	if (EngineDebugger::is_active()) {
++	// Signatures name the functions of script profiles, which the WASD Engine harness also takes without a debugger.
++	{
+ 		String signature;
+ 		// Path.
+ 		if (!p_script->get_script_path().is_empty()) {
+@@ -2649,7 +2650,8 @@ GDScriptFunction *GDScriptCompiler::_make_static_initializer(Error &r_error, GDS
+ 	}
+ 
+ #ifdef DEBUG_ENABLED
+-	if (EngineDebugger::is_active()) {
++	// Signatures name the functions of script profiles, which the WASD Engine harness also takes without a debugger.
++	{
+ 		String signature;
+ 		// Path.
+ 		if (!p_script->get_script_path().is_empty()) {
+diff --git a/modules/gdscript/gdscript_function.h b/modules/gdscript/gdscript_function.h
+index 4864112..82f69ff 100644
+--- a/modules/gdscript/gdscript_function.h
++++ b/modules/gdscript/gdscript_function.h
+@@ -451,6 +451,8 @@ private:
+ 		} NativeProfile;
+ 		HashMap<String, NativeProfile> native_calls;
+ 		HashMap<String, NativeProfile> last_native_calls;
++		// The native calls of the frames before the current one since profiling started.
++		HashMap<String, NativeProfile> accumulated_native_calls;
+ 	} profile;
+ 
+ 	String _get_call_error(const String &p_where, const Variant **p_argptrs, int p_argcount, const Variant &p_ret, const Callable::CallError &p_err) const;
+diff --git a/modules/wasd_runtime/SCsub b/modules/wasd_runtime/SCsub
+new file mode 100644
+index 0000000..2ea80eb
+--- /dev/null
++++ b/modules/wasd_runtime/SCsub
+@@ -0,0 +1,9 @@
++#!/usr/bin/env python
++from misc.utility.scons_hints import *
++
++Import("env")
++Import("env_modules")
++
++env_wasd_runtime = env_modules.Clone()
++
++env_wasd_runtime.add_source_files(env.modules_sources, "*.cpp")
+diff --git a/modules/wasd_runtime/config.py b/modules/wasd_runtime/config.py
+new file mode 100644
+index 0000000..d22f945
+--- /dev/null
++++ b/modules/wasd_runtime/config.py
+@@ -0,0 +1,6 @@
++def can_build(env, platform):
++    return True
++
++
++def configure(env):
++    pass
+diff --git a/modules/wasd_runtime/register_types.cpp b/modules/wasd_runtime/register_types.cpp
+new file mode 100644
+index 0000000..2450616
+--- /dev/null
++++ b/modules/wasd_runtime/register_types.cpp
+@@ -0,0 +1,33 @@
++/**************************************************************************/
++/*  register_types.cpp                                                    */
++/**************************************************************************/
++/* The WASD Engine runtime module, which WASD Engine's LibGodot builds add */
++/* to Godot (wasdengine/libgodot/patches in the WASD Engine repository).   */
++/**************************************************************************/
++
++#include "register_types.h"
++
++#include "wasd_engine_runtime.h"
++
++#include "core/config/engine.h"
++#include "core/object/class_db.h"
++
++static WASDEngineRuntime *wasd_engine_runtime = nullptr;
++
++void initialize_wasd_runtime_module(ModuleInitializationLevel p_level) {
++	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
++		return;
++	}
++	GDREGISTER_ABSTRACT_CLASS(WASDEngineRuntime);
++	wasd_engine_runtime = memnew(WASDEngineRuntime);
++	Engine::get_singleton()->add_singleton(Engine::Singleton("WASDEngineRuntime", wasd_engine_runtime));
++}
++
++void uninitialize_wasd_runtime_module(ModuleInitializationLevel p_level) {
++	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
++		return;
++	}
++	Engine::get_singleton()->remove_singleton("WASDEngineRuntime");
++	memdelete(wasd_engine_runtime);
++	wasd_engine_runtime = nullptr;
++}
+diff --git a/modules/wasd_runtime/register_types.h b/modules/wasd_runtime/register_types.h
+new file mode 100644
+index 0000000..115a54d
+--- /dev/null
++++ b/modules/wasd_runtime/register_types.h
+@@ -0,0 +1,13 @@
++/**************************************************************************/
++/*  register_types.h                                                      */
++/**************************************************************************/
++/* The WASD Engine runtime module, which WASD Engine's LibGodot builds add */
++/* to Godot (wasdengine/libgodot/patches in the WASD Engine repository).   */
++/**************************************************************************/
++
++#pragma once
++
++#include "modules/register_module_types.h"
++
++void initialize_wasd_runtime_module(ModuleInitializationLevel p_level);
++void uninitialize_wasd_runtime_module(ModuleInitializationLevel p_level);
+diff --git a/modules/wasd_runtime/wasd_engine_runtime.cpp b/modules/wasd_runtime/wasd_engine_runtime.cpp
+new file mode 100644
+index 0000000..8f8a86d
+--- /dev/null
++++ b/modules/wasd_runtime/wasd_engine_runtime.cpp
+@@ -0,0 +1,58 @@
++/**************************************************************************/
++/*  wasd_engine_runtime.cpp                                               */
++/**************************************************************************/
++/* The WASD Engine runtime module, which WASD Engine's LibGodot builds add */
++/* to Godot (wasdengine/libgodot/patches in the WASD Engine repository).   */
++/**************************************************************************/
++
++#include "wasd_engine_runtime.h"
++
++#include "core/object/class_db.h"
++#include "core/object/script_language.h"
++#include "core/templates/local_vector.h"
++
++void WASDEngineRuntime::start_script_profiling(bool p_native_calls) {
++	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
++		ScriptLanguage *language = ScriptServer::get_language(i);
++		language->profiling_set_save_native_calls(p_native_calls);
++		language->profiling_start();
++	}
++}
++
++void WASDEngineRuntime::stop_script_profiling() {
++	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
++		ScriptServer::get_language(i)->profiling_stop();
++	}
++}
++
++Array WASDEngineRuntime::get_script_profile() const {
++	Array entries;
++	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
++		ScriptLanguage *language = ScriptServer::get_language(i);
++		LocalVector<ScriptLanguage::ProfilingInfo> info;
++		int count = 0;
++		// A language writes at most the array's size; a full array may have left entries out, so a larger one asks again.
++		for (uint32_t size = 4096; size <= (1u << 22); size *= 2) {
++			info.resize(size);
++			count = language->profiling_get_accumulated_data(info.ptr(), int(size));
++			if (count < int(size)) {
++				break;
++			}
++		}
++		for (int j = 0; j < count; j++) {
++			const ScriptLanguage::ProfilingInfo &entry = info[j];
++			if (entry.call_count == 0) {
++				continue;
++			}
++			Array row = { String(entry.signature), int64_t(entry.call_count), int64_t(entry.total_time), int64_t(entry.self_time) };
++			entries.push_back(row);
++		}
++	}
++	return entries;
++}
++
++void WASDEngineRuntime::_bind_methods() {
++	ClassDB::bind_method(D_METHOD("start_script_profiling", "native_calls"), &WASDEngineRuntime::start_script_profiling);
++	ClassDB::bind_method(D_METHOD("stop_script_profiling"), &WASDEngineRuntime::stop_script_profiling);
++	ClassDB::bind_method(D_METHOD("get_script_profile"), &WASDEngineRuntime::get_script_profile);
++}
+diff --git a/modules/wasd_runtime/wasd_engine_runtime.h b/modules/wasd_runtime/wasd_engine_runtime.h
+new file mode 100644
+index 0000000..06aa941
+--- /dev/null
++++ b/modules/wasd_runtime/wasd_engine_runtime.h
+@@ -0,0 +1,32 @@
++/**************************************************************************/
++/*  wasd_engine_runtime.h                                                 */
++/**************************************************************************/
++/* The WASD Engine runtime module, which WASD Engine's LibGodot builds add */
++/* to Godot (wasdengine/libgodot/patches in the WASD Engine repository).   */
++/**************************************************************************/
++
++#pragma once
++
++#include "core/object/object.h"
++#include "core/variant/array.h"
++
++/// Services of WASD Engine's LibGodot runtime for its harness script, as the engine singleton `WASDEngineRuntime`: the
++/// profilers of the script languages, which otherwise only a debugger starts.
++class WASDEngineRuntime : public Object {
++	GDCLASS(WASDEngineRuntime, Object);
++
++protected:
++	static void _bind_methods();
++
++public:
++	/// Clears and starts the profiler of every script language; with `p_native_calls`, a profile also lists the engine
++	/// methods that each function calls.
++	void start_script_profiling(bool p_native_calls);
++	/// Stops the profilers; the profile since the start stays readable.
++	void stop_script_profiling();
++	/// Returns one entry per function, or engine method a function called, that ran since profiling started:
++	/// [signature, calls, total microseconds, self microseconds]. A function's signature is
++	/// `<script path>::<line>::<function>`; an engine method's is `<script path>::0::<class>.<method>`, with the path
++	/// of the script whose function called it, and its self time is its total time.
++	Array get_script_profile() const;
++};

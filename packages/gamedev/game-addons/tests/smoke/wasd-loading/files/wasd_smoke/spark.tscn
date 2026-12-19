@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://wasd_smoke/spark.gd" id="script"]
+
+[sub_resource type="SphereMesh" id="ball"]
+
+[node name="Spark" type="MeshInstance3D"]
+mesh = SubResource("ball")
+script = ExtResource("script")

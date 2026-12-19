@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/gamedev/ui-game-audio/README.md
+/:
+  en: 97e76e093b7410e9
+  zh: c4e155984ffcf6c0
+/deepseek-ai-dsh-client-ui-game-audio:
+  en: fb599138ac8a5131
+  zh: 0d9b5ad2827a7a1c
+/deepseek-ai-dsh-client-ui-game-audio/summary:
+  en: 73b17611246d9636
+  zh: 4dbd21799dfe019d
+/deepseek-ai-dsh-client-ui-game-audio/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/default-composition:
+  en: 169bf258f65473b6
+  zh: 2de6d1e0b86e3b10
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/what-the-tab-lists:
+  en: 2531e5b32d79dfa8
+  zh: d84357ad3968a6b1
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/listening:
+  en: 4ae9d726bde16896
+  zh: 4e70a850f5da899e
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/details:
+  en: a680c04fa8e66750
+  zh: 82c0d72def18d51b
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/answers-to-the-agent:
+  en: adde1d3f5f3975d2
+  zh: 78ea9ec25e7b6b6e
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/the-music-tool-s-row:
+  en: 9c7d3236dc2cc85a
+  zh: 0c0d66d5869e2d9a
+/deepseek-ai-dsh-client-ui-game-audio/use-this-package/ace-music-s-credit:
+  en: 9e3abe0b270c5b97
+  zh: c158e890244c75f6
+/deepseek-ai-dsh-client-ui-game-audio/understand-the-implementation:
+  en: c0ed07cd25f3a670
+  zh: 01e0125d620c3a5c
+/deepseek-ai-dsh-client-ui-game-audio/further-exploration:
+  en: 2409d9009f865faf
+  zh: a714c218e9ef5dba
+/deepseek-ai-dsh-client-ui-game-audio/model-experience:
+  en: c6bf76b8e9b0024e
+  zh: 18cdfb4d8995438c
+/deepseek-ai-dsh-client-ui-game-audio/model-experience/kv-cache-effect:
+  en: 40294c1c31b74824
+  zh: 0857e9b4dd363e0a
+/deepseek-ai-dsh-client-ui-game-audio/known-limitations-and-deferred-work:
+  en: 1c397aadcfc5d140
+  zh: 3ea9f17c4a421a4b
+/deepseek-ai-dsh-client-ui-game-audio/known-limitations-and-deferred-work/dev-note:
+  en: 4230e7798e4e0de4
+  zh: 4e58995e7e5ad28b

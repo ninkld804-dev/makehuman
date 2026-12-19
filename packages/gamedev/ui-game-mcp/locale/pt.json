@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Painel de configuração de agente",
+    "description": "Configure o Claude Code, o Codex ou outro agente depois de entrar, como última etapa da introdução do app e na seção Outros agentes das configurações, com os logotipos dos agentes e o prompt que conecta o agente, e abra a sessão cujo jogo um agente conectado inicia."
+  }
+}

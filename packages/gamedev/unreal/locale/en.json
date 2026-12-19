@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Unreal Engine",
+    "description": "Make, edit, run, and test Unreal Engine 5.9 games with the agent. It uses the Unreal Engine that you install from Epic Games, on a Mac with Xcode or a Windows PC with Visual Studio."
+  }
+}

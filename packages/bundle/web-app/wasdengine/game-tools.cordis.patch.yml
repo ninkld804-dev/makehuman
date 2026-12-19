@@ -1,0 +1,168 @@
+# WASDEngine fork: the ambientCG, Blender, ElevenLabs, GIMP, Nano Banana image generation, Poly Haven, and
+# SuperCollider game tools and the game add-ons, on in every Web and Desktop profile, the Game tools tabs of Settings
+# and the Plugins page that list them, the game engines Godot and Unreal Engine, and the MCP server through which other
+# agents on this computer use them (wasdengine/FORK.md). Each application row starts without its application installed
+# and reports setup steps through its tools; `ambientcg` and `polyhaven` need no installation and make no request until
+# their first tool call, and `elevenlabs` and `image-generation` make their audio and images through the WASDEngine API
+# origin (the same expression as deepseek-account's inferenceOrigin in
+# packages/bundle/base/wasdengine/gateway.cordis.patch.yml), which charges them to the signed-in account;
+# `image-generation` keeps under `dataRoot`, for 7 days, the images as generated of the images it changed and the
+# pictures of sets outside game projects.
+# `game-addons` reads the add-on catalog shipped beside this file in `addons/`, serves the bundled `game-look` and
+# `game-ui` skills as guides that go with it (`guides`),
+# downloads an add-on only when one is installed, and keeps its archives under `dataRoot`; Blender add-ons unpack into
+# `blenderStore`, which the `blender` row's `addonStore` names for its workers. A profile patch turns a row off with
+# `- id: <row>` and `disabled: true`, which the Plugins
+# page's Game tools tab writes. `ui-game-tools` mounts the tabs' browser half. `game-mcp` listens on
+# 127.0.0.1:9273, keeps its token and the connected agents' Sessions under `dataRoot`, and ends the result of
+# `create_game_project` with `newGameGuidance`; `ui-game-mcp` mounts its browser half, the sign-in dialog's setup
+# panel. `wasd-plugins` is WASD Engine Plugins, WASD Engine's own features: the Web export and release tools, which
+# record under `dataRoot` which project folders released each game, the Export / Share and Multiplayer buttons, the
+# share card that its system prompt section has the agent offer when a game first plays and after every later
+# change, the Play page and its Play and Build switch, and, in the Desktop profile, whose Browser tabs the window can
+# drive (the `ui-sidebar-browser` row's condition), the agent's `browser_*` tools and the game library, which installs
+# games from the site under `dataRoot` and starts them. The plugin manager refuses to switch it off (official-bundles
+# PROTECTED_PLUGINS), so no Game tools switch offers it.
+# `ui-game-assets` is the right Sidebar's Assets tab, which finds the game project's 2D and 3D art and shows images,
+# models, their animations, and their details; `game-assets` gives the agent and connected agents the same view through
+# `asset_search`, `asset_sheet`, and `asset_view`; `asset_sheet` draws on the Host, and the Assets tab's browser half
+# draws `asset_view`'s pictures. `ui-game-audio` is the right Sidebar's Audio tab, which lists the project's sound
+# effects, dialogue, and music and plays them with their waveform and details; `game-audio` gives the agent and
+# connected agents `audio_search` and `audio_review`, whose measurements and picture the Audio tab's browser half makes,
+# except for the `.wav` files of a table, which the Host measures. `art-references` gives the agent and connected agents
+# `reference_search` and `reference_save`, which find reference images for art on the web, through the `web` row's
+# search and the pages it finds, and save the chosen ones into the game project's `references/` folder, with downloads
+# and contact sheets cached under `dataRoot`; its system prompt section has the agent gather references before it makes
+# art. `graphics-review` gives the agent and connected agents `graphics_review`, which sends an image of the game's
+# graphics to the account's model route with a reviewer's instructions and returns its notes; its system prompt
+# section asks for exactly three reviews of each batch of graphics the agent makes, each after it made the changes of
+# the one before, exactly one of the running game, and none of downloaded assets.
+# `devlog` gives the agent and connected agents `devlog_add`, which adds a dated entry for one substantive change to the
+# game project's devlog/DEVLOG.md and files the videos and images that show it beside it; its system prompt section asks
+# for one short entry for each substantive change, with a godot_record video of each change that shows on screen.
+# `project-history` saves a version of a game project's files when an agent turn starts and ends, and between turns
+# while the project is in use, in a Git store of its own under `dataRoot`, outside the project and its own Git
+# repository; the History tab of the right Sidebar restores versions and undoes turns, and while an account is signed
+# in, versions upload to the WASD Engine site and newer ones from the account's other computers replace the files, so a
+# game continues on another computer.
+# `game-engines` keeps which game engines the user builds games with, in its `engines` setting, which the Desktop
+# introduction and Settings write: no engine ships with the app, each chosen one installs then, and agents get the tools
+# of the chosen engines alone. Without a choice, as in the Web profile, they get Godot's. `godot` downloads its runtime
+# and its Web export template under `dataRoot`. `unreal` uses the Unreal Engine 5.9 that the user installed with Epic's
+# launcher, on Macs with Apple silicon and Windows PCs with an Intel or AMD processor, and compiles WASD Engine's own
+# plugin for it under `dataRoot`; on a Mac without that engine and Xcode, it downloads WASD Engine's own build of Unreal
+# Engine there once the user accepted Epic's license. It runs its games through the `godot` row, whose Game tab shows
+# them, so turning that row off turns both engines off.
+# `godot` reads its `webCheckCommand` from `WASD_WEB_CHECK_COMMAND`, which the Desktop app sets for its Host to the
+# command that starts the app's Web check mode; without it, as in the Web profile, Web checks are off.
+# `workerMemoryBytes` and `workerCores` of the `blender`, `gimp`, and `supercollider` rows size each application's
+# workers by what one holds, in place of app-mcp's 8 GiB and 4 logical processors for every application: measured with
+# the runtimes the Desktop app ships, a Blender worker holds 0.3 to 0.5 GiB while it builds and previews a small scene
+# and 2 to 4 GiB with a scene of a million faces or a Cycles render, a GIMP worker 0.6 to 0.9 GiB with 1024-pixel
+# images and up to 3 GiB with 4096-pixel ones, and a SuperCollider worker, sclang with its bridge and scsynth, about
+# 0.3 GiB, each on one logical processor apart from renders and filters. Each start still needs `minAvailableMemoryBytes`
+# available, which turns a start away on a computer that is short of memory.
+- insert:
+    - id: ambientcg
+      name: '@deepseek-ai/dsh-ambientcg'
+    - id: blender
+      name: '@deepseek-ai/dsh-blender'
+      config:
+        dataRoot: !!js dshHomePath('blender')
+        addonStore: !!js dshHomePath('game-addons', 'blender')
+        workerMemoryBytes: !!js 3 * 1024 ** 3
+        workerCores: 2
+    - id: elevenlabs
+      name: '@deepseek-ai/dsh-elevenlabs'
+      config:
+        apiOrigin: !!js >-
+          ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://api.wasdengine.com'
+    - id: game-addons
+      name: '@deepseek-ai/dsh-game-addons'
+      config:
+        catalogDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-web-app/package.json')), 'wasdengine', 'addons')
+        dataRoot: !!js dshHomePath('game-addons')
+        blenderStore: !!js dshHomePath('game-addons', 'blender')
+        # The gamedev preset's bundled game-look and game-ui skills, which connected agents, who have no skills, read
+        # with the game_addons guide action.
+        guides: !!js >-
+          ['game-look', 'game-ui'].map(name => process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-web-app/package.json')), 'wasdengine', 'skills', name, 'SKILL.md'))
+    - id: gimp
+      name: '@deepseek-ai/dsh-gimp'
+      config:
+        dataRoot: !!js dshHomePath('gimp')
+        workerMemoryBytes: !!js 1024 ** 3
+        workerCores: 1
+    - id: game-engines
+      name: '@deepseek-ai/dsh-game-engines'
+    - id: godot
+      name: '@deepseek-ai/dsh-godot'
+      config:
+        dataRoot: !!js dshHomePath('godot')
+        webCheckCommand: !!js >-
+          JSON.parse(ctx.get('launchEnvironment')?.getFrom('WASD_WEB_CHECK_COMMAND', ['process'])?.value || '[]')
+    - id: unreal
+      name: '@deepseek-ai/dsh-unreal'
+      config:
+        dataRoot: !!js dshHomePath('unreal')
+    - id: image-generation
+      name: '@deepseek-ai/dsh-image-generation'
+      config:
+        apiOrigin: !!js >-
+          ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://api.wasdengine.com'
+        dataRoot: !!js dshHomePath('image-generation')
+    - id: polyhaven
+      name: '@deepseek-ai/dsh-polyhaven'
+    - id: supercollider
+      name: '@deepseek-ai/dsh-supercollider'
+      config:
+        dataRoot: !!js dshHomePath('supercollider')
+        workerMemoryBytes: !!js 1024 ** 3
+        workerCores: 1
+    - id: ui-game-tools
+      name: '@deepseek-ai/dsh-client-ui-game-tools'
+    - id: ui-game-assets
+      name: '@deepseek-ai/dsh-client-ui-game-assets'
+    - id: game-assets
+      name: '@deepseek-ai/dsh-game-assets'
+    - id: ui-game-audio
+      name: '@deepseek-ai/dsh-client-ui-game-audio'
+    - id: game-audio
+      name: '@deepseek-ai/dsh-game-audio'
+    - id: art-references
+      name: '@deepseek-ai/dsh-art-references'
+      config:
+        dataRoot: !!js dshHomePath('art-references')
+    - id: graphics-review
+      name: '@deepseek-ai/dsh-graphics-review'
+    - id: devlog
+      name: '@deepseek-ai/dsh-devlog'
+    - id: project-history
+      name: '@deepseek-ai/dsh-project-history'
+      config:
+        dataRoot: !!js dshHomePath('project-history')
+    - id: game-mcp
+      name: '@deepseek-ai/dsh-game-mcp'
+      config:
+        dataRoot: !!js dshHomePath('game-mcp')
+        # The lines that the gamedev preset's new-game-guidance row adds after the first prompt for a new game, without
+        # its request to work without asking questions, which a connected agent takes only from its user.
+        newGameGuidance: |-
+          These additional instructions are the recommended prompt for building games with WASD Engine. Do your absolute best to follow them:
+          * Put your effort into making what's on screen look, move and sound great
+          * People and humanoid figures should look and move like real people, with fitting animations
+          * The environment should be believable, textured, with lighting that sells the mood
+          * Menus and the HUD should look designed, in one style, with a title screen, a pause menu, and no text cut off or overlapping
+          * Run and play the demo yourself and fix anything that looks or plays wrong before you finish
+    - id: ui-game-mcp
+      name: '@deepseek-ai/dsh-client-ui-game-mcp'
+    - id: wasd-plugins
+      name: '@deepseek-ai/dsh-wasd-plugins'
+      config:
+        browser: !!js "ctx.get('profileContext')?.name === 'desktop'"
+        library: !!js "ctx.get('profileContext')?.name === 'desktop'"
+        dataRoot: !!js dshHomePath('wasd-plugins')
+        # The Explore page that the agents' instructions link when they offer to release a game: the website's, or the
+        # one origin's that WASDENGINE_ORIGIN names, as for the account rows in dsh-base's wasdengine overlay.
+        exploreUrl: !!js >-
+          new URL('/explore', ctx.get('launchEnvironment')?.getFrom('WASDENGINE_ORIGIN', ['process', 'user-env'])?.value || 'https://wasdengine.com').href

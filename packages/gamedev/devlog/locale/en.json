@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Devlog",
+    "description": "Let the agent and connected agents keep the game's devlog: a dated entry in DEVLOG.md for each substantive change, with videos of the changes that show on screen, for making devlogs later."
+  }
+}

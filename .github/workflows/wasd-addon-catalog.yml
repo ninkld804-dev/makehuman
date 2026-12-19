@@ -1,0 +1,82 @@
+# Install every add-on of the shipped catalog from its pinned URL and run its smoke test
+# (packages/gamedev/game-addons/tests/catalog.e2e.ts): Godot add-ons on the LibGodot runtime that the Godot plugin pins,
+# Blender add-ons in a Blender worker on bpy 5.3.1. The catalog pins each archive's URL and SHA-256, and a release that
+# moves or changes breaks installs without any commit here, so this runs every week as well as on dispatch.
+#
+# Actions are pinned to full commit SHAs (the release is noted beside each).
+name: WASD add-on catalog
+
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch: {}
+
+permissions: {}
+
+env:
+  # Test runs never report to the telemetry endpoint the CLI profile names.
+  DSH_TELEMETRY_DISABLED: '1'
+
+jobs:
+  catalog:
+    name: Install and smoke-test every add-on
+    runs-on: macos-15
+    # The runner's OpenGL is Apple's software renderer, where each rendering smoke test takes minutes and gets three
+    # times its time (catalog.e2e.ts), so the suite runs about an hour.
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm release that package.json's packageManager names.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stage the pinned runtimes
+        run: pnpm --filter @deepseek-ai/dsh-desktop exec tsx scripts/wasdengine-e2e-runtimes.ts --env-out "$GITHUB_ENV"
+
+      # Without its cache, setup-uv globs no files: its default cache key walks the checkout for Python lock files,
+      # and pnpm's node_modules links make that walk fail with ENAMETOOLONG.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # The suite runs bpy offline from uv's cache, as the Blender plugin's uv environment does.
+      - name: Cache bpy 5.3.1 for the Blender add-ons
+        run: uv run --python 3.13 --no-project --with bpy==5.3.1 python -I -c 'import bpy'
+
+      # The suite skips the add-ons whose runtime it cannot find, and its global-class check passes without any add-on,
+      # so the job also fails when a test did not run or the suite passed none.
+      - name: Install and smoke-test every add-on
+        run: |
+          report="$RUNNER_TEMP/catalog-report.json"
+          pnpm exec vitest run --config vitest.e2e.config.ts --reporter=default --reporter=json --outputFile.json="$report" \
+            packages/gamedev/game-addons/tests/catalog.e2e.ts
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs"
+            const { testResults } = JSON.parse(readFileSync(process.argv[1], "utf8"))
+            let missed = testResults.length === 0 ? 1 : 0
+            if (missed > 0) console.log("::error::the catalog suite ran no test file")
+            for (const result of testResults) {
+              const passed = result.assertionResults.filter(test => test.status === "passed").length
+              const idle = result.assertionResults.filter(test => test.status !== "passed" && test.status !== "failed")
+              console.log(`${result.name}: ${passed} tests passed, ${idle.length} did not run`)
+              if (passed === 0) { console.log(`::error::${result.name} passed no test: it found no runtime`); missed += 1 }
+              for (const test of idle) { console.log(`::error::${test.fullName} did not run (${test.status}): its runtime is missing`); missed += 1 }
+            }
+            process.exit(missed === 0 ? 0 : 1)
+          ' "$report"

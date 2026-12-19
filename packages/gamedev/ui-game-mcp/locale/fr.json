@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Panneau de configuration d'agent",
+    "description": "Configurez Claude Code, Codex ou un autre agent après la connexion, comme dernière étape de l’introduction du bureau et dans la section Autres agents des réglages, avec les logos des agents et le prompt qui connecte l’agent, et ouvrez la session dont un agent connecté lance le jeu."
+  }
+}

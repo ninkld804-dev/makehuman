@@ -1,0 +1,111 @@
+/* The sidebar's game list while the user builds games with another agent (AgentProjectList.tsx): the heading in the
+   Workspace browser's section header geometry and 32px rows in its project rows' geometry; in the rail, 36x36 buttons.
+   The sidebar root defines the --dsh-sidebar-* properties. */
+.root {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100cqh;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  padding-left: var(--dsh-sidebar-row-padding);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.root[data-collapsed='true'] .list {
+  align-items: center;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--dsh-sidebar-label-gap);
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px 0 calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  box-sizing: border-box;
+  border: 0;
+  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  background-clip: padding-box;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row[aria-current='true'] {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.row:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.root[data-collapsed='true'] .row {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-inline: 0;
+  background-clip: border-box;
+}
+
+/* The game's initial on the projects view's placeholder colors, the size of a sidebar icon. */
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #3a2f66, #1d2a44);
+  color: rgb(255 255 255 / 85%);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.row[aria-current='true'] .badge {
+  box-shadow: 0 0 0 1.5px var(--dsw-alias-state-business-primary);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

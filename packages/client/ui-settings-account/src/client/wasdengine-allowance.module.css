@@ -1,0 +1,101 @@
+/* WASD Engine's AI usage row (fork-owned; wasdengine/FORK.md lists the fork changes): under the balance row's
+   percent, a bar of the share of the plan's monthly AI usage that is left, in the purple of the brand mark's W key,
+   the day the usage refreshes, and the credits left. Once nothing is left, the empty track turns amber. The auto
+   recharge switch and the referral link each have rows of their own after a divider, as the balance card's other
+   rows do. */
+.allowance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.meter {
+  --allowance-fill: light-dark(#8e63ff, #a585ff);
+  height: 6px;
+  corner-shape: round;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--dsw-alias-bg-skeleton);
+}
+
+.meter[data-empty] {
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--allowance-fill);
+}
+
+.details,
+.note,
+.warning {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.divider {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.recharge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 0;
+  box-sizing: border-box;
+}
+
+.rechargeCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.note {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.warning {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.referral {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0 10px;
+}
+
+.referralHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 28px;
+}
+
+.referralLink {
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

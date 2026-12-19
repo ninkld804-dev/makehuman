@@ -1,0 +1,700 @@
+/* A game's page on the WASD Engine site (SitePage.tsx), in the site's own look (backend/assets/site.css): Geist, Radix
+   sage grays and the logo's violet, the warm page with its header, then the sage band with the player in the launch
+   film's frame behind the glass play button, hairline release rows with small numbered labels, and comments flat on the
+   band. Light and dark follow the app's theme, as the site follows the system's. Sizes follow the tab's width through a
+   container query: the site's narrow layout in a narrow tab, its wide one from 760px. */
+.site {
+  --site-page: #faf8f5;
+  --site-band: #eaece6;
+  --site-card: #f7f6f2;
+  --site-text: #1a211e;
+  --site-text-soft: #5f6563;
+  --site-text-faint: #646a68;
+  --site-line: rgb(0 32 16 / 13%);
+  --site-fill: rgb(0 48 26 / 6.5%);
+  --site-fill-strong: rgb(0 40 32 / 10%);
+  --site-accent: #8e63ff;
+  --site-accent-text: #6338d9;
+  --site-accent-fill: rgb(142 99 255 / 12%);
+  --site-glass: rgb(250 248 245 / 72%);
+
+  container-type: inline-size;
+  min-height: 100%;
+  background: var(--site-page);
+  color: var(--site-text);
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+}
+
+:global(body[data-ds-dark-theme]) .site {
+  --site-page: #101211;
+  --site-band: #171918;
+  --site-card: #101211;
+  --site-text: #eceeed;
+  --site-text-soft: #adb5b2;
+  --site-text-faint: #798581;
+  --site-line: rgb(222 255 238 / 14%);
+  --site-fill: rgb(222 255 238 / 7%);
+  --site-fill-strong: rgb(222 255 238 / 11%);
+  --site-accent-text: #a585ff;
+  --site-accent-fill: rgb(142 99 255 / 20%);
+  --site-glass: rgb(16 18 17 / 72%);
+}
+
+.site h1,
+.site h2,
+.site h3,
+.site p {
+  margin: 0;
+}
+
+.glyph {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The navigation bar: the logo at the left, the links at the right, as the site's bar lies at the top of a page. */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brandMark {
+  fill: var(--site-accent);
+}
+
+.navLinks {
+  display: inline-flex;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--site-text-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* The header: the eyebrow over the large title, then the label, the lead, and the actions. */
+.header {
+  display: grid;
+  gap: 18px;
+  padding: 28px 20px 26px;
+}
+
+.heading {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--site-text-faint);
+}
+
+.crumb {
+  color: inherit;
+}
+
+.title {
+  font-size: clamp(28px, 8cqi, 52px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.aside {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lead {
+  max-width: 34rem;
+  color: var(--site-text-soft);
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.private {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill);
+  color: var(--site-text-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The site's solid pill buttons: Copy link, Explore games. */
+.pillSolid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+button.pillSolid {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.pillSolid:hover {
+    background: #8257f2;
+  }
+}
+
+button.pillSolid:focus-visible,
+.start:focus-visible .disc,
+.releasePlay:focus-visible,
+.round:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+/* The sage band holding the page's content. */
+.band {
+  padding: 22px 20px 40px;
+  background: var(--site-band);
+}
+
+/* The player first, then the comments, then the releases; in a wide tab the comments and releases side by side. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'play'
+    'comments'
+    'side';
+  gap: 32px;
+}
+
+.playArea {
+  grid-area: play;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The player: the launch film's 16:9 frame. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  background: #000;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+
+.poster,
+.animation,
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster,
+.animation {
+  object-fit: cover;
+}
+
+/* The animation fades in once it has loaded; with motion reduced it never shows. */
+.animation {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.animation[data-loaded] {
+  opacity: 1;
+}
+
+/* A game without a picture: its title, bottom left, on one of the site's eight dark gradients lit from the top. */
+.art {
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding: 7% 8%;
+  background: radial-gradient(130% 100% at 20% 0%, var(--art-from) 0%, var(--art-to) 52%, #0b0915 100%);
+  color: #fff;
+}
+
+.art[data-hue='0'] { --art-from: #3d2a85; --art-to: #1c1342; }
+.art[data-hue='1'] { --art-from: #2b3a8f; --art-to: #121a45; }
+.art[data-hue='2'] { --art-from: #1d5c69; --art-to: #0c262c; }
+.art[data-hue='3'] { --art-from: #6a2c72; --art-to: #2a1030; }
+.art[data-hue='4'] { --art-from: #7c3f24; --art-to: #2e150c; }
+.art[data-hue='5'] { --art-from: #275e3d; --art-to: #10261a; }
+.art[data-hue='6'] { --art-from: #1f4f8a; --art-to: #0c203c; }
+.art[data-hue='7'] { --art-from: #3b4152; --art-to: #171a22; }
+
+.artTitle {
+  font-size: clamp(18px, 5cqi, 26px);
+  font-weight: 550;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Play: the launch film's glass disc over a soft shade that lightens on hover. */
+.start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle at center, rgb(0 0 0 / 36%), rgb(0 0 0 / 8%) 70%);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+@media (hover: hover) {
+  .start:hover {
+    background-color: rgb(0 0 0 / 10%);
+  }
+}
+
+.start:focus-visible {
+  outline: none;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 16cqi, 88px);
+  height: clamp(56px, 16cqi, 88px);
+  padding-left: 4px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgb(255 255 255 / 16%);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(14px) saturate(1.4);
+  transition: transform 0.25s ease, background-color 0.25s;
+}
+
+@media (hover: hover) {
+  .start:hover .disc {
+    background: rgb(255 255 255 / 26%);
+    transform: scale(1.08);
+  }
+}
+
+/* Under the player: the version on screen, the build's size, and while the game plays Stop and Full screen. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill);
+  color: var(--site-text);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--site-text-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gap {
+  flex: 1;
+}
+
+.round {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill);
+  color: var(--site-text);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .round:hover {
+    background: var(--site-fill-strong);
+  }
+}
+
+/* Install with WASD Engine, with the platforms and sizes of the builds it installs, in the site's outlined box. */
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: var(--site-fill);
+}
+
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 16px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.downloadList {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--site-text-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.downloadName {
+  color: var(--site-text);
+}
+
+/* The comments, flat on the band. */
+.comments {
+  grid-area: comments;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.commentsTitle {
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill-strong);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--site-line);
+  color: var(--site-text-faint);
+  font-size: 14px;
+}
+
+.commentsEmpty,
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: var(--site-card);
+  text-align: center;
+}
+
+.empty {
+  gap: 10px;
+  padding: 32px 20px;
+}
+
+.emptyTitle {
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.muted {
+  color: var(--site-text-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* The releases: hairline rows with small numbered labels, the one on screen in the accent. */
+.side {
+  grid-area: side;
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  min-width: 0;
+}
+
+.releases {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.releasesHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.releasesCount {
+  color: var(--site-text-faint);
+  font-size: 12px;
+}
+
+.releaseList {
+  display: grid;
+}
+
+.release {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--site-line);
+}
+
+.release[data-current] {
+  border-top-color: var(--site-accent-text);
+}
+
+.releaseTop {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.releaseMain {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.releaseLabel {
+  color: var(--site-text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.releaseTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.releaseName {
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+
+.release[data-current] .releaseLabel,
+.release[data-current] .releaseName {
+  color: var(--site-accent-text);
+}
+
+.releaseNotes {
+  color: var(--site-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.releasePlay,
+.releaseState {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.releasePlay {
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill);
+  color: var(--site-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .releasePlay:hover {
+    background: var(--site-fill-strong);
+  }
+}
+
+.releaseState {
+  gap: 8px;
+  padding-right: 4px;
+  color: var(--site-accent-text);
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-accent);
+  box-shadow: 0 0 0 4px var(--site-accent-fill);
+}
+
+/* Small labels: Latest in the accent, Desktop only in gray. */
+.chip,
+.chipAccent {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--site-fill);
+  color: var(--site-text-soft);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.chipAccent {
+  background: var(--site-accent-fill);
+  color: var(--site-accent-text);
+}
+
+/* The site's wide layout: the title beside its lead, the player across the page, then the comments beside the releases. */
+@container (min-width: 760px) {
+  .nav {
+    padding: 16px 40px;
+  }
+
+  .header {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: end;
+    gap: 24px 48px;
+    padding: 48px 40px 36px;
+  }
+
+  .band {
+    padding: 36px 40px 64px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+    grid-template-areas:
+      'play play'
+      'comments side';
+    gap: 40px 48px;
+  }
+
+  .stage {
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animation {
+    display: none;
+  }
+
+  .start,
+  .disc {
+    transition: none;
+  }
+}

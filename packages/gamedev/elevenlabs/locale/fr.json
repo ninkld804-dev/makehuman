@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ElevenLabs",
+    "description": "Permet à l’agent de créer des voix de personnages, des effets sonores et de la musique avec ElevenLabs et de les enregistrer dans le projet de jeu, sur l’utilisation de l’IA de votre forfait WASD Engine. Au lieu d’ElevenLabs, la musique peut être composée avec ACE Music."
+  }
+}

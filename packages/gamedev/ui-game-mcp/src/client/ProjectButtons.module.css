@@ -1,0 +1,46 @@
+/* The buttons in the middle of a game project's tile (ProjectButtons.tsx), beside the Play pill that another plugin
+   draws. */
+
+/* Start developing and Keep developing: the Play pill's size and shape, filled with WASD Engine's purple, so each reads
+   over any picture as the project's next step. Each takes the pointer inside the tile's play layer, which lets the
+   pointer through. The projects view's New game tile shows the same pill (AgentProjects.module.css). */
+.develop {
+  display: inline-flex;
+  pointer-events: auto;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px 0 14px;
+  border: none;
+  border-radius: 999px;
+  corner-shape: round;
+  background: #8e63ff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .develop:hover {
+    background: #9b76ff;
+    box-shadow: 0 6px 22px rgb(0 0 0 / 45%);
+    transform: scale(1.04);
+  }
+}
+
+.develop:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .develop {
+    transition: none;
+  }
+}

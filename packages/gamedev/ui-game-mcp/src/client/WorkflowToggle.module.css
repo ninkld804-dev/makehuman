@@ -1,0 +1,103 @@
+/* The switch between the built-in agent and the user's own agent (WorkflowToggle.tsx): a 30px segmented bar in the
+   Play and Build switch's materials, with the checked half raised. Its labels yield to the icons alone when the
+   enclosing inline-size container, the conversation's title row or the projects view's top strip, is narrow. */
+.root {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.switch {
+  display: flex;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2, rgb(127 127 127 / 8%));
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--dsw-radius-md) - 2px);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .option:not(.checked):not([aria-disabled='true']):hover {
+    color: var(--dsw-alias-label-primary);
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.option[aria-disabled='true'] {
+  cursor: default;
+}
+
+.checked {
+  background: var(--dsw-alias-button-elevated-fill);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l3);
+  cursor: default;
+}
+
+.icon {
+  flex: none;
+}
+
+/* A refused save, under the switch's right edge, above the content below it. */
+.failed {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-3);
+  box-shadow: 0 0 0 0.5px var(--dsw-alias-border-l3), 0 4px 12px rgb(0 0 0 / 12%);
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: normal;
+}
+
+@container (max-width: 520px) {
+  .option {
+    width: 30px;
+    padding: 0;
+  }
+
+  .label {
+    display: none;
+  }
+}
+
+/* Beside a game project's actions, for which the conversation's title row sets the property (ui-conversation,
+   ConversationRoot.module.css), they yield earlier, so that the Session's title keeps its room. */
+@container (520px < width <= 920px) {
+  .label {
+    display: var(--dsh-header-beside-actions-display, inline);
+  }
+}

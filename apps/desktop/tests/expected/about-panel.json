@@ -1,0 +1,58 @@
+{
+  "darwin:en-US": {
+    "menu": [
+      { "label": "About WASD Engine", "role": "about" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "WASD Engine (built on DeepSeek Harness)",
+      "credits": "Music may be composed with ACE Music (acemusic.ai).",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "darwin:zh-CN": {
+    "menu": [
+      { "label": "关于 WASD Engine", "role": "about" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "WASD Engine (built on DeepSeek Harness)",
+      "credits": "Music may be composed with ACE Music (acemusic.ai).",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:zh-CN": {
+    "menu": [
+      { "label": "关于 WASD Engine" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "WASD Engine (built on DeepSeek Harness)",
+      "credits": "Music may be composed with ACE Music (acemusic.ai).",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "win32:en-US": {
+    "menu": [
+      { "label": "About WASD Engine" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "WASD Engine (built on DeepSeek Harness)",
+      "credits": "Music may be composed with ACE Music (acemusic.ai).",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  }
+}

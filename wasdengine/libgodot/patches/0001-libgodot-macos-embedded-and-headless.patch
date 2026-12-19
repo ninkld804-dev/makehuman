@@ -1,0 +1,256 @@
+diff --git a/main/main.cpp b/main/main.cpp
+index a1352e6..0ff7698 100644
+--- a/main/main.cpp
++++ b/main/main.cpp
+@@ -2060,7 +2060,10 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
+ 	}
+ #endif
+ 
+-#if defined(MACOS_ENABLED) && defined(TOOLS_ENABLED)
++#if defined(MACOS_ENABLED) && defined(TOOLS_ENABLED) && !defined(LIBGODOT_ENABLED)
++	// A LibGodot host runs the embedded display server without an editor, to render without a window: the display
++	// server then works without the editor's debugger, and the host shows its layer and sends it input. So LibGodot
++	// builds need neither these arguments nor, below, a debugger connection.
+ 	if (display_driver == EMBEDDED_DISPLAY_DRIVER && (debug_uri.is_empty() || editor_pid == 0 || init_embed_parent_window_id == 0)) {
+ 		OS::get_singleton()->print("Error: \"--embedded\" requires \"--remote-debug <uri>\", \"--wid <window_id>\", and \"--editor-pid <pid>\" arguments. Aborting.\n");
+ 		goto error;
+@@ -2296,7 +2299,7 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
+ 		}
+ #endif
+ 	});
+-#if MACOS_ENABLED
++#if defined(MACOS_ENABLED) && !defined(LIBGODOT_ENABLED)
+ 	if (display_driver == EMBEDDED_DISPLAY_DRIVER && !EngineDebugger::get_singleton()) {
+ 		OS::get_singleton()->print("Error: Connection to debug server failed. Aborting.\n");
+ 		goto error;
+diff --git a/platform/macos/display_server_macos_embedded.h b/platform/macos/display_server_macos_embedded.h
+index b2d2f62..080287a 100644
+--- a/platform/macos/display_server_macos_embedded.h
++++ b/platform/macos/display_server_macos_embedded.h
+@@ -87,6 +87,7 @@ class DisplayServerMacOSEmbedded : public DisplayServerMacOSBase {
+ 	CALayer *layer = nullptr;
+ #ifdef GLES3_ENABLED
+ 	GLManagerEmbedded *gl_manager = nullptr;
++	bool gl_framebuffers_created = false;
+ #endif
+ 
+ 	String rendering_driver;
+@@ -97,6 +98,9 @@ class DisplayServerMacOSEmbedded : public DisplayServerMacOSBase {
+ 	const HDROutput &_get_hdr_output(DisplayServerEnums::WindowID p_window) const override;
+ 
+ 	Point2i ime_last_position;
++	// Without an editor debugger, the host injects input; report its pointer instead of the OS cursor.
++	mutable Point2i last_event_mouse_position;
++	mutable BitField<MouseButtonMask> last_event_mouse_buttons = MouseButtonMask::NONE;
+ 
+ 	// Convert source pixel size to render pixel size, accounting for the
+ 	// difference between display scale and render scale when hiDPI is disabled.
+diff --git a/platform/macos/display_server_macos_embedded.mm b/platform/macos/display_server_macos_embedded.mm
+index 83fdb6f..95181c9 100644
+--- a/platform/macos/display_server_macos_embedded.mm
++++ b/platform/macos/display_server_macos_embedded.mm
+@@ -209,8 +209,10 @@
+ 	CGFloat display_scale = state.screen_max_scale;
+ 	CGFloat render_scale = screen_get_max_scale();
+ 	layer.contentsScale = render_scale;
+-	layer.magnificationFilter = kCAFilterNearest;
+-	layer.minificationFilter = kCAFilterNearest;
++	// The editor shows the layer at its pixel size; another host scales it to fit its view.
++	NSString *filter = EngineDebugger::get_singleton() ? kCAFilterNearest : kCAFilterLinear;
++	layer.magnificationFilter = filter;
++	layer.minificationFilter = filter;
+ 	transparent = ((p_flags & DisplayServerEnums::WINDOW_FLAG_TRANSPARENT_BIT) == DisplayServerEnums::WINDOW_FLAG_TRANSPARENT_BIT);
+ 	layer.opaque = !(OS::get_singleton()->is_layered_allowed() && transparent);
+ 	layer.actions = @{ @"contents" : [NSNull null] }; // Disable implicit animations for contents.
+@@ -222,8 +224,10 @@
+ 	CGSConnectionID connection_id = CGSMainConnectionID();
+ 	ca_context = [CAContext contextWithCGSConnection:connection_id options:@{ kCAContextCIFilterBehavior : @"ignore" }];
+ 	ca_context.layer = layer;
++	// A host other than the editor reads the context id that displays the layer from this metadata.
++	set_meta("wasd_layer_context_id", ca_context.contextId);
+ 
+-	{
++	if (EngineDebugger::get_singleton()) {
+ 		Array arr = { ca_context.contextId };
+ 		EngineDebugger::get_singleton()->send_message("game_view:set_context_id", arr);
+ 	}
+@@ -284,7 +288,9 @@
+ // MARK: - Mouse
+ 
+ void DisplayServerMacOSEmbedded::_mouse_apply_mode(DisplayServerEnums::MouseMode p_prev_mode, DisplayServerEnums::MouseMode p_new_mode) {
+-	EngineDebugger::get_singleton()->send_message("game_view:mouse_set_mode", { p_new_mode });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:mouse_set_mode", { p_new_mode });
++	}
+ }
+ 
+ void DisplayServerMacOSEmbedded::warp_mouse(const Point2i &p_position) {
+@@ -292,12 +298,18 @@
+ 	Input::get_singleton()->set_mouse_position(p_position);
+ 	// Convert from game pixels to points for the editor.
+ 	float inv_scale = 1.0f / screen_get_max_scale();
+-	EngineDebugger::get_singleton()->send_message("game_view:warp_mouse", { Point2i(Vector2(p_position) * inv_scale) });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:warp_mouse", { Point2i(Vector2(p_position) * inv_scale) });
++	}
+ }
+ 
+ Point2i DisplayServerMacOSEmbedded::mouse_get_position() const {
+ 	_THREAD_SAFE_METHOD_
+ 
++	if (!EngineDebugger::get_singleton()) {
++		return last_event_mouse_position;
++	}
++
+ 	const NSPoint mouse_pos = [NSEvent mouseLocation];
+ 	const float scale = screen_get_max_scale();
+ 
+@@ -316,6 +328,10 @@
+ }
+ 
+ BitField<MouseButtonMask> DisplayServerMacOSEmbedded::mouse_get_button_state() const {
++	if (!EngineDebugger::get_singleton()) {
++		return last_event_mouse_buttons;
++	}
++
+ 	BitField<MouseButtonMask> last_button_state = MouseButtonMask::NONE;
+ 
+ 	NSUInteger buttons = [NSEvent pressedMouseButtons];
+@@ -359,6 +375,15 @@
+ }
+ 
+ void DisplayServerMacOSEmbedded::process_events() {
++#if defined(GLES3_ENABLED)
++	if (gl_manager && !gl_framebuffers_created) {
++		// OpenGL's functions load after the display server starts, so the window's framebuffers wait for the first
++		// event pass, which comes before the first frame; without them the game draws into nothing, unpaced.
++		gl_framebuffers_created = true;
++		Size2i size = gl_manager->window_get_size(DisplayServerEnums::MAIN_WINDOW_ID);
++		gl_manager->window_resize(DisplayServerEnums::MAIN_WINDOW_ID, size.width, size.height);
++	}
++#endif
+ 	Input *input = Input::get_singleton();
+ 	input->flush_buffered_events();
+ }
+@@ -374,6 +399,13 @@
+ }
+ 
+ void DisplayServerMacOSEmbedded::send_input_event(const Ref<InputEvent> &p_event, DisplayServerEnums::WindowID p_id) const {
++	Ref<InputEventMouse> mouse_event = p_event;
++	if (mouse_event.is_valid()) {
++		_THREAD_SAFE_LOCK_
++		last_event_mouse_position = mouse_event->get_position();
++		last_event_mouse_buttons = mouse_event->get_button_mask();
++		_THREAD_SAFE_UNLOCK_
++	}
+ 	if (p_id != DisplayServerEnums::INVALID_WINDOW_ID) {
+ 		const Callable *cb = input_event_callbacks.getptr(p_id);
+ 		if (cb) {
+@@ -697,14 +729,18 @@
+ }
+ 
+ void DisplayServerMacOSEmbedded::window_set_ime_active(const bool p_active, DisplayServerEnums::WindowID p_window) {
+-	EngineDebugger::get_singleton()->send_message("game_view:window_set_ime_active", { p_active });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:window_set_ime_active", { p_active });
++	}
+ }
+ 
+ void DisplayServerMacOSEmbedded::window_set_ime_position(const Point2i &p_pos, DisplayServerEnums::WindowID p_window) {
+ 	if (p_pos == ime_last_position) {
+ 		return;
+ 	}
+-	EngineDebugger::get_singleton()->send_message("game_view:window_set_ime_position", { p_pos });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:window_set_ime_position", { p_pos });
++	}
+ 	ime_last_position = p_pos;
+ }
+ 
+@@ -795,7 +831,9 @@
+ 
+ void DisplayServerMacOSEmbedded::cursor_set_shape(DisplayServerEnums::CursorShape p_shape) {
+ 	cursor_shape = p_shape;
+-	EngineDebugger::get_singleton()->send_message("game_view:cursor_set_shape", { p_shape });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:cursor_set_shape", { p_shape });
++	}
+ }
+ 
+ void DisplayServerMacOSEmbedded::cursor_set_custom_image(const Ref<Resource> &p_cursor, DisplayServerEnums::CursorShape p_shape, const Vector2 &p_hotspot) {
+@@ -806,7 +844,9 @@
+ 			data = image->save_png_to_buffer();
+ 		}
+ 	}
+-	EngineDebugger::get_singleton()->send_message("game_view:cursor_set_custom_image", { data, p_shape, p_hotspot });
++	if (EngineDebugger::get_singleton()) {
++		EngineDebugger::get_singleton()->send_message("game_view:cursor_set_custom_image", { data, p_shape, p_hotspot });
++	}
+ }
+ 
+ void DisplayServerMacOSEmbedded::swap_buffers() {
+diff --git a/platform/macos/embedded_gl_manager.mm b/platform/macos/embedded_gl_manager.mm
+index 5030054..8247ab0 100644
+--- a/platform/macos/embedded_gl_manager.mm
++++ b/platform/macos/embedded_gl_manager.mm
+@@ -69,8 +69,9 @@
+ Error GLManagerEmbedded::window_create(DisplayServerEnums::WindowID p_window_id, CALayer *p_layer, int p_width, int p_height) {
+ 	GLWindow win;
+ 	win.layer = p_layer;
+-	win.width = 0;
+-	win.height = 0;
++	// The window has this size from the start; window_resize creates its framebuffers once OpenGL's functions load.
++	win.width = p_width;
++	win.height = p_height;
+ 
+ 	if (create_context(win) != OK) {
+ 		return FAILED;
+@@ -88,7 +89,7 @@
+ 
+ 	GLWindow &win = el->get();
+ 
+-	if (win.width == (uint32_t)p_width && win.height == (uint32_t)p_height) {
++	if (win.is_valid && win.width == (uint32_t)p_width && win.height == (uint32_t)p_height) {
+ 		return;
+ 	}
+ 
+diff --git a/platform/macos/libgodot_macos.mm b/platform/macos/libgodot_macos.mm
+index 280f337..1c565e5 100644
+--- a/platform/macos/libgodot_macos.mm
++++ b/platform/macos/libgodot_macos.mm
+@@ -41,8 +41,34 @@
+ GDExtensionObjectPtr libgodot_create_godot_instance(int p_argc, char *p_argv[], GDExtensionInitializationFunction p_init_func) {
+ 	ERR_FAIL_COND_V_MSG(instance != nullptr, nullptr, "Only one Godot Instance may be created.");
+ 
++	bool is_embedded = false;
++	bool is_headless = false;
++	for (int i = 1; i < p_argc; i++) {
++		if (strcmp("--embedded", p_argv[i]) == 0) {
++			is_embedded = true;
++		}
++		for (size_t j = 0; j < std::size(OS_MacOS::headless_args); j++) {
++			if (strcmp(OS_MacOS::headless_args[j], p_argv[i]) == 0) {
++				is_headless = true;
++				break;
++			}
++		}
++		if (i < p_argc - 1 && strcmp("--display-driver", p_argv[i]) == 0 && strcmp("headless", p_argv[i + 1]) == 0) {
++			is_headless = true;
++		}
++	}
++
+ 	uint32_t remaining_args = p_argc - 1;
+-	os = new OS_MacOS_NSApp(p_argv[0], remaining_args, remaining_args > 0 ? &p_argv[1] : nullptr);
++#ifdef TOOLS_ENABLED
++	if (is_embedded) {
++		os = new OS_MacOS_Embedded(p_argv[0], remaining_args, remaining_args > 0 ? &p_argv[1] : nullptr);
++	} else
++#endif
++			if (is_headless) {
++		os = new OS_MacOS_Headless(p_argv[0], remaining_args, remaining_args > 0 ? &p_argv[1] : nullptr);
++	} else {
++		os = new OS_MacOS_NSApp(p_argv[0], remaining_args, remaining_args > 0 ? &p_argv[1] : nullptr);
++	}
+ 
+ 	@autoreleasepool {
+ 		Error err = Main::setup(p_argv[0], remaining_args, remaining_args > 0 ? &p_argv[1] : nullptr, false);
