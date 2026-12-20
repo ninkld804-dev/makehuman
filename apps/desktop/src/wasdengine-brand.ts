@@ -42,7 +42,7 @@ export const WASDENGINE_DESKTOP_BRAND = {
    * checks `https://github.com/<repository>/releases/latest/download/`, which GitHub serves from the newest release
    * that is neither a draft nor a pre-release, and `applyWasdengineBrand` refuses every other feed.
    */
-  releaseRepository: 'WASDEngine/WASD-Engine',
+  releaseRepository: 'ninkld804-dev/makehuman',
   /**
    * Whether the shell opens its standalone welcome window to ask for an account or an API key. False opens the main
    * window at once, where the Get started dialog of ui-settings-models asks instead; `first-run.cordis.patch.yml` of

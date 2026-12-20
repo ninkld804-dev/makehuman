@@ -138,7 +138,7 @@ describe('WASDEngine Desktop packaging identity', () => {
   it.each(['production', 'test'] as const)('refuses the %s update feed, which is not the GitHub releases feed', (deployment) => {
     const config = createElectronBuilderConfig({ ...SIGNED_MACOS, ...DEPLOYMENTS[deployment] }, 'darwin', 'arm64')
     expect(config.publish).not.toBeNull()
-    expect(() => applyWasdengineBrand(config)).toThrow('WASDEngine publishes updates only through https://github.com/WASDEngine/WASD-Engine/releases/latest/download/')
+    expect(() => applyWasdengineBrand(config)).toThrow('WASDEngine publishes updates only through https://github.com/ninkld804-dev/makehuman/releases/latest/download/')
   })
 
   it('applies the brand in the ordinary release entry', async () => {

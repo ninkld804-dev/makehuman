@@ -1,6 +1,6 @@
 /**
  * WASDEngine fork guard for updates through GitHub releases: `DSH_DESKTOP_AUTO_UPDATE_ENV=github` embeds the feed
- * `https://github.com/WASDEngine/WASD-Engine/releases/latest/download/` with single-range requests and no
+ * `https://github.com/ninkld804-dev/makehuman/releases/latest/download/` with single-range requests and no
  * mandatory-update policy, unsigned Windows builds carry it while unsigned macOS builds do not, its feed requests
  * carry no device id or other identification headers, and
  * `wasdengine-github-release.ts` stages feed files whose URLs name their own release, with a copy for every update
@@ -39,7 +39,7 @@ import { WASDENGINE_DESKTOP_BRAND as BRAND } from '../src/wasdengine-brand.ts'
 import { GitHubFeedProvider, isGitHubUpdateFeed } from '../src/wasdengine-update-feed.ts'
 import { wasdengineUpdateBytes } from '../src/wasdengine-update-space.ts'
 
-const FEED = 'https://github.com/WASDEngine/WASD-Engine/releases/latest/download/'
+const FEED = 'https://github.com/ninkld804-dev/makehuman/releases/latest/download/'
 const VERSION = '0.1.0-rc.3'
 const COMMIT = 'a'.repeat(40)
 const DEVICE_ID = '11111111-2222-5333-8444-555555555555'
@@ -225,7 +225,7 @@ describe('WASDEngine updates through GitHub releases', () => {
     expect(resolveWasdengineUpdateConfig({ DSH_DESKTOP_AUTO_UPDATE_ENV: 'none' }, 'darwin', 'arm64')).toBeUndefined()
     expect(() => resolveWasdengineUpdateConfig({ DSH_DESKTOP_AUTO_UPDATE_ENV: 'test' }, 'darwin', 'arm64')).toThrow('DOWNLOAD_TEST_ORIGIN')
     expect(githubUpdateFeedUrl()).toBe(FEED)
-    expect(githubReleaseFileUrl(VERSION, 'stable.yml')).toBe(`https://github.com/WASDEngine/WASD-Engine/releases/download/v${VERSION}/stable.yml`)
+    expect(githubReleaseFileUrl(VERSION, 'stable.yml')).toBe(`https://github.com/ninkld804-dev/makehuman/releases/download/v${VERSION}/stable.yml`)
   })
 
   it('lets only unsigned Windows builds of the GitHub feed carry it', () => {
@@ -384,7 +384,7 @@ describe('WASDEngine updates through GitHub releases', () => {
       expect((await provider.getLatestVersion()).version).toBe(VERSION)
     }
     const feed = parseFeed(stable, 'stable-mac.yml')
-    const zipUrl = `https://github.com/WASDEngine/WASD-Engine/releases/download/v${VERSION}/${base}.zip`
+    const zipUrl = `https://github.com/ninkld804-dev/makehuman/releases/download/v${VERSION}/${base}.zip`
     expect(feed.files.map(file => file.url)).toEqual([zipUrl, launchUpdateHold(VERSION).url])
     expect(feed).toMatchObject({ version: VERSION, path: zipUrl, sha512: sha512('zip bytes'), releaseDate: '2026-11-10T08:00:00.000Z' })
     // electron-updater loads feed files with its default schema, which would read an unquoted date as a Date.

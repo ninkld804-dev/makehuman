@@ -395,3 +395,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node apps/desktop/scripts/wasdengine-github-release-upload.ts "$RUNNER_TEMP/staged"
+
+      # Only a private repository publishes on its own, so the release is never public without a decision.
+      - name: Publish the release in a private repository
+        if: github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

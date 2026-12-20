@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/WASDEngine/WASD-Engine/releases/latest"><b>Download for macOS or Windows</b></a>
+  <a href="https://github.com/ninkld804-dev/makehuman/releases/latest"><b>Download for Windows</b></a>
   &nbsp;·&nbsp;
   <a href="https://wasdengine.com">Website</a>
   &nbsp;·&nbsp;
