@@ -395,7 +395,7 @@ jobs:
       - name: Upload the installer to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node apps/desktop/scripts/wasdengine-github-release-upload.ts "$RUNNER_TEMP/staged" ${{ github.event_name == 'release' && '--published' || '' }}
+        run: node apps/desktop/scripts/wasdengine-github-release-upload.ts "$RUNNER_TEMP/staged" --published
 
       # Only a private repository publishes on its own, so the release is never public without a decision.
       - name: Publish the release in a private repository
