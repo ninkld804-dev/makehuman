@@ -28,8 +28,9 @@
 name: Desktop Windows release
 
 on:
-  push:
-    tags: ['v*']
+  # Publishing a release with a new v<version> tag on GitHub's Releases page starts the build, so no local Git is needed.
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -65,7 +66,7 @@ jobs:
         shell: pwsh
     env:
       # Empty for a test of the dispatched branch.
-      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      RELEASE_TAG: ${{ github.event_name == 'release' && github.ref_name || inputs.tag }}
       RUNTIME_RUNS: ${{ inputs.runtime_runs }}
     steps:
       # The prepared dsh tree nests node_modules deeper than 260 characters, and pnpm links packages.
@@ -358,7 +359,7 @@ jobs:
   publish:
     name: Upload win-x64 to the release
     needs: package
-    if: github.event_name == 'push' || inputs.tag != ''
+    if: github.event_name == 'release' || inputs.tag != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -367,7 +368,7 @@ jobs:
       run:
         shell: bash
     env:
-      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      RELEASE_TAG: ${{ github.event_name == 'release' && github.ref_name || inputs.tag }}
     steps:
       - name: Check out the upload script of the release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -394,7 +395,7 @@ jobs:
       - name: Upload the installer to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node apps/desktop/scripts/wasdengine-github-release-upload.ts "$RUNNER_TEMP/staged"
+        run: node apps/desktop/scripts/wasdengine-github-release-upload.ts "$RUNNER_TEMP/staged" ${{ github.event_name == 'release' && '--published' || '' }}
 
       # Only a private repository publishes on its own, so the release is never public without a decision.
       - name: Publish the release in a private repository
