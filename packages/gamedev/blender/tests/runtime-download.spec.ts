@@ -250,11 +250,11 @@ describe('BpyRuntimeDownloader', () => {
       async start(controller) { await gate.promise; controller.enqueue(BYTES); controller.close() },
     }))
     let installedBy: string | undefined
-    const make = (name: string, answers: Parameters<typeof host>[0]): BpyRuntimeDownloader =>
+    const make = (answers: Parameters<typeof host>[0]): BpyRuntimeDownloader =>
       new BpyRuntimeDownloader(options({}, text), { host: host(answers, 5), freeBytes: async () => 1e12 })
     const installedNow = async (): Promise<string | undefined> => installedBy
-    const first = make('a', { [MANIFEST_URL]: new Response(text), [ARCHIVE_URL]: slow })
-    const second = make('b', { [MANIFEST_URL]: new Response(text), [ARCHIVE_URL]: new Response(BYTES) })
+    const first = make({ [MANIFEST_URL]: new Response(text), [ARCHIVE_URL]: slow })
+    const second = make({ [MANIFEST_URL]: new Response(text), [ARCHIVE_URL]: new Response(BYTES) })
     const one = first.install('win32', 'x64', signal, async (packed) => { installedBy = 'a'; return (await read(packed)).length }, async () => await installedNow() === undefined ? undefined : 0)
     await expect.poll(async () => (await files()).includes('install.lock')).toBe(true)
     const two = second.install('win32', 'x64', signal, async () => { throw new Error('the second server must not unpack') }, async () => await installedNow() === undefined ? undefined : 0)
