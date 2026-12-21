@@ -18,7 +18,7 @@ import { appendFile, mkdir, mkdtemp, realpath, rm, symlink } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { stageBlenderRuntime } from './wasdengine-blender.ts'
+import { placeBlenderRuntime } from './wasdengine-blender.ts'
 import { stageGimpRuntime } from './wasdengine-gimp.ts'
 import { stageLibGodotRuntime } from './wasdengine-libgodot.ts'
 import type { RuntimeTarget } from './wasdengine-runtime-archive.ts'
@@ -51,7 +51,7 @@ export async function stageE2eRuntimes(target: RuntimeTarget): Promise<string> {
     const env = { ...process.env, WASD_BLENDER_BUNDLE: '1', WASD_GIMP_BUNDLE: '1', WASD_SUPERCOLLIDER_BUNDLE: '1' }
     const godot = await stageLibGodotRuntime(tree, target, env)
     const others = [
-      ['Blender', await stageBlenderRuntime(tree, target, env)],
+      ['Blender', await placeBlenderRuntime(tree, target, env)],
       ['GIMP', await stageGimpRuntime(tree, target, env)],
       ['SuperCollider', await stageSuperColliderRuntime(tree, target, env)],
     ] as const

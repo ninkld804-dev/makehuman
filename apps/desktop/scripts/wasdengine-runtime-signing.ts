@@ -45,6 +45,7 @@ export async function wasdengineRuntimeMismatches(
 ): Promise<WasdengineRuntimeMismatch[]> {
   const mismatches: WasdengineRuntimeMismatch[] = []
   for (const runtime of runtimes) {
+    if (runtime.shippedOn?.(target) === false) continue
     const shipped = await shippedRuntimeVersion(root, runtime, target)
     if (shipped !== runtime.version) {
       mismatches.push({ runtime, shipped })

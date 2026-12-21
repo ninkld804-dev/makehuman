@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { nodeMachine, runAppMcpServer, shippedRuntimeRoot, type AppWorkerScope } from '@deepseek-ai/dsh-app-mcp'
 import { BlenderWorkers, nodeBlenderSetupHost, parseServerOptions } from './environment.ts'
 import { BLENDER_INSTRUCTIONS, BLENDER_SERVER_NAME } from './instructions.ts'
+import { BpyRuntimeDownloader } from './runtime-download.ts'
 import { ModelHandOvers } from './model-uploads.ts'
 import { materializeModelLibrary, SourceCopies } from './models.ts'
 import { BlenderScripts } from './scripts.ts'
@@ -26,17 +27,19 @@ async function main(): Promise<void> {
       workerScript: new URL('../py/wasd_blender_worker.py', import.meta.url),
       parseOptions: parseServerOptions,
       workers: (options, dependencies) => {
+        const downloader = new BpyRuntimeDownloader(options)
         const workers = new BlenderWorkers(options, {
           ...dependencies,
           modelLibrary: async () => await materializeModelLibrary(options.dataRoot),
           host: nodeBlenderSetupHost(options.maxLogBytes),
           bundledRoot: shippedRuntimeRoot(fileURLToPath(new URL('..', import.meta.url))),
+          downloader,
         })
         const scripts = new BlenderScripts(options, { launch: async signal => await workers.scriptLaunch(signal), machine: nodeMachine() })
         return {
           start: async (signal: AbortSignal, scope: AppWorkerScope) => await workers.start(signal, scope),
           takeNotes: () => workers.takeNotes(),
-          close: () => { scripts.close() },
+          close: () => { scripts.close(); downloader.close() },
           scripts,
           copies: new SourceCopies(),
           handOvers: new ModelHandOvers(options.dataRoot),

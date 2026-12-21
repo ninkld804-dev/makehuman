@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { localMacOSPackageEnvironment } from '../scripts/desktop-package-environment.mjs'
 import { applyWasdengineBlender, BLENDER_ASAR_UNPACK, GIMP_ASAR_UNPACK } from '../scripts/wasdengine-builder-config.mjs'
-import { BLENDER_MANIFEST_URL, stageBlenderRuntime } from '../scripts/wasdengine-blender.ts'
+import { BLENDER_MANIFEST_URL, BLENDER_RUNTIME, blenderReleaseProblems, placeBlenderRuntime, stageBlenderRuntime } from '../scripts/wasdengine-blender.ts'
 
 const posix = process.platform === 'win32' ? describe.skip : describe
 const TARGET = { platform: 'darwin', arch: 'arm64' }
@@ -93,7 +93,7 @@ posix('Blender staging', () => {
     expect((await stat(join(directory, ...EXECUTABLE.split('/')))).mode & 0o111).not.toBe(0)
   })
 
-  it('ships the checked archive with its archive.json for Windows, whose plugin unpacks it on first use', async () => {
+  it('places the checked archive with its archive.json for Windows, whose plugin downloads the same archive on first use', async () => {
     const out = join(root, 'win-out')
     const stage = join(root, 'win-stage')
     const archiveName = 'blender-9.9-test-win32-x64.tar.gz'
@@ -113,13 +113,35 @@ posix('Blender staging', () => {
     }))
     const dsh = await dshTree()
     const directory = join(shipped(dsh), 'win32-x64')
-    expect(await stageBlenderRuntime(dsh, { platform: 'win32', arch: 'x64' }, { WASD_BLENDER_DIR: out })).toEqual({ version: '9.9-test', directory })
+    expect(await placeBlenderRuntime(dsh, { platform: 'win32', arch: 'x64' }, { WASD_BLENDER_DIR: out })).toEqual({ version: '9.9-test', directory })
     expect((await readdir(directory)).sort()).toEqual(['archive.json', archiveName])
     expect(await readFile(join(directory, archiveName))).toEqual(archive)
     expect(JSON.parse(await readFile(join(directory, 'archive.json'), 'utf8'))).toEqual({
       format: 1, archive: archiveName, bytes: archive.length, sha256: sha256(archive), runtime,
     })
     expect(await readdir(shipped(dsh))).toEqual(['win32-x64'])
+    // The release check unpacks the same archive the plugin downloads, and reports a release that fails.
+    expect(await blenderReleaseProblems({ WASD_BLENDER_DIR: out })).toEqual([])
+    expect(await blenderReleaseProblems({ WASD_BLENDER_DIR: join(root, 'none') })).toEqual([expect.stringContaining('cannot read the Blender manifest')])
+  })
+
+  it('stages nothing for Windows, whose app downloads the runtime, and expects no shipped runtime there', async () => {
+    const dsh = await dshTree()
+    const out = join(root, 'win-out')
+    await mkdir(out, { recursive: true })
+    await writeFile(join(out, 'manifest.json'), JSON.stringify({ format: 1, version: '9.9-test', bpy: '5.2.3', artifacts: {} }))
+    expect(await stageBlenderRuntime(dsh, { platform: 'win32', arch: 'x64' }, { WASD_BLENDER_DIR: out })).toBeUndefined()
+    await expect(stat(shipped(dsh))).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(BLENDER_RUNTIME.shippedOn?.({ platform: 'win32', arch: 'x64' })).toBe(false)
+    expect(BLENDER_RUNTIME.shippedOn?.(TARGET)).toBe(true)
+  })
+
+  it('pins the same release as the plugin defaults that the downloaded runtime comes from', async () => {
+    const plugin = await readFile(new URL('../../../packages/gamedev/blender/src/runtime-download.ts', import.meta.url), 'utf8')
+    expect(plugin).toContain(`DEFAULT_RUNTIME_VERSION = '${BLENDER_RUNTIME.version}'`)
+    expect(plugin).toContain(`DEFAULT_RUNTIME_MANIFEST_SHA256 = '${BLENDER_RUNTIME.manifestSha256}'`)
+    expect(plugin).toContain(`DEFAULT_RUNTIME_MANIFEST_URL = \`https://github.com/WASDEngine/WASD-Engine/releases/download/blender-\${DEFAULT_RUNTIME_VERSION}/manifest.json\``)
+    expect(BLENDER_MANIFEST_URL).toContain(`blender-${BLENDER_RUNTIME.version}/manifest.json`)
   })
 
   it('ships nothing for a platform the manifest has no build for, or with WASD_BLENDER_BUNDLE=0', async () => {

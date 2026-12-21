@@ -73,6 +73,11 @@ export interface PinnedRuntime {
   readonly version: string
   /** SHA-256 of the default manifest's bytes, which pins the manifest and through it every archive it lists. */
   readonly manifestSha256: string
+  /**
+   * Whether the app ships the runtime for a target; a runtime that the app downloads instead is absent from its tree.
+   * Omitted means shipped on every target.
+   */
+  readonly shippedOn?: (target: RuntimeTarget) => boolean
 }
 
 /** What differs between the pinned runtimes. */

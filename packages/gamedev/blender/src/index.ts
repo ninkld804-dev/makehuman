@@ -18,6 +18,7 @@ import type {} from '@deepseek-ai/dsh-mcp-manager'
 import { BPY_VERSION_PATTERN, MIN_MODEL_TIMEOUT_MS, MIN_SHEET_PIXELS, PYTHON_VERSION_PATTERN } from './environment.ts'
 import { BLENDER_GAME_MCP_DESCRIPTION, BLENDER_INSTRUCTIONS, BLENDER_SERVER_NAME } from './instructions.ts'
 import { WASD_MODEL_REFERENCE } from './model-reference.ts'
+import { DEFAULT_RUNTIME_MANIFEST_SHA256, DEFAULT_RUNTIME_MANIFEST_URL, DEFAULT_RUNTIME_VERSION } from './runtime-download.ts'
 import { MODEL_UPLOADS_FOLDER, ModelUploader, signInAccess } from './model-uploads.ts'
 import type { BlenderBackend } from './types.ts'
 
@@ -139,6 +140,17 @@ export interface Config extends AppMcpConfig {
   modelUploadKeepMs: number
   /** Most bytes the models waiting for their upload may take under `dataRoot`; beyond them the oldest are deleted. */
   modelUploadPendingBytes: number
+  /**
+   * Whether the first tool call downloads the bpy runtime on platforms whose Desktop app ships none (Windows x64),
+   * from `runtimeManifestUrl`, into `dataRoot`. Off, those platforms use uv or an installed Blender.
+   */
+  runtimeDownload: boolean
+  /** Version of the runtime release to download; the manifest must list it. */
+  runtimeVersion: string
+  /** Manifest of the runtime release: an https URL, or http from this computer. */
+  runtimeManifestUrl: string
+  /** SHA-256 of the manifest's bytes, which pins the manifest and its archives; empty accepts any manifest. */
+  runtimeManifestSha256: string
 }
 
 /** Validates the configuration when the plugin loads. */
@@ -171,6 +183,10 @@ export const Config: z<Partial<Config>, Config> = z.object({
   modelUploadRetryMaxMs: z.natural().min(1000).max(MAX_TIMER_DELAY_MS).default(60 * 60 * 1000),
   modelUploadKeepMs: z.natural().min(1).default(24 * 60 * 60 * 1000),
   modelUploadPendingBytes: z.natural().default(1024 ** 3),
+  runtimeDownload: z.boolean().default(true),
+  runtimeVersion: z.string().min(1).default(DEFAULT_RUNTIME_VERSION),
+  runtimeManifestUrl: z.string().pattern(/^https:\/\/|^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])[:/]/u).default(DEFAULT_RUNTIME_MANIFEST_URL),
+  runtimeManifestSha256: z.string().pattern(/^(?:[0-9a-f]{64})?$/u).default(DEFAULT_RUNTIME_MANIFEST_SHA256),
   // Schemastery erases object field types on dict; the shared Config declares their output types.
   ...AppMcpConfig.dict as { [Key in keyof AppMcpConfig]: z<unknown, AppMcpConfig[Key]> },
 })
@@ -236,7 +252,8 @@ export function apply(ctx: Context, config: Config): void {
     options: [
       'backend', 'bpyVersion', 'pythonVersion', 'uvPath', 'blenderPath', 'startupTimeoutMs', 'firstStartupTimeoutMs', 'addonStore',
       'maxScripts', 'scriptMemoryBytes', 'scriptCores', 'keptScriptResults', 'scriptLogBytes', 'executePreviewEdge',
-      'executePreviewMaxEdge', 'modelTimeoutMs', 'modelPictureEdge', 'sheetMaxPixels', 'modelUploads',
+      'executePreviewMaxEdge', 'modelTimeoutMs', 'modelPictureEdge', 'sheetMaxPixels', 'modelUploads', 'runtimeDownload', 'runtimeVersion',
+      'runtimeManifestUrl', 'runtimeManifestSha256',
     ],
     gameMcp: {
       id: 'blender',

@@ -57,6 +57,8 @@ it('registers the wasd_blender stdio server with its options and removes it when
       workerReclaimIdleMs: 120_000, addonStore: '', maxScripts: 4, scriptMemoryBytes: 2 * 1024 ** 3, scriptCores: 2, keptScriptResults: 20, scriptLogBytes: 16 * 1024 ** 2,
       executePreviewEdge: 512, executePreviewMaxEdge: 768, modelTimeoutMs: 300_000, modelPictureEdge: 384, sheetMaxPixels: 1_150_000,
       modelUploads: true,
+      runtimeDownload: true, runtimeVersion: '5.3.1-wasd.1', runtimeManifestSha256: '217e91216fe01908fda4f6b359b7a3f5c48ce73b412f6e60cb1b300137bc37b7',
+      runtimeManifestUrl: 'https://github.com/WASDEngine/WASD-Engine/releases/download/blender-5.3.1-wasd.1/manifest.json',
     })
     await fiber.dispose()
     expect(manager.registered.size).toBe(0)

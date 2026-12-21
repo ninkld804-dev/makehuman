@@ -1046,7 +1046,7 @@ describe('through the script runs', () => {
       requestTimeoutMs: 600_000, toolCallTimeoutMs: 900_000, graceMs: 3000, maxLogBytes: 65_536, maxWorkers: 4, workerMemoryBytes: 0,
       workerCores: 0, minAvailableMemoryBytes: 0, workerIdleTimeoutMs: 600_000, workerReclaimIdleMs: 120_000, addonStore: '', maxScripts,
       scriptMemoryBytes: 0, scriptCores: 0, keptScriptResults: 20, scriptLogBytes: 1024 * 1024, executePreviewEdge: 512,
-      executePreviewMaxEdge: 768, ...OPTIONS,
+      executePreviewMaxEdge: 768, runtimeDownload: true, runtimeVersion: '5.2.3-wasd.1', runtimeManifestUrl: 'https://example.test/manifest.json', runtimeManifestSha256: '', ...OPTIONS,
     }
     const machine: MachineResources = { totalMemoryBytes: 16 * GiB, cores: 8, availableMemoryBytes: () => 8 * GiB }
     const launch: ScriptLaunch = {

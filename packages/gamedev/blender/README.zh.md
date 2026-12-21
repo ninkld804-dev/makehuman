@@ -65,7 +65,7 @@ profile patch 按 id 覆盖该行。把下面的条目加入 `$DSH_HOME/profiles
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
-| `dataRoot` | 必填 | 存放托管的 bpy 环境及其 Python、Windows 版 Desktop 应用解包的运行时、预览、默认渲染结果、`run_script` 的结果和工作脚本副本的绝对目录 |
+| `dataRoot` | 必填 | 存放托管的 bpy 环境及其 Python、Windows 版 Desktop 应用下载并解包的运行时、预览、默认渲染结果、`run_script` 的结果和工作脚本副本的绝对目录 |
 | `backend` | `auto` | 由哪种 Blender 运行工具：`auto`、`bpy` 或 `app`（见[后端](#backends)） |
 | `bpyVersion` | `5.3.1` | `bpy` 包的版本，格式为 `major.minor.patch`：[随附的运行时](#shipped-bpy)只在其版本与此相同时运行，uv 也把这个版本安装到托管环境中 |
 | `pythonVersion` | `3.13` | 托管环境的 Python 次版本号，格式为 `3.<minor>`；所用 bpy 版本必须支持它。随附的运行时自带 Python |
@@ -102,6 +102,10 @@ profile patch 按 id 覆盖该行。把下面的条目加入 `$DSH_HOME/profiles
 | `modelUploadRetryMaxMs` | `3,600,000` | 上传的最长暂停时间（毫秒），默认一小时，最小 1,000；小于 `modelUploadRetryMs` 的值按 `modelUploadRetryMs` 暂停 |
 | `modelUploadKeepMs` | `86,400,000` | 网站无法接收的模型会在这段毫秒数内（默认一天）重试；之后不再发送并删除 |
 | `modelUploadPendingBytes` | `1,073,741,824` | 等待上传的模型在 `dataRoot` 下最多可占用的字节数；超出时删除最早的模型 |
+| `runtimeDownload` | `true` | 在 Desktop 应用不随附运行时的平台（即 Windows x64）上，首次工具调用是否下载 bpy 运行时；关闭后该平台使用 uv 或已安装的 Blender |
+| `runtimeVersion` | `5.3.1-wasd.1` | 要下载的运行时发布版本；其清单必须列出该版本和 `bpyVersion` |
+| `runtimeManifestUrl` | `https://github.com/WASDEngine/WASD-Engine/releases/download/blender-5.3.1-wasd.1/manifest.json` | 运行时发布的清单；https URL，或来自本机的 http |
+| `runtimeManifestSha256` | 固定的 SHA-256 | 清单字节必须具有的 SHA-256，由它固定清单所列的每个归档；留空则接受任何清单 |
 
 <a id="backends"></a>
 ### 后端
@@ -119,7 +123,9 @@ profile patch 按 id 覆盖该行。把下面的条目加入 `$DSH_HOME/profiles
 
 Apple 芯片 macOS 版 Desktop 应用把 Blender 随附在本包的 `runtime/darwin-arm64/` 文件夹中，位于 `app.asar` 之外：CPython 3.13 加上 `bpy` 模块及其依赖的包，因此工具无需 uv、下载或已安装的 Blender。[`wasdengine/blender/BUILD.md`](../../../wasdengine/blender/BUILD.md) 说明如何用 python-build-standalone 的 CPython 和按 SHA-256 固定的 PyPI bpy wheel 构建该运行时。该文件夹的 `runtime.json` 写明 Python 程序及其 `bpy` 的版本；该版本为 `bpyVersion` 时，`auto` 与 `bpy` 后端先运行它，再考虑 uv 的环境；`bpyVersion` 不同时则选用 uv 的环境。服务器以 `-B` 启动工作进程，因此其 Python 不会在已签名的应用中写入字节码缓存，而是在每次启动时编译工作进程导入的模块，耗时不到一秒。服务器还在工作进程的环境中设置 `PYTHONDONTWRITEBYTECODE=1`：工作进程自身因 `-I` 而忽略它，但执行的代码所启动的每个 Python（例如 `subprocess.run([sys.executable, ...])`）都会继承它，因此这些 Python 同样不在应用中写入字节码缓存。`runtime.json` 不是 JSON、描述的是其他平台，或写明的 Python 不是可执行文件时，调用以 `BLENDER_RUNTIME_INVALID` 失败，消息提示重新安装 WASD Engine 或把 `backend` 设为 `app`。EEVEE 渲染（例如以 `material` 着色的 `render_preview`）通过窗口服务器访问 GPU，因此 macOS 把工作进程列为仅后台进程，它没有程序坞图标、菜单栏，也不出现在应用切换器中。运行时中的 `COPYING` 与 `SOURCE.txt` 载有 Blender 的许可证并写明对应的源代码。源码检出用 `wasdengine/blender/build.sh --out <dir> --install "$PWD/packages/gamedev/blender/runtime"` 把运行时安装到 git 忽略的文件夹中，此后工具像 Desktop 应用一样使用它。
 
-Windows x64 版 Desktop 应用改为随附运行时的归档文件，放在 `runtime/win32-x64/` 中，并附带写明该归档及其 `runtime.json` 字段的 `archive.json`，因为运行时最深的文件在应用安装目录下会超过 Windows 260 个字符的路径长度限制。工作进程首次启动时，服务器用 Windows 自带的 `tar.exe` 把归档解包到 `dataRoot` 下的 `runtime/<version>/`，下一个工具结果以 `Unpacked the bpy runtime that WASD Engine ships into <folder> (first use).` 开头；之后的启动复用该文件夹。归档先解包到 `.partial-<8 个十六进制数字>` 同级文件夹，再重命名到位，因此中断的解包不会留下解包到一半的运行时；该位置上 Python 不可执行的文件夹会被替换；病毒扫描程序等读取新文件期间 Windows 拒绝的重命名会在约 10 s 内重试。在服务器中有工作进程启动或脚本运行加载过某个运行时之前，该运行时的工作进程有 `firstStartupTimeoutMs`（默认 180 s）来报告就绪，因为 Windows 可能在 Blender 首次加载每个新文件时扫描它，该运行时的每次脚本运行则在其时限之外获得与 `startupTimeoutMs` 之差（默认 150 s）；之后的工作进程使用 `startupTimeoutMs`。时间用完的工作进程启动也算作一次加载，因此下一次启动等待 `startupTimeoutMs`。无法从解包后的运行时启动的工作进程会失败，并建议删除该文件夹，以便下一次启动重新解包；但若它已运行、只是没有按时报告就绪，则不给出该建议。这个运行时不带 `-B` 运行，因此其字节码缓存留在 `dataRoot` 下。归档缺失、tar 无法解包，或其 `runtime.json` 描述的是另一个运行时时，调用以 `BLENDER_RUNTIME_INVALID` 失败；在 `auto` 下随后改由已安装的 Blender 运行工具，结果中会说明这一点。
+早期的 Windows x64 版 Desktop 应用改为随附运行时的归档文件（仍含该归档的包会先使用它，而不下载），放在 `runtime/win32-x64/` 中，并附带写明该归档及其 `runtime.json` 字段的 `archive.json`，因为运行时最深的文件在应用安装目录下会超过 Windows 260 个字符的路径长度限制。工作进程首次启动时，服务器用 Windows 自带的 `tar.exe` 把归档解包到 `dataRoot` 下的 `runtime/<version>/`，下一个工具结果以 `Unpacked the bpy runtime that WASD Engine ships into <folder> (first use).` 开头；之后的启动复用该文件夹。归档先解包到 `.partial-<8 个十六进制数字>` 同级文件夹，再重命名到位，因此中断的解包不会留下解包到一半的运行时；该位置上 Python 不可执行的文件夹会被替换；病毒扫描程序等读取新文件期间 Windows 拒绝的重命名会在约 10 s 内重试。在服务器中有工作进程启动或脚本运行加载过某个运行时之前，该运行时的工作进程有 `firstStartupTimeoutMs`（默认 180 s）来报告就绪，因为 Windows 可能在 Blender 首次加载每个新文件时扫描它，该运行时的每次脚本运行则在其时限之外获得与 `startupTimeoutMs` 之差（默认 150 s）；之后的工作进程使用 `startupTimeoutMs`。时间用完的工作进程启动也算作一次加载，因此下一次启动等待 `startupTimeoutMs`。无法从解包后的运行时启动的工作进程会失败，并建议删除该文件夹，以便下一次启动重新解包；但若它已运行、只是没有按时报告就绪，则不给出该建议。这个运行时不带 `-B` 运行，因此其字节码缓存留在 `dataRoot` 下。归档缺失、tar 无法解包，或其 `runtime.json` 描述的是另一个运行时时，调用以 `BLENDER_RUNTIME_INVALID` 失败；在 `auto` 下随后改由已安装的 Blender 运行工具，结果中会说明这一点。
+
+Windows x64 版 Desktop 应用不随附运行时，使其 377 MB 的归档不进入安装程序；当 `runtimeDownload` 开启且 `bpyVersion` 与发布版本一致时，服务器在第一次需要 bpy 的工具调用时下载它。服务器获取 `runtimeManifestUrl`，要求其字节具有 `runtimeManifestSha256` 固定的 SHA-256，要求清单列出 `runtimeVersion` 与 `bpyVersion`，并为 `win32-x64` 给出 https 归档 URL；随后把归档下载到 `dataRoot` 下的 `downloads/` 中，先写成 `.partial-<8 个十六进制数字>` 文件，边接收边统计字节数和 SHA-256，字节多于清单声明、大小不符或摘要不符都会失败。完整的归档被重命名到位，Windows 因程序正在读取文件而拒绝的重命名会重试约 10 秒，失败的下载不留下任何文件；因网络或服务器而失败的下载（如无法连接、连接中断、120 秒无数据，或 HTTP 408、429、5xx）会从第一个字节起再运行一次。下载在服务器中运行而不在调用中：被取消或超过 `toolCallTimeoutMs` 的调用会让它继续运行，下一次调用加入其中，已下载完成但未解包的归档会重新校验并复用，而不是再次下载。归档随后与早期应用随附的归档一样，由 Windows 自带的 `tar.exe` 解包到 `dataRoot` 下的 `runtime/<version>/`，并被删除；下一个工具结果以 `Downloaded the bpy runtime <version> (<size>) on first use and checked its SHA-256.` 和 `Unpacked the bpy runtime into <folder> (first use).` 开头，之后的启动复用该文件夹。被终止的服务器遗留的部分文件在一天后删除。下载失败时（如电脑没有联网），`auto` 与 `bpy` 退而使用 uv，`auto` 再退到已安装的 Blender，下一个结果会引用该失败；三者都不可用时，调用以 `BLENDER_DOWNLOAD_FAILED`（网络或服务器问题）或 `BLENDER_DOWNLOAD_INVALID`（清单或归档不是固定的发布版本）失败，消息说明请联网后再次调用，或安装 Blender 或 uv。等待下载的调用的结果只报告其结束；工具调用本身就是进度。
 
 <a id="tools"></a>
 ### 工具
@@ -239,7 +245,8 @@ agent 用 `render_preview` 查看场景。它从一台临时正交相机渲染�
 |---|---|---|
 | `payload/<hash>/<script>` | 工作脚本 `wasd_blender_worker.py`、构建驱动脚本 `wasd_build_model.py` 和视频渲染器 `wasd_edit_video.py` 的副本，是 Desktop 应用归档之外的普通文件；`<hash>` 是该脚本 SHA-256 的前 16 位十六进制数字 | 脚本不变时复用；早期版本保留 |
 | `payload/<hash>/wasd_model/` | 模型库及其纹理集的副本，`WASD_MODEL_LIBRARY` 把它的父文件夹告知每个工作进程和每次运行；`<hash>` 是对其中文件的路径和字节计算的 SHA-256 的前 16 位十六进制数字 | 库不变时复用；早期版本保留 |
-| `runtime/<version>/` | Windows 版 Desktop 应用以归档随附、首次使用时解包的 bpy 运行时；先解包到 `.partial-<8 个十六进制数字>` 同级文件夹，再重命名到位 | 应用随附该版本期间保留；另一个版本就位后，启动时会删除它 |
+| `runtime/<version>/` | Windows 版 Desktop 应用首次使用时下载（或早期应用以归档随附）并解包的 bpy 运行时；先解包到 `.partial-<8 个十六进制数字>` 同级文件夹，再重命名到位 | 应用随附该版本期间保留；另一个版本就位后，启动时会删除它 |
+| `downloads/blender-<version>-win32-x64.tar.gz` | 运行时的归档，下载期间带 `.partial-<8 个十六进制数字>` 后缀，直到解包为止 | 解包后删除；被终止的服务器遗留的部分文件一天后删除 |
 | `uv-python/` | uv 为 `bpy` 后端安装的 Python | 保留 |
 | `venv-py<pythonVersion>-bpy<bpyVersion>/` | `bpy` 环境，先在同级的 `.partial-<uuid>` 目录中构建，再重命名到位；该位置上 Python 不可执行的目录会先被移到同级的 `.stale-<uuid>` 目录 | 保留；插件只删除安装失败后留下的同级目录和被移开的目录，Windows 上含有正在使用的文件的则保留 |
 | `workers/<pid>/<n>/` | 工作进程的工作目录 | 工作进程停止后删除；服务器启动时删除已退出的服务器进程的文件夹 |
@@ -432,8 +439,8 @@ The other tools work on a Blender session, for rigs, animation, and changes to a
 - **视频剪辑不使用片段自带的声音** — 片段本身的音频会被略去，因为 `godot_record` 不录制声音；游戏音效以 `sounds` 加入。剪辑不支持画中画、分屏或淡入淡出之外的文字动画，字体为 Blender 的 Inter 和 Noto Sans CJK。
 - **Windows 上的脚本运行** — Windows 没有进程组，也不能对运行所监视的管道使用 `poll()`，因此脚本留下继续运行的进程会比该运行存活得更久，在它们让运行的输出保持打开期间，调用会一直等到该运行的时间限制；服务器在运行期间终止时，运行也会继续。
 - **重启会丢失未保存的工作** — 崩溃、`requestTimeoutMs` 或 `timeout_seconds` 到期，或正在运行的调用被取消，都会使工作进程停止；场景、Python 命名空间和检查点随之丢失，新的工作进程以 Blender 默认场景启动。
-- **只为 Apple 芯片 macOS 与 Windows x64 随附** — Desktop 应用为 Apple 芯片 macOS 随附 `bpy`，使安装后的应用增大约 830 MB，下载增大约 280 MB；为 Windows x64 随附时，安装程序与安装后的应用增大约 380 MB；Web 与 Linux 用 uv 安装 `bpy` 或使用已安装的 Blender。
-- **Windows 在首次使用时解包** — Windows 上首次启动 Blender 时会把约 780 MB 解包到 `dataRoot`，工具调用会等待解包完成；卸载 WASD Engine 后，解包的运行时仍留在原处；换用新的运行时版本后，首次启动会删除旧版本。EEVEE 渲染（例如 `material` 预览）需要支持 OpenGL 的 GPU，Windows 虚拟机和远程会话可能没有。
+- **只为 Apple 芯片 macOS 与 Windows x64 随附** — Desktop 应用为 Apple 芯片 macOS 随附 `bpy`，使安装后的应用增大约 830 MB，下载增大约 280 MB；Windows x64 则在首次使用时下载 377 MB，不进入安装程序；Web 与 Linux 用 uv 安装 `bpy` 或使用已安装的 Blender。
+- **Windows 在首次使用时下载并解包** — Windows 上首次启动 Blender 时会下载 377 MB，再把约 780 MB 解包到 `dataRoot`，工具调用会等待完成，且需要联网一次；网速慢时可能超过一次调用，下一次调用会加入同一个下载，但除此之外没有进度报告。下载失败或服务器重启后不能续传，会从第一个字节重新获取。卸载 WASD Engine 后，解包的运行时仍留在原处；换用新的运行时版本后，首次启动会删除旧版本。EEVEE 渲染（例如 `material` 预览）需要支持 OpenGL 的 GPU，Windows 虚拟机和远程会话可能没有。
 - **首次使用耗时且占用空间大** — 没有随附的运行时时，`bpy` 后端在首次工具调用期间安装，该调用会等待安装完成；调用超过 `toolCallTimeoutMs` 时，uv 停止，未完成的环境被删除，下一次调用重新开始安装。新的 `bpyVersion` 或 `pythonVersion` 会安装另一个环境，插件不删除任何可用的环境。
 - **bpy 只覆盖四个平台** — PyPI 只为 macOS arm64、Linux x86_64 以及 Windows x64 与 arm64 发布 bpy 5.3.1；在其他平台上 `bpy` 后端失败，`auto` 需要已安装的 Blender。
 - **不同版本的已安装 Blender 烘焙结果不同** — `app` 后端运行已安装的任意版本 Blender：Blender 5.2 排布模型纹理图集的方式与 `bpy` 后端默认运行的 bpy 5.3.1 不同，还把面只覆盖了一部分的纹素留给每个 UV 岛周围的边距，而 5.3 会烘焙这些纹素，因此同一脚本的纹理图集和烘焙颜色在两者之间略有差异；无论哪个版本，`finish` 都让边距中的每个纹素取其旁边某一个岛的材质和形状。

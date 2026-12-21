@@ -3,10 +3,12 @@
 # nightly.yml feed files that installed Windows apps read through releases/latest/download. The release is created as a
 # draft when it does not exist yet; wasdengine-github-release.ts publish makes it the latest release once the macOS
 # files are in.
-# Every installer bundles Blender's bpy runtime, GIMP, and SuperCollider, so the job stops at its start until the
-# Blender, GIMP, and SuperCollider releases that apps/desktop/scripts/wasdengine-blender.ts, wasdengine-gimp.ts, and
-# wasdengine-supercollider.ts name list a win32-x64 build; publish them with wasd-blender.yml, wasd-gimp.yml, and
-# wasd-supercollider.yml on main, then re-run this workflow. No installer holds a game engine: the app downloads the
+# Every installer bundles GIMP and SuperCollider, so the job stops at its start until the GIMP and SuperCollider releases
+# that apps/desktop/scripts/wasdengine-gimp.ts and wasdengine-supercollider.ts name list a win32-x64 build; publish them
+# with wasd-gimp.yml and wasd-supercollider.yml on main, then re-run this workflow. No installer holds Blender: the
+# Blender plugin downloads the bpy runtime that apps/desktop/scripts/wasdengine-blender.ts pins on its first tool call
+# (its 377 MB archive stays out of the installer), so a release also needs that runtime to download as pinned
+# (wasd-blender.yml). No installer holds a game engine: the app downloads the
 # LibGodot runtime and the Web export template that its Godot plugin pins after the user picks Godot, so a release also
 # needs both of them to download as pinned (wasd-libgodot.yml, wasd-web-template.yml). After packaging, the job checks
 # that the packaged app holds no part of a game engine, smoke-tests its GIMP and SuperCollider runtimes the way their
@@ -38,7 +40,7 @@ on:
         required: false
         type: string
       runtime_runs:
-        description: For a test, runtime workflow runs whose artifacts to package, as "gimp=<run id> supercollider=<run id>"; also blender=
+        description: For a test, runtime workflow runs whose artifacts to package, as "gimp=<run id> supercollider=<run id>"
         required: false
         type: string
 
@@ -114,8 +116,8 @@ jobs:
         run: |
           foreach ($pair in ($env:RUNTIME_RUNS -split '\s+' | Where-Object { $_ -ne '' })) {
             $runtime, $run = $pair -split '=', 2
-            if ($runtime -notin 'blender', 'gimp', 'supercollider' -or $run -notmatch '^[0-9]+$') {
-              throw "runtime_runs holds '$pair'; use <runtime>=<run id> with runtime blender, gimp, or supercollider"
+            if ($runtime -notin 'gimp', 'supercollider' -or $run -notmatch '^[0-9]+$') {
+              throw "runtime_runs holds '$pair'; use <runtime>=<run id> with runtime gimp or supercollider"
             }
             $downloads = Join-Path $env:RUNNER_TEMP "runs-$runtime"
             $folder = Join-Path $env:RUNNER_TEMP "runtime-$runtime"
@@ -139,14 +141,13 @@ jobs:
           node --input-type=module --eval @'
           import { appendFileSync } from 'node:fs'
           const { libGodotReleaseProblems } = await import('./apps/desktop/scripts/wasdengine-libgodot.ts')
-          const { BLENDER_MANIFEST_URL } = await import('./apps/desktop/scripts/wasdengine-blender.ts')
+          const { blenderReleaseProblems } = await import('./apps/desktop/scripts/wasdengine-blender.ts')
           const { GIMP_MANIFEST_URL } = await import('./apps/desktop/scripts/wasdengine-gimp.ts')
           const { SUPERCOLLIDER_MANIFEST_URL } = await import('./apps/desktop/scripts/wasdengine-supercollider.ts')
           const { pinnedWebTemplateProblems } = await import('./apps/desktop/scripts/wasdengine-web-template-release.ts')
           const test = process.env.RELEASE_TAG === ''
           let missing = false
           for (const [url, prefix, runtime, workflow] of [
-            [BLENDER_MANIFEST_URL, 'WASD_BLENDER', 'Blender', 'wasd-blender.yml'],
             [GIMP_MANIFEST_URL, 'WASD_GIMP', 'GIMP', 'wasd-gimp.yml'],
             [SUPERCOLLIDER_MANIFEST_URL, 'WASD_SUPERCOLLIDER', 'SuperCollider', 'wasd-supercollider.yml'],
           ]) {
@@ -164,6 +165,10 @@ jobs:
             missing = true
           }
           if (!test) {
+            for (const problem of await blenderReleaseProblems()) {
+              console.log(`::error::The app could not download Blender: ${problem}. Run the Blender runtime workflow (wasd-blender.yml) on main to publish it, then re-run this workflow.`)
+              missing = true
+            }
             for (const problem of await libGodotReleaseProblems()) {
               console.log(`::error::The app could not install Godot: ${problem}`)
               missing = true
@@ -192,20 +197,21 @@ jobs:
       - name: Check that the packaged app holds no game engine
         run: pnpm --filter @deepseek-ai/dsh-desktop exec tsx scripts/wasdengine-game-engines.ts .desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked
 
-      # The app ships Blender's and GIMP's runtimes as their archives, which their plugins unpack under their data folders
-      # on first use, because the runtimes' deepest files would pass Windows' path length limit below the install folder.
-      # GitHub compares an unset variable, null, with '0' as the number 0 and finds them equal, so each check below turns
-      # the variable into a string first: it runs unless the runtime-release step set the variable to 0 for a test.
-      - name: Check that the installer bundles Blender
-        if: format('{0}', env.WASD_BLENDER_BUNDLE) != '0'
+      # The app ships GIMP's runtime as its archive, which the GIMP plugin unpacks under its data folder on first use,
+      # because the runtime's deepest files would pass Windows' path length limit below the install folder. It ships no
+      # Blender: the Blender plugin downloads the runtime on its first tool call, so a runtime folder or any file of one in
+      # the package means the installer carries the 377 MB archive again.
+      - name: Check that the installer does not bundle Blender
         run: |
-          $folder = 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/dsh-blender/runtime/win32-x64'
-          $record = Join-Path $folder 'archive.json'
-          if (-not (Test-Path -LiteralPath $record -PathType Leaf)) { throw "The packaged app has no Blender runtime archive at $folder" }
-          $archive = Get-Content -Raw $record | ConvertFrom-Json
-          $file = Join-Path $folder $archive.archive
-          if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -ne $archive.bytes) { throw "The packaged app's Blender archive $file is missing or has the wrong size" }
-          $archive.runtime | Select-Object version, bpy, python, executable | Format-List
+          # The plugin's files live inside app.asar; only an unpacked runtime would put a folder here.
+          $package = 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/dsh-blender'
+          if (Test-Path -LiteralPath $package) {
+            $runtime = Join-Path $package 'runtime'
+            if (Test-Path -LiteralPath $runtime) { throw "The packaged app bundles a Blender runtime at $runtime; the plugin must download it on first use" }
+            $large = Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object { $_.Name -like '*.tar.gz' -or $_.Length -gt 50MB }
+            if ($large) { throw "The Blender plugin package holds large files: $($large.FullName -join ', ')" }
+          }
+          Write-Output 'The installer holds no Blender runtime; the Blender plugin downloads it on first use.'
 
       # Unpacks the archive with Windows' own tar.exe into a data folder whose path holds characters outside ASCII, as
       # the GIMP plugin does on first use, and runs gimp-console there as the plugin runs it.

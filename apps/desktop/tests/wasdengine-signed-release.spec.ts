@@ -185,8 +185,12 @@ describe('the runtimes of a signed build', () => {
 
   it('accepts a tree that holds every pinned runtime, unpacked or as its archive', async () => {
     await expect(checkWasdengineRuntimes(await tree(MAC, pinned()), MAC, {})).resolves.toBeUndefined()
-    const windows = await tree(WINDOWS, pinned(), new Set([GIMP_RUNTIME, BLENDER_RUNTIME]))
+    // The Windows app ships Blender nowhere in its tree: its plugin downloads the pinned release on first use.
+    const withoutBlender = pinned()
+    withoutBlender.delete(BLENDER_RUNTIME)
+    const windows = await tree(WINDOWS, withoutBlender, new Set([GIMP_RUNTIME]))
     expect(await wasdengineRuntimeMismatches(windows, WINDOWS, {})).toEqual([])
+    expect(await wasdengineRuntimeMismatches(windows, WINDOWS, { WASD_BLENDER_BUNDLE: '0' })).toEqual([])
   })
 
   it.each([{}, { DSH_DESKTOP_UNSIGNED: '0' }])('stops a signed build that lacks a pinned runtime or holds another version (%j)', async (env) => {
