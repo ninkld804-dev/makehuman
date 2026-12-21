@@ -29,7 +29,7 @@ export const SCULTA_MANIFEST_URL = `https://github.com/ninkld804-dev/makehuman/r
  * run's job summary and `manifest.json` when the runtime release is published.
  */
 export const SCULTA_BINARY_SHA256: Readonly<Record<string, string | null>> = {
-  'linux-x64': 'df742c3bf8257d358d416ca03651fe1e31830fb5899a7485c3dd62e0192e68fb',
-  'darwin-arm64': null,
-  'win32-x64': null,
+  'linux-x64': '60e8225738d4d520d9425f2e8c5ca56c4cc35ecfc2515bf3c9333800ee7defb1',
+  'darwin-arm64': '0528df7f3c774623b7cd91a0cbaf5efa417a340264760bee3f3623100c2185d6',
+  'win32-x64': '05e611787586ab04f26d35592e32754bf0807537f44635ca35a1ff44edc3354f',
 }
