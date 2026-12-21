@@ -285,7 +285,7 @@ describe('WASDEngine updates through GitHub releases', () => {
     expect(requests).toHaveLength(1)
     const [request] = requests
     expect(request?.hostname).toBe('github.com')
-    expect(request?.path).toMatch(/^\/WASDEngine\/WASD-Engine\/releases\/latest\/download\/stable-mac\.yml\?/u)
+    expect(request?.path).toMatch(/^\/ninkld804-dev\/makehuman\/releases\/latest\/download\/stable-mac\.yml\?/u)
     const headers = Object.entries(request?.headers ?? {})
     expect(JSON.stringify(headers)).not.toContain(DEVICE_ID)
     expect(headers.filter(([name]) => name.toLowerCase().startsWith('x-'))).toEqual([])

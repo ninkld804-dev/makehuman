@@ -272,8 +272,8 @@ describe('WASDEngine Desktop packaging identity', () => {
     }
   })
 
-  it('publishes updates from a WASDEngine repository on GitHub', () => {
-    expect(BRAND.releaseRepository).toMatch(/^WASDEngine\/[\w.-]+$/u)
+  it('publishes updates from ninkld804-dev/makehuman on GitHub', () => {
+    expect(BRAND.releaseRepository).toBe('ninkld804-dev/makehuman')
   })
 })
 
