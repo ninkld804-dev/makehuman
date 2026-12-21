@@ -241,6 +241,7 @@
     "@deepseek-ai/dsh-game-engines": "workspace:*",
     "@deepseek-ai/dsh-unreal": "workspace:*",
     "@deepseek-ai/dsh-polyhaven": "workspace:*",
+    "@deepseek-ai/dsh-sculta": "workspace:*",
     "@deepseek-ai/dsh-ambientcg": "workspace:*",
     "@deepseek-ai/dsh-supercollider": "workspace:*",
     "@deepseek-ai/dsh-client-ui-game-tools": "workspace:*",

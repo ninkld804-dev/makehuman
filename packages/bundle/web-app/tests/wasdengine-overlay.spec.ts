@@ -64,6 +64,7 @@ const GAME_TOOLS: Readonly<Record<string, string>> = {
   unreal: '@deepseek-ai/dsh-unreal',
   'image-generation': '@deepseek-ai/dsh-image-generation',
   polyhaven: '@deepseek-ai/dsh-polyhaven',
+  sculta: '@deepseek-ai/dsh-sculta',
   supercollider: '@deepseek-ai/dsh-supercollider',
 }
 

@@ -14,7 +14,7 @@ export type GameToolEntry = PluginInventorySnapshot['entries'][number]
  */
 export const GAME_TOOL_MODULES: readonly string[] = [
   '@deepseek-ai/dsh-ambientcg', '@deepseek-ai/dsh-blender', '@deepseek-ai/dsh-elevenlabs', '@deepseek-ai/dsh-game-addons', '@deepseek-ai/dsh-gimp',
-  '@deepseek-ai/dsh-image-generation', '@deepseek-ai/dsh-polyhaven', '@deepseek-ai/dsh-supercollider',
+  '@deepseek-ai/dsh-image-generation', '@deepseek-ai/dsh-polyhaven', '@deepseek-ai/dsh-sculta', '@deepseek-ai/dsh-supercollider',
 ]
 
 /**

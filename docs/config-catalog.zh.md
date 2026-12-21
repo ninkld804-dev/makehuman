@@ -5063,6 +5063,37 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-schedule -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-sculta -->
+<a id="deepseek-aidsh-sculta"></a>
+
+## `@deepseek-ai/dsh-sculta`
+
+- `inject`: `tools` · `workingDirectory`
+- `source`: [`packages/gamedev/sculta/src/index.ts:34`](../packages/gamedev/sculta/src/index.ts)
+
+```ts config-catalog
+/** Deployment configuration of the Sculta tools. */
+export interface Config {
+  /** Absolute folder for the downloaded runtime and scratch previews. */
+  dataRoot: string
+  /** Absolute Sculta executable that replaces the downloaded runtime; empty downloads the pinned runtime on first use. */
+  binaryPath: string
+  /** Runtime version that the release manifest must describe. */
+  runtimeVersion: string
+  /** URL of the release manifest of `runtimeVersion`. */
+  manifestUrl: string
+  /** SHA-256 that the manifest's bytes must have; empty accepts any manifest, whose executables are still checked by size and SHA-256. */
+  manifestSha256: string
+  /** Time limit of one Sculta process. */
+  commandTimeoutMs: number
+  /** Time limit added to the first call for downloading the runtime. */
+  downloadTimeoutMs: number
+  /** Most bytes of text that one Sculta process may print. */
+  maxOutputBytes: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-sculta -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-sdk-app -->
 <a id="deepseek-aidsh-sdk-app"></a>
 

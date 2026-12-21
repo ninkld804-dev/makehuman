@@ -349,6 +349,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepseek-ai/dsh-new-game-guidance` | yes | End the user's first prompt for a new game with the deployment's guidance, which the conversation leaves out |
 | `@deepseek-ai/dsh-polyhaven` | yes | Poly Haven for the agent: search CC0 HDRIs, textures, and 3D models and download them into the game project |
 | `@deepseek-ai/dsh-project-history` | yes | Version history and account backup of game projects: a version of the project at each agent turn and between turns, restore and undo, and backup and sync through the signed-in account, so a game continues on another computer |
+| `@deepseek-ai/dsh-sculta` | yes | Sculta for the agent: headless polyhedral 3D modeling and export through a small pure-Rust CLI that downloads on first use |
 | `@deepseek-ai/dsh-supercollider` | yes | Headless SuperCollider for the agent: an MCP server that designs sounds with sclang and renders them offline with scsynth |
 | `@deepseek-ai/dsh-todo-continuation` | yes | Keep the agent's turn going while the todo list it wrote in that turn has unfinished items |
 | `@deepseek-ai/dsh-unreal` | yes | Make, edit, run, and test Unreal Engine games: the unreal_* tools over the user's own Unreal Engine or WASD Engine's own build of it, with WASD Engine's plugin and the running game in the Game tab |

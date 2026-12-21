@@ -1,4 +1,4 @@
-# WASDEngine fork: the ambientCG, Blender, ElevenLabs, GIMP, Nano Banana image generation, Poly Haven, and
+# WASDEngine fork: the ambientCG, Blender, ElevenLabs, GIMP, Nano Banana image generation, Poly Haven, Sculta, and
 # SuperCollider game tools and the game add-ons, on in every Web and Desktop profile, the Game tools tabs of Settings
 # and the Plugins page that list them, the game engines Godot and Unreal Engine, and the MCP server through which other
 # agents on this computer use them (wasdengine/FORK.md). Each application row starts without its application installed
@@ -8,6 +8,9 @@
 # packages/bundle/base/wasdengine/gateway.cordis.patch.yml), which charges them to the signed-in account;
 # `image-generation` keeps under `dataRoot`, for 7 days, the images as generated of the images it changed and the
 # pictures of sets outside game projects.
+# `sculta` models, previews, and exports 3D meshes with the small Sculta executable, which it downloads on first use from
+# this repository's `sculta-<version>` release into `dataRoot` and checks against the manifest's SHA-256; it holds no
+# worker, so it has no worker size.
 # `game-addons` reads the add-on catalog shipped beside this file in `addons/`, serves the bundled `game-look` and
 # `game-ui` skills as guides that go with it (`guides`),
 # downloads an add-on only when one is installed, and keeps its archives under `dataRoot`; Blender add-ons unpack into
@@ -113,6 +116,10 @@
         dataRoot: !!js dshHomePath('image-generation')
     - id: polyhaven
       name: '@deepseek-ai/dsh-polyhaven'
+    - id: sculta
+      name: '@deepseek-ai/dsh-sculta'
+      config:
+        dataRoot: !!js dshHomePath('sculta')
     - id: supercollider
       name: '@deepseek-ai/dsh-supercollider'
       config:

@@ -689,6 +689,7 @@
       "@deepseek-ai/dsh-plugin-market-index": ["./packages/util/plugin-market-index/src"],
       "@deepseek-ai/dsh-plugin-package-inventory-deepseek": ["./packages/llm/plugin-package-inventory-deepseek/src"],
       "@deepseek-ai/dsh-polyhaven": ["./packages/gamedev/polyhaven/src"],
+      "@deepseek-ai/dsh-sculta": ["./packages/gamedev/sculta/src"],
       "@deepseek-ai/dsh-project-history": ["./packages/gamedev/project-history/src"],
       "@deepseek-ai/dsh-ptc-runtime": ["./packages/ptc-runtime/ptc-runtime/src"],
       "@deepseek-ai/dsh-ptc-runtime-node": ["./packages/ptc-runtime/ptc-runtime-node/src"],
