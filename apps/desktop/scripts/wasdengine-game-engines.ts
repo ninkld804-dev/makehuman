@@ -77,12 +77,33 @@ export async function assertNoGameEngineInApp(app: string): Promise<void> {
   refuseGameEngines(app, [...paths, ...archived.flat()])
 }
 
+/**
+ * Stop when a packaged app holds a Blender runtime, on disk or inside its `app.asar`: the Windows app downloads it on
+ * first use, so a `dsh-blender/runtime` folder, a `bpy` package, or a runtime archive means the installer carries it again.
+ * @param app - Folder that holds the packaged app, such as electron-builder's `win-unpacked`.
+ * @throws When the app holds one, where the error names each path, or the folder holds no `app.asar`.
+ */
+export async function assertNoBlenderRuntimeInApp(app: string): Promise<void> {
+  const paths = await pathsBelow(app)
+  const archives = paths.filter(path => basename(path) === 'app.asar')
+  if (archives.length === 0) throw new Error(`desktop runtime: ${app} holds no packaged app: it has no app.asar`)
+  const archived = await Promise.all(archives.map(async archive => archivedPaths((await readAsar(join(app, archive))).header, archive)))
+  const found = [...paths, ...archived.flat()].map(path => path.replaceAll('\\', '/')).filter(path => BLENDER_RUNTIME_PATH.test(path))
+  if (found.length > 0) {
+    throw new Error(`desktop runtime: the Windows app downloads the Blender runtime on first use, but ${app} holds ${[...new Set(found)].slice(0, 5).join(', ')}.`)
+  }
+}
+
+/** A path of a Blender runtime: the plugin package's `runtime` folder, Blender's `bpy` package, or the runtime's Python program. */
+const BLENDER_RUNTIME_PATH = /(?:@deepseek-ai\/dsh-blender\/runtime(?:\/|$)|site-packages\/bpy(?:\/|$)|blender-[^/]*-win32-x64\.tar\.gz$)/u
+
 async function main(): Promise<void> {
   const folder = process.argv[2]
   if (folder === undefined) throw new Error('desktop runtime: name the folder of the packaged app to check')
   const app = resolve(folder)
   await assertNoGameEngineInApp(app)
-  console.log(`desktop runtime: ${app} holds no part of a game engine`)
+  await assertNoBlenderRuntimeInApp(app)
+  console.log(`desktop runtime: ${app} holds no part of a game engine and no Blender runtime`)
 }
 
 if (process.argv[1] !== undefined && import.meta.filename === resolve(process.argv[1])) await main()

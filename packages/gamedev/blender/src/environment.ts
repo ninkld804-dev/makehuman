@@ -11,14 +11,15 @@ import { z } from 'zod'
 import {
   AGENT_IMAGE_MAX_EDGE, AppServerOptionFields, ShippedRuntimeFields, ShippedRuntimePath, WorkerError, findOnPath, firstExecutable,
   moveIntoPlace, newestFirst, nodeRuntimeUnpackHost, parseAppServerOptions, readPackedRuntime, readShippedRuntime, removeLeftover,
-  unpackPackedRuntime, untilTurn,
+  unpackPackedRuntime, unpackedRuntimeDirectory, untilTurn,
 } from '@deepseek-ai/dsh-app-mcp'
 import type {
   AppWorkerDependencies, AppWorkerScope, CommandArgv, CommandOptions, CommandResult, JsonObject, PackedRuntime, RuntimeUnpackHost,
   SetupHost, ShippedRuntimeHost, WorkerReady,
 } from '@deepseek-ai/dsh-app-mcp'
 import { downloadedNote, RuntimeDownloadError } from './runtime-download.ts'
-import type { BpyRuntimeDownloader } from './runtime-download.ts'
+import type { BpyRuntimeDownloader, DownloadedRecord, RuntimeDownloadCode } from './runtime-download.ts'
+import { manifestSourceProblem } from './runtime-pin.ts'
 import type { BlenderServerOptions } from './types.ts'
 
 /** A `bpy` package version such as `5.3.1`. */
@@ -105,7 +106,7 @@ const ServerOptions = z.strictObject({
   runtimeDownload: z.boolean(),
   runtimeVersion: z.string().min(1),
   runtimeManifestUrl: z.string().min(1),
-  runtimeManifestSha256: z.string().regex(/^(?:[0-9a-f]{64})?$/u),
+  runtimeManifestSha256: z.string(),
 })
 
 /**
@@ -115,7 +116,10 @@ const ServerOptions = z.strictObject({
  * @throws Error naming each missing, invalid, or unknown field.
  */
 export function parseServerOptions(value: JsonObject): BlenderServerOptions {
-  return parseAppServerOptions('Blender', ServerOptions, value)
+  const options = parseAppServerOptions('Blender', ServerOptions, value)
+  const problem = manifestSourceProblem(options.runtimeManifestUrl, options.runtimeManifestSha256)
+  if (problem !== undefined) throw new Error(`Blender plugin options: runtimeManifestUrl or runtimeManifestSha256 is invalid: ${problem}`)
+  return options
 }
 
 /** Why the worker environment could not be prepared; messages say how to fix it. */
@@ -126,11 +130,10 @@ export class BlenderSetupError extends Error {
    * @param code - `UV_NOT_FOUND` and `BLENDER_NOT_FOUND` for missing or misconfigured executables,
    * `BPY_INSTALL_FAILED` when uv could not create the bpy environment or it could not be moved into place,
    * `BLENDER_RUNTIME_INVALID` for a shipped bpy runtime that its `runtime.json` does not describe,
-   * `BLENDER_DOWNLOAD_FAILED` when the runtime download met a network or server failure, `BLENDER_DOWNLOAD_INVALID` when
-   * what arrived is not the pinned runtime.
+   * and the {@link RuntimeDownloadCode}s for the download of the runtime.
    * @param message - actionable description for the agent and the user.
    */
-  constructor(readonly code: 'UV_NOT_FOUND' | 'BLENDER_NOT_FOUND' | 'BPY_INSTALL_FAILED' | 'BLENDER_RUNTIME_INVALID' | 'BLENDER_DOWNLOAD_FAILED' | 'BLENDER_DOWNLOAD_INVALID', message: string) {
+  constructor(readonly code: 'UV_NOT_FOUND' | 'BLENDER_NOT_FOUND' | 'BPY_INSTALL_FAILED' | 'BLENDER_RUNTIME_INVALID' | RuntimeDownloadCode, message: string) {
     super(message)
   }
 }
@@ -263,8 +266,34 @@ export async function findPackedBpy(bundledRoot: string, host: ShippedRuntimeHos
   return await readPackedRuntime(bundledRoot, host, BpyRuntimeRecord, shippedInvalid)
 }
 
+/**
+ * The downloaded bpy runtime when its folder under `dataRoot` already holds it, which needs neither network nor archive.
+ * @param record - the fields that its `runtime.json` must have.
+ * @param dataRoot - the plugin's data directory.
+ * @param host - file reads and checks.
+ * @returns the runtime, or undefined when the folder holds none.
+ */
+async function findUnpackedBpy(record: DownloadedRecord, dataRoot: string, host: BlenderSetupHost): Promise<(ShippedBpy & { readonly unpacked: boolean }) | undefined> {
+  const paths = pathsOf(host.platform)
+  const directory = unpackedRuntimeDirectory(dataRoot, record.version, host.platform)
+  const text = await host.readTextFile(paths.join(directory, 'runtime.json'))
+  if (text === undefined) return undefined
+  let json: Record<string, unknown>
+  try {
+    json = JSON.parse(text) as Record<string, unknown>
+  } catch (error) {
+    // SyntaxError: a runtime.json that is not JSON describes no runtime, so the download installs it again.
+    void error
+    return undefined
+  }
+  if (typeof json !== 'object' || json === null) return undefined
+  const python = paths.join(directory, ...record.executable.split('/'))
+  const matches = (['version', 'bpy', 'platform', 'arch', 'executable'] as const).every(field => json[field] === record[field])
+  return matches && await host.isExecutable(python) ? { directory, python, bpy: record.bpy, unpacked: false } : undefined
+}
+
 /** What a launch needs of the runtime download. */
-export type RuntimeDownloads = Pick<BpyRuntimeDownloader, 'wanted' | 'fetch'>
+export type RuntimeDownloads = Pick<BpyRuntimeDownloader, 'wanted' | 'install'>
 
 /** How the shared unpack reports a bpy runtime archive that cannot run or cannot be moved into place. */
 const BPY_UNPACK_FAILURES = {
@@ -486,19 +515,21 @@ export async function resolveWorkerLaunch(
     }
     if (downloader?.wanted(host.platform, host.arch) === true) {
       try {
-        const fetched = await downloader.fetch(host.platform, host.arch, signal)
-        const runtime = await unpackShippedBpy(fetched, options.dataRoot, host, signal)
-        // The unpacked runtime is the copy that runs; the archive is 377 MB that nothing needs any more.
-        await removeLeftover(host, fetched.archive)
+        const installed = await downloader.install(host.platform, host.arch, signal,
+          async (packed, unpackSignal) => await unpackShippedBpy(packed, options.dataRoot, host, unpackSignal),
+          async record => await findUnpackedBpy(record, options.dataRoot, host))
+        const runtime = installed.value
         return {
           backend: 'bpy', shipped: false, argv: [runtime.python, ...BPY_PYTHON_OPTIONS, '-u', workerScript], env,
-          notes: runtime.unpacked ? [downloadedNote(fetched), `Unpacked the bpy runtime into ${runtime.directory} (first use).`] : [],
-          repair: `If the bpy runtime that WASD Engine downloaded into ${runtime.directory} is damaged, delete that folder so that the next start unpacks it again.`,
+          notes: installed.downloaded === undefined ? [] : [downloadedNote(installed.downloaded), `Unpacked the bpy runtime into ${runtime.directory} (first use).`],
+          repair: `If the bpy runtime that WASD Engine downloaded into ${runtime.directory} is damaged, delete that folder so that the next start downloads and unpacks it again.`,
         }
       } catch (error) {
-        if (error instanceof RuntimeDownloadError) download = new BlenderSetupError(error.code, error.message)
-        else if (error instanceof BlenderSetupError) download = error
-        else throw error
+        if (!(error instanceof RuntimeDownloadError)) throw error
+        const failure = new BlenderSetupError(error.code, error.message)
+        // A download that goes on in the background is not a failure to work around: the caller tries again.
+        if (error.code === 'BLENDER_DOWNLOAD_PENDING') throw failure
+        download = failure
       }
     }
     const uv = await findUv(options, host)
@@ -506,7 +537,7 @@ export async function resolveWorkerLaunch(
       try {
         const { python, installed } = await prepareBpy(uv, options, host, signal)
         const environment = bpyEnvironment(options, host.platform).directory
-        const notes = [...download === undefined ? [] : [`The bpy runtime could not be downloaded, so uv installs the bpy module instead. ${download.message}`], ...installed ? [`Installed Python ${options.pythonVersion} and bpy ${options.bpyVersion} into ${environment} (first use).`] : []]
+        const notes = [...download === undefined ? [] : [`The bpy runtime could not be installed from its download, so uv installs the bpy module instead. ${download.message}`], ...installed ? [`Installed Python ${options.pythonVersion} and bpy ${options.bpyVersion} into ${environment} (first use).`] : []]
         return {
           backend: 'bpy', shipped: false, argv: [python, ...BPY_PYTHON_OPTIONS, '-u', workerScript], env, notes,
           repair: `If the bpy environment at ${environment} is damaged, delete that folder so that the next start installs it again.`,
@@ -529,7 +560,7 @@ export async function resolveWorkerLaunch(
       ? 'The Blender plugin is set to the app backend, but no Blender installation was found. Install Blender (https://www.blender.org/download/) or set blenderPath, then call the tool again.'
       : `Neither uv nor Blender was found. ${SETUP_HELP}`)
   }
-  return appLaunch(blender, workerScript, env, download === undefined ? [] : [`The bpy runtime could not be downloaded, so Blender at ${blender} runs the tools instead. ${download.message}`])
+  return appLaunch(blender, workerScript, env, download === undefined ? [] : [`The bpy runtime could not be installed from its download, so Blender at ${blender} runs the tools instead. ${download.message}`])
 }
 
 /**

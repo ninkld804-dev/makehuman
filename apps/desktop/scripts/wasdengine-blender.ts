@@ -18,12 +18,13 @@
  * `runtime.json` must name the manifest's runtime and bpy versions and the packaged platform and architecture, name a
  * Python program that the archive holds, and list every unpacked file, and only those, with its SHA-256.
  *
- * Environment: `WASD_BLENDER_DIR` names a local folder holding `manifest.json` and its archives;
+ * Environment (the macOS app's packaging and the release check; the Windows app stages nothing): `WASD_BLENDER_DIR` names a local folder holding `manifest.json` and its archives;
  * `WASD_BLENDER_MANIFEST_URL` replaces the default manifest; `WASD_BLENDER_BUNDLE=0` packages without the runtime.
  */
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { BLENDER_RUNTIME_PIN } from '../../../packages/gamedev/blender/src/runtime-pin.ts'
 import {
   isRecord, parseRuntimeArchive, placeRuntimeArchive, stageRuntimeArchive, verifyListedFiles, type PinnedRuntime, type RuntimeArchive, type RuntimeTarget,
   type ShippedRuntime, type ShippedRuntimeKind,
@@ -33,13 +34,13 @@ import {
  * The Blender runtime that the Desktop app ships, pinned at the version that `wasdengine/blender/build.sh` builds by default.
  */
 export const BLENDER_RUNTIME: PinnedRuntime = {
-  label: 'Blender', environmentPrefix: 'WASD_BLENDER', packageName: '@deepseek-ai/dsh-blender', folder: 'runtime', version: '5.3.1-wasd.1',
-  manifestSha256: '217e91216fe01908fda4f6b359b7a3f5c48ce73b412f6e60cb1b300137bc37b7',
+  label: 'Blender', environmentPrefix: 'WASD_BLENDER', packageName: '@deepseek-ai/dsh-blender', folder: 'runtime', version: BLENDER_RUNTIME_PIN.version,
+  manifestSha256: BLENDER_RUNTIME_PIN.manifestSha256,
   shippedOn: target => target.platform !== 'win32',
 }
 
 /** Manifest of the Blender runtime release that `wasdengine/blender/build.sh` builds by default. */
-export const BLENDER_MANIFEST_URL = `https://github.com/WASDEngine/WASD-Engine/releases/download/blender-${BLENDER_RUNTIME.version}/manifest.json`
+export const BLENDER_MANIFEST_URL = BLENDER_RUNTIME_PIN.manifestUrl
 
 /** A format 1 Blender runtime manifest, as `wasdengine/blender/runtime.py` writes it. */
 interface Manifest {

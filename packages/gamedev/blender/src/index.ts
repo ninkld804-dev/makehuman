@@ -18,7 +18,7 @@ import type {} from '@deepseek-ai/dsh-mcp-manager'
 import { BPY_VERSION_PATTERN, MIN_MODEL_TIMEOUT_MS, MIN_SHEET_PIXELS, PYTHON_VERSION_PATTERN } from './environment.ts'
 import { BLENDER_GAME_MCP_DESCRIPTION, BLENDER_INSTRUCTIONS, BLENDER_SERVER_NAME } from './instructions.ts'
 import { WASD_MODEL_REFERENCE } from './model-reference.ts'
-import { DEFAULT_RUNTIME_MANIFEST_SHA256, DEFAULT_RUNTIME_MANIFEST_URL, DEFAULT_RUNTIME_VERSION } from './runtime-download.ts'
+import { BLENDER_RUNTIME_PIN, manifestSourceProblem } from './runtime-pin.ts'
 import { MODEL_UPLOADS_FOLDER, ModelUploader, signInAccess } from './model-uploads.ts'
 import type { BlenderBackend } from './types.ts'
 
@@ -149,7 +149,7 @@ export interface Config extends AppMcpConfig {
   runtimeVersion: string
   /** Manifest of the runtime release: an https URL, or http from this computer. */
   runtimeManifestUrl: string
-  /** SHA-256 of the manifest's bytes, which pins the manifest and its archives; empty accepts any manifest. */
+  /** SHA-256 of the manifest's bytes, which pins the manifest and its archives; empty is allowed only for a manifest on this computer. */
   runtimeManifestSha256: string
 }
 
@@ -184,9 +184,9 @@ export const Config: z<Partial<Config>, Config> = z.object({
   modelUploadKeepMs: z.natural().min(1).default(24 * 60 * 60 * 1000),
   modelUploadPendingBytes: z.natural().default(1024 ** 3),
   runtimeDownload: z.boolean().default(true),
-  runtimeVersion: z.string().min(1).default(DEFAULT_RUNTIME_VERSION),
-  runtimeManifestUrl: z.string().pattern(/^https:\/\/|^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])[:/]/u).default(DEFAULT_RUNTIME_MANIFEST_URL),
-  runtimeManifestSha256: z.string().pattern(/^(?:[0-9a-f]{64})?$/u).default(DEFAULT_RUNTIME_MANIFEST_SHA256),
+  runtimeVersion: z.string().min(1).default(BLENDER_RUNTIME_PIN.version),
+  runtimeManifestUrl: z.string().min(1).default(BLENDER_RUNTIME_PIN.manifestUrl),
+  runtimeManifestSha256: z.string().default(BLENDER_RUNTIME_PIN.manifestSha256),
   // Schemastery erases object field types on dict; the shared Config declares their output types.
   ...AppMcpConfig.dict as { [Key in keyof AppMcpConfig]: z<unknown, AppMcpConfig[Key]> },
 })
@@ -235,7 +235,8 @@ function uploadModels(ctx: Context, config: Config): void {
  * Register the Blender MCP server for this plugin's lifetime, and upload the models that `build_models` builds.
  * @param ctx - plugin context with the MCP server manager.
  * @param config - validated configuration.
- * @throws Error when dataRoot, uvPath, blenderPath, or addonStore is not absolute, or when `modelTimeoutMs` is more
+ * @throws Error when dataRoot, uvPath, blenderPath, or addonStore is not absolute, when `runtimeManifestUrl` is not an https URL
+ *   (or an http URL of this computer) or `runtimeManifestSha256` is empty for one, or when `modelTimeoutMs` is more
  *   than one tool call may take; the errors of `registerAppMcpPlugin`.
  */
 export function apply(ctx: Context, config: Config): void {
@@ -243,6 +244,10 @@ export function apply(ctx: Context, config: Config): void {
   if (config.modelTimeoutMs > callMs) {
     throw new Error(`Blender plugin: modelTimeoutMs (${String(config.modelTimeoutMs)}) must be at most toolCallTimeoutMs less `
       + `${String(TOOL_CALL_RESERVE_MS)} (${String(callMs)}), the time that one build_models call may take`)
+  }
+  const sourceProblem = manifestSourceProblem(config.runtimeManifestUrl, config.runtimeManifestSha256)
+  if (sourceProblem !== undefined) {
+    throw new Error(`Blender plugin: runtimeManifestUrl or runtimeManifestSha256 is invalid: ${sourceProblem}`)
   }
   registerAppMcpPlugin(ctx, config, {
     app: 'Blender',

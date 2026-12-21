@@ -193,25 +193,14 @@ jobs:
       - name: Package the installer
         run: pnpm run package:desktop:win:x64:unsigned
 
-      # Also reads the list of files inside app.asar, where packaging puts a folder that no asarUnpack pattern names.
-      - name: Check that the packaged app holds no game engine
+      # Also reads the list of files inside app.asar, where packaging puts a folder that no asarUnpack pattern names. The
+      # same script fails when the app holds a Blender runtime, on disk or inside app.asar, or no app.asar at all: the Blender
+      # plugin downloads its runtime on first use, and a bundled one is 377 MB of installer.
+      - name: Check that the packaged app holds no game engine and no Blender runtime
         run: pnpm --filter @deepseek-ai/dsh-desktop exec tsx scripts/wasdengine-game-engines.ts .desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked
 
       # The app ships GIMP's runtime as its archive, which the GIMP plugin unpacks under its data folder on first use,
-      # because the runtime's deepest files would pass Windows' path length limit below the install folder. It ships no
-      # Blender: the Blender plugin downloads the runtime on its first tool call, so a runtime folder or any file of one in
-      # the package means the installer carries the 377 MB archive again.
-      - name: Check that the installer does not bundle Blender
-        run: |
-          # The plugin's files live inside app.asar; only an unpacked runtime would put a folder here.
-          $package = 'apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/win-unpacked/resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/dsh-blender'
-          if (Test-Path -LiteralPath $package) {
-            $runtime = Join-Path $package 'runtime'
-            if (Test-Path -LiteralPath $runtime) { throw "The packaged app bundles a Blender runtime at $runtime; the plugin must download it on first use" }
-            $large = Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object { $_.Name -like '*.tar.gz' -or $_.Length -gt 50MB }
-            if ($large) { throw "The Blender plugin package holds large files: $($large.FullName -join ', ')" }
-          }
-          Write-Output 'The installer holds no Blender runtime; the Blender plugin downloads it on first use.'
+      # because the runtime's deepest files would pass Windows' path length limit below the install folder.
 
       # Unpacks the archive with Windows' own tar.exe into a data folder whose path holds characters outside ASCII, as
       # the GIMP plugin does on first use, and runs gimp-console there as the plugin runs it.

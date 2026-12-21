@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { localMacOSPackageEnvironment } from '../scripts/desktop-package-environment.mjs'
 import { applyWasdengineBlender, BLENDER_ASAR_UNPACK, GIMP_ASAR_UNPACK } from '../scripts/wasdengine-builder-config.mjs'
+import { BLENDER_RUNTIME_PIN } from '../../../packages/gamedev/blender/src/runtime-pin.ts'
 import { BLENDER_MANIFEST_URL, BLENDER_RUNTIME, blenderReleaseProblems, placeBlenderRuntime, stageBlenderRuntime } from '../scripts/wasdengine-blender.ts'
 
 const posix = process.platform === 'win32' ? describe.skip : describe
@@ -136,20 +137,12 @@ posix('Blender staging', () => {
     expect(BLENDER_RUNTIME.shippedOn?.(TARGET)).toBe(true)
   })
 
-  it('pins the same release as the plugin defaults that the downloaded runtime comes from', async () => {
-    const plugin = await readFile(new URL('../../../packages/gamedev/blender/src/runtime-download.ts', import.meta.url), 'utf8')
-    expect(plugin).toContain(`DEFAULT_RUNTIME_VERSION = '${BLENDER_RUNTIME.version}'`)
-    expect(plugin).toContain(`DEFAULT_RUNTIME_MANIFEST_SHA256 = '${BLENDER_RUNTIME.manifestSha256}'`)
-    expect(plugin).toContain(`DEFAULT_RUNTIME_MANIFEST_URL = \`https://github.com/WASDEngine/WASD-Engine/releases/download/blender-\${DEFAULT_RUNTIME_VERSION}/manifest.json\``)
+  it('pins the release that the plugin downloads from its one source', async () => {
+    expect(BLENDER_RUNTIME).toMatchObject({ version: BLENDER_RUNTIME_PIN.version, manifestSha256: BLENDER_RUNTIME_PIN.manifestSha256 })
+    expect(BLENDER_MANIFEST_URL).toBe(BLENDER_RUNTIME_PIN.manifestUrl)
     expect(BLENDER_MANIFEST_URL).toContain(`blender-${BLENDER_RUNTIME.version}/manifest.json`)
-  })
-
-  it('ships nothing for a platform the manifest has no build for, or with WASD_BLENDER_BUNDLE=0', async () => {
-    const dsh = await dshTree()
-    const out = await release()
-    expect(await stageBlenderRuntime(dsh, { platform: 'win32', arch: 'x64' }, { WASD_BLENDER_DIR: out })).toBeUndefined()
-    expect(await stageBlenderRuntime(dsh, TARGET, { WASD_BLENDER_DIR: out, WASD_BLENDER_BUNDLE: '0' })).toBeUndefined()
-    await expect(stat(shipped(dsh))).rejects.toMatchObject({ code: 'ENOENT' })
+    const plugin = await readFile(new URL('../../../packages/gamedev/blender/src/index.ts', import.meta.url), 'utf8')
+    for (const field of ['version', 'manifestUrl', 'manifestSha256']) expect(plugin).toContain(`BLENDER_RUNTIME_PIN.${field}`)
   })
 
   it('rejects an archive or runtime that does not match its manifest or its runtime.json, and leaves no runtime behind', async () => {

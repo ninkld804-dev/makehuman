@@ -22,7 +22,7 @@ const OPTIONS: BlenderServerOptions = {
   workerReclaimIdleMs: 120_000, addonStore: '', maxScripts: 4, scriptMemoryBytes: 0, scriptCores: 0, keptScriptResults: 20, scriptLogBytes: 16 * 1024 ** 2,
   executePreviewEdge: 512, executePreviewMaxEdge: 768, modelTimeoutMs: 300_000, modelPictureEdge: 384, sheetMaxPixels: 1_150_000,
   modelUploads: false,
-  runtimeDownload: true, runtimeVersion: '5.2.3-wasd.1', runtimeManifestUrl: 'https://example.test/manifest.json', runtimeManifestSha256: '',
+  runtimeDownload: true, runtimeVersion: '5.2.3-wasd.1', runtimeManifestUrl: 'https://example.test/manifest.json', runtimeManifestSha256: 'a'.repeat(64),
 }
 const VENV = '/data/blender/venv-py3.13-bpy5.2.3'
 const VENV_PYTHON = `${VENV}/bin/python`
@@ -921,24 +921,24 @@ describe('resolveWorkerLaunch with a runtime download', () => {
     return host
   }
 
-  /** A downloader stand-in that hands over the archive, or fails as the given error. */
+  /** A downloader stand-in that unpacks the archive it hands over, or fails as the given error. */
   function downloader(outcome: Error | 'ok'): RuntimeDownloads {
     return {
       wanted: () => true,
-      fetch: async () => {
+      install: async (_platform, _arch, installSignal, unpack) => {
         if (outcome !== 'ok') throw outcome
-        return { directory: DOWNLOADS, archive: DOWNLOADED, bytes: 361_000_000, sha256: 'a'.repeat(64), record: { ...WIN_RUNTIME, format: 1 as const } }
+        const packed = { directory: DOWNLOADS, archive: DOWNLOADED, bytes: 361_000_000, sha256: 'a'.repeat(64), record: { ...WIN_RUNTIME, format: 1 as const } }
+        return { value: await unpack(packed, installSignal), downloaded: packed }
       },
     }
   }
 
-  it('unpacks the downloaded archive, deletes it, and says so', async () => {
+  it('unpacks the downloaded archive and says so', async () => {
     const host = downloadedHost()
     const launch = await resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, host, signal, downloader('ok'))
     expect(launch).toMatchObject({ backend: 'bpy', shipped: false, argv: [WIN_PYTHON, '-I', '-X', 'utf8', '-u', SCRIPT] })
     expect(launch.notes[0]).toMatch(/^Downloaded the bpy runtime 5\.2\.3-wasd\.1 \(361 MB\) on first use and checked its SHA-256\./u)
     expect(launch.notes[1]).toContain(`Unpacked the bpy runtime into ${WIN_UNPACKED}`)
-    expect(host.removed).toContain(DOWNLOADED)
   })
 
   it('falls back to uv, and quotes the failure, when the download fails', async () => {
@@ -946,7 +946,7 @@ describe('resolveWorkerLaunch with a runtime download', () => {
     const host = downloadedHost([WIN_UV])
     const launch = await resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, host, signal, downloader(offline))
     expect(launch.argv[0]).toContain('venv-py3.13-bpy5.2.3')
-    expect(launch.notes[0]).toContain('could not be downloaded, so uv installs the bpy module instead. Cannot reach the Blender runtime manifest.')
+    expect(launch.notes[0]).toContain('could not be installed from its download, so uv installs the bpy module instead. Cannot reach the Blender runtime manifest.')
   })
 
   it('throws the download failure when neither uv nor Blender exists, and passes a cancellation through', async () => {
@@ -957,12 +957,35 @@ describe('resolveWorkerLaunch with a runtime download', () => {
     await expect(resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, downloadedHost(), signal, downloader(cancelled))).rejects.toBe(cancelled)
   })
 
+  it('does not fall back while the download goes on, and reports a failed unpack as its own failure', async () => {
+    const pending = new RuntimeDownloadError('BLENDER_DOWNLOAD_PENDING', 'Blender is downloading its runtime on first use.')
+    await expect(resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, downloadedHost([WIN_UV]), signal, downloader(pending)))
+      .rejects.toMatchObject({ name: 'BlenderSetupError', code: 'BLENDER_DOWNLOAD_PENDING' })
+    const unpack = new RuntimeDownloadError('BLENDER_UNPACK_FAILED', 'The downloaded Blender runtime could not be unpacked: tar failed.')
+    await expect(resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, downloadedHost(), signal, downloader(unpack)))
+      .rejects.toMatchObject({ code: 'BLENDER_UNPACK_FAILED' })
+  })
+
   it('runs an installed Blender after a failed download under auto', async () => {
     const blender = 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe'
     const host = downloadedHost([blender], { 'C:\\Program Files\\Blender Foundation': ['Blender 5.0'] })
     host.env.ProgramFiles = 'C:\\Program Files'
     const launch = await resolveWorkerLaunch(WIN_OPTIONS, SCRIPT, NONE, host, signal, downloader(new RuntimeDownloadError('BLENDER_DOWNLOAD_FAILED', 'offline')))
     expect(launch).toMatchObject({ backend: 'app' })
-    expect(launch.notes[0]).toContain('could not be downloaded, so Blender at')
+    expect(launch.notes[0]).toContain('could not be installed from its download, so Blender at')
+  })
+})
+
+describe('parseServerOptions manifest source', () => {
+  it.each([
+    ['an http URL that only looks like this computer', 'http://127.0.0.1:80@evil.test/manifest.json', 'a'.repeat(64)],
+    ['an unpinned manifest on another computer', 'https://example.test/manifest.json', ''],
+    ['a SHA-256 of the wrong form', 'https://example.test/manifest.json', 'ABC'],
+  ])('refuses %s', (_name, runtimeManifestUrl, runtimeManifestSha256) => {
+    expect(() => parseServerOptions({ ...OPTIONS, runtimeManifestUrl, runtimeManifestSha256 })).toThrow(/runtimeManifestUrl or runtimeManifestSha256/)
+  })
+
+  it('accepts an unpinned manifest on this computer', () => {
+    expect(parseServerOptions({ ...OPTIONS, runtimeManifestUrl: 'http://localhost:8080/manifest.json', runtimeManifestSha256: '' }).runtimeManifestSha256).toBe('')
   })
 })
