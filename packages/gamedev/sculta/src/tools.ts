@@ -7,12 +7,12 @@
  */
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rm, stat } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import { defineTool, ToolArgsError, type InferValue, type ToolDefinition, type ToolRunContext } from '@deepseek-ai/dsh-tools'
-import { ATTACHED_IMAGE_SCHEMA, checkedInteger, shownPreview, type PreviewSurface } from '@deepseek-ai/dsh-game-mcp/kit'
+import { ATTACHED_IMAGE_SCHEMA, checkedInteger, pathWithin, shownPreview, type PreviewSurface } from '@deepseek-ai/dsh-game-mcp/kit'
 import {
   checkExit, convertArguments, evalArguments, inspectArguments, lintArguments, MAX_PREVIEW_SIZE, MESH_EXTENSIONS, parseObservation, PIVOTS,
   planOutputs, PROFILES, renderArguments, runProcess, specArguments, UNITS, VIEWS, type ConvertOptions, type EvalOptions, type OutputPlan,
@@ -30,19 +30,18 @@ export interface ScultaToolHost {
   readonly runtime: ScultaRuntime
   /** Time limit of one Sculta process in milliseconds. */
   readonly commandTimeoutMs: number
-  /** Time limit that covers the first call's download, in milliseconds. */
+  /** Time limit that the first call's download adds to the process limit, in milliseconds. */
   readonly downloadTimeoutMs: number
   /** Most bytes of text one process may print. */
   readonly maxOutputBytes: number
   /** Absolute folder for preview images that a call does not keep. */
   readonly scratchRoot: string
   /**
-   * Resolve a path against the calling Session's working directory.
-   * @param requested - the path the call names, or undefined for the working directory itself.
+   * The calling Session's working directory, the only folder whose files the tools read and write.
    * @param exec - the call's execution.
-   * @returns the absolute path: an absolute one as it is.
+   * @returns the absolute folder.
    */
-  resolve(requested: string | undefined, exec: ToolRunContext): Promise<string>
+  workingDirectory(exec: ToolRunContext): Promise<string>
 }
 
 /** How the definitions show preview images. */
@@ -86,7 +85,7 @@ const VIEW_PARAMETER = {
   description: 'Camera for the PNG: iso, front, back, right, left, top, or quad (front, right, top, and iso in one image, the default).',
 } as const
 
-const SIZE_PARAMETER = { type: 'integer', description: `Edge of the PNG in pixels, 1 to ${MAX_PREVIEW_SIZE}. Default: 512; the model sees a small image either way.` } as const
+const SIZE_PARAMETER = { type: 'integer', description: `Edge of the PNG in pixels, 1 to ${MAX_PREVIEW_SIZE}. Default: Sculta's 512.` } as const
 
 const UNIT_PARAMETER = { type: 'string', enum: [...UNITS], description: 'Unit of the numbers in the script: m (default), cm, mm, um, in, or ft. Exported files carry it.' } as const
 
@@ -177,9 +176,7 @@ interface EvalArgs {
   readonly size?: number
 }
 
-async function evalOptions(
-  host: ScultaToolHost, args: EvalArgs, exec: ToolRunContext,
-): Promise<{ options: EvalOptions; preview: PreviewOptions }> {
+function evalOptions(root: string, args: EvalArgs): { options: EvalOptions; preview: PreviewOptions } {
   const size = args.size === undefined ? undefined : checkedInteger(args.size, 512, 'size', 1, MAX_PREVIEW_SIZE, fail)
   if (args.smooth !== undefined && !(args.smooth >= 0 && args.smooth <= 180)) fail('smooth is an angle from 0 to 180 degrees.')
   return {
@@ -191,19 +188,49 @@ async function evalOptions(
       ...args.pivot === undefined ? {} : { pivot: args.pivot },
       ...args.smooth === undefined ? {} : { smooth: args.smooth },
       // A script may read the files of the project and nothing outside it.
-      fsRoot: await host.resolve(undefined, exec),
+      fsRoot: root,
     },
     preview: { ...args.view === undefined ? {} : { view: args.view }, ...size === undefined ? {} : { size } },
   }
 }
 
-async function resolvedPlan(
-  host: ScultaToolHost, paths: readonly string[], exec: ToolRunContext,
-): Promise<{ plan: OutputPlan; absolute: string[] }> {
-  const absolute = await Promise.all(paths.map(path => host.resolve(path, exec)))
-  const plan = planOutputs(absolute)
-  for (const path of absolute) await mkdir(dirname(path), { recursive: true })
-  return { plan, absolute }
+/**
+ * Resolve a path the call names against the working directory.
+ * @param root - the working directory.
+ * @param requested - a relative path, or an absolute one inside the working directory.
+ * @returns the absolute path.
+ * @throws ToolArgsError for a path outside the working directory, as `../x` or an absolute path elsewhere. A symbolic link
+ * inside it that points outside is not followed up.
+ */
+function inside(root: string, requested: string): string {
+  const absolute = resolve(root, requested)
+  if (pathWithin(root, absolute) === undefined) fail(`${requested} is outside the working directory ${root}; the Sculta tools read and write only inside it.`)
+  return absolute
+}
+
+/** Validate output paths without touching the disk: inside the working directory, with supported extensions. */
+function outputPlan(root: string, paths: readonly string[]): { plan: OutputPlan; absolute: string[] } {
+  const absolute = paths.map(path => inside(root, path))
+  return { plan: planOutputs(absolute), absolute }
+}
+
+async function exists(path: string): Promise<boolean> {
+  return await stat(path).then(() => true, () => false)
+}
+
+/**
+ * Make the folders of the outputs, run the work, and when it fails remove the outputs that did not exist before, so a
+ * timeout or a rejected script leaves no half-written file.
+ */
+async function cleaningUp<T>(paths: readonly string[], work: () => Promise<T>): Promise<T> {
+  const existed = await Promise.all(paths.map(exists))
+  for (const path of paths) await mkdir(dirname(path), { recursive: true })
+  try {
+    return await work()
+  } catch (error) {
+    await Promise.all(paths.filter((_, index) => existed[index] !== true).map(path => rm(path, { force: true })))
+    throw error
+  }
 }
 
 async function run(
@@ -253,7 +280,7 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
       + `${OUTPUT_FORMATS}. A .png output is shown to you as an image. Each call starts from an empty scene, so give the whole script every time. Sculta is a small headless engine: use Blender (blender_* tools) only for Cycles rendering or baking, FBX or .blend files, rigging and animation, or video. For the language, call sculta_spec.`,
     parameters: {
       script: SCRIPT_PARAMETER,
-      outputs: { type: 'array', items: { type: 'string' }, description: `Files to write, relative to the working directory or absolute; the extension picks the format. Any of ${OUTPUT_FORMATS}. Existing files are overwritten. Default: write nothing.` },
+      outputs: { type: 'array', items: { type: 'string' }, description: `Files to write, relative to the working directory; the extension picks the format. Any of ${OUTPUT_FORMATS}. Existing files are overwritten. Default: write nothing.` },
       unit: UNIT_PARAMETER, scene: SCENE_PARAMETER, strict: STRICT_PARAMETER, critique: CRITIQUE_PARAMETER, pivot: PIVOT_PARAMETER,
       smooth: SMOOTH_PARAMETER, view: VIEW_PARAMETER, size: SIZE_PARAMETER,
     },
@@ -261,28 +288,35 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
     timeoutMs,
     async execute(args, exec) {
       const script = checkedScript(args.script)
-      const { options, preview } = await evalOptions(host, args, exec)
-      const { plan, absolute } = await resolvedPlan(host, args.outputs ?? [], exec)
-      const result = await run(host, evalArguments(options, plan, preview), options.fsRoot ?? '', exec, script)
-      return await resultOf(surface, exec, result, absolute, plan.render)
+      const root = await host.workingDirectory(exec)
+      const { options, preview } = evalOptions(root, args)
+      const { plan, absolute } = outputPlan(root, args.outputs ?? [])
+      return await cleaningUp(absolute, async () => {
+        const result = await run(host, evalArguments(options, plan, preview), root, exec, script)
+        return await resultOf(surface, exec, result, absolute, plan.render)
+      })
     },
   }), defineTool({
     name: 'sculta_render',
     description: 'Look at a Sculta-Pipe script: renders a zero-GPU studio preview and shows it to you as an image, in milliseconds. Use it after every change to a model you are building; the default quad view shows front, right, top, and iso together, and a single view such as front shows a thin edge. Pass path to keep the PNG. For Cycles-quality renders use Blender instead.',
-    parameters: { script: SCRIPT_PARAMETER, view: VIEW_PARAMETER, size: SIZE_PARAMETER, scene: SCENE_PARAMETER, strict: STRICT_PARAMETER, unit: UNIT_PARAMETER, path: { type: 'string', description: 'Keep the PNG here, relative to the working directory or absolute. Default: show it without saving a file.' } },
+    parameters: { script: SCRIPT_PARAMETER, view: VIEW_PARAMETER, size: SIZE_PARAMETER, scene: SCENE_PARAMETER, strict: STRICT_PARAMETER, unit: UNIT_PARAMETER, path: { type: 'string', description: 'Keep the PNG here, relative to the working directory. Default: show it without saving a file.' } },
     output: { schema: RESULT_SCHEMA, render: (_args, value) => [...textBlocks(renderResult('Sculta rendered the preview', value)), ...imageBlocks(value)] },
     timeoutMs,
-    isConcurrencySafe: () => true,
+    // Two renders that keep a PNG at one path would write the same file.
+    isConcurrencySafe: args => args.path === undefined,
     async execute(args, exec) {
       const script = checkedScript(args.script)
-      const { options, preview } = await evalOptions(host, { ...args, critique: false }, exec)
-      const kept = args.path === undefined ? undefined : (await resolvedPlan(host, [args.path], exec)).plan.render
+      const root = await host.workingDirectory(exec)
+      const { options, preview } = evalOptions(root, { ...args, critique: false })
+      const kept = args.path === undefined ? undefined : outputPlan(root, [args.path]).plan.render
       if (args.path !== undefined && kept === undefined) fail('path must end in .png.')
       const png = kept ?? join(host.scratchRoot, `preview-${randomUUID()}.png`)
       if (kept === undefined) await mkdir(host.scratchRoot, { recursive: true })
       try {
-        const result = await run(host, renderArguments(options, png, preview), options.fsRoot ?? '', exec, script)
-        return await resultOf(surface, exec, result, kept === undefined ? [] : [kept], png)
+        return await cleaningUp(kept === undefined ? [] : [kept], async () => {
+          const result = await run(host, renderArguments(options, png, preview), root, exec, script)
+          return await resultOf(surface, exec, result, kept === undefined ? [] : [kept], png)
+        })
       } finally {
         if (kept === undefined) await rm(png, { force: true })
       }
@@ -292,7 +326,7 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
     description: `Write 3D files with Sculta, the fast way to export: from a script (evaluates it, then writes), or from an existing file in input (converts it: .glb, .gltf, .obj, .stl, .3mf, .ply, .usda, .usdz, .dae, .amf, .x3d, .wrl, .off, .vox, .step, .dxf, .svg, and .fbx or .blend files that Sculta can read). Formats: ${OUTPUT_FORMATS}. Several outputs in one call share one evaluation. Units and Y-up or Z-up axes are converted. Use .glb or .gltf for Godot, .stl or .3mf for printing, .step for CAD, .usdz for Apple AR. Sculta cannot write .fbx or .blend: for those, export .glb and use Blender.`,
     parameters: {
       script: { type: 'string', description: 'Sculta-Pipe source to evaluate. Give exactly one of script and input.' },
-      input: { type: 'string', description: 'Existing 3D file to convert, relative to the working directory or absolute. Give exactly one of script and input.' },
+      input: { type: 'string', description: 'Existing 3D file to convert, relative to the working directory. Give exactly one of script and input.' },
       outputs: { type: 'array', required: true, items: { type: 'string' }, description: `Files to write; the extension picks the format. Any of ${OUTPUT_FORMATS}. Existing files are overwritten.` },
       unit: UNIT_PARAMETER, scene: SCENE_PARAMETER, strict: STRICT_PARAMETER, pivot: PIVOT_PARAMETER, smooth: SMOOTH_PARAMETER,
       view: VIEW_PARAMETER, size: SIZE_PARAMETER,
@@ -308,13 +342,11 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
     async execute(args, exec) {
       if ((args.script === undefined) === (args.input === undefined)) fail('Give exactly one of script and input.')
       if (args.outputs.length === 0) fail('outputs is empty; name at least one file.')
-      const { absolute, plan } = await resolvedPlan(host, args.outputs, exec)
-      const { options, preview } = await evalOptions(host, { ...args, critique: false }, exec)
-      if (args.script !== undefined) {
-        const result = await run(host, evalArguments(options, plan, preview), options.fsRoot ?? '', exec, checkedScript(args.script))
-        return await resultOf(surface, exec, result, absolute, plan.render)
-      }
-      const input = await host.resolve(args.input, exec)
+      const root = await host.workingDirectory(exec)
+      const { options, preview } = evalOptions(root, { ...args, critique: false })
+      const { absolute, plan } = outputPlan(root, args.outputs)
+      const script = args.script === undefined ? undefined : checkedScript(args.script)
+      const input = args.input === undefined ? undefined : inside(root, args.input)
       const voxelResolution = args.voxelResolution === undefined ? undefined : checkedInteger(args.voxelResolution, 32, 'voxelResolution', 4, 128, fail)
       const convert: ConvertOptions = {
         merge: args.merge ?? false,
@@ -324,14 +356,18 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
         ...args.section === undefined ? {} : { section: args.section },
         ...voxelResolution === undefined ? {} : { voxelResolution },
       }
-      const result = await run(host, convertArguments(input, absolute, convert, preview), options.fsRoot ?? '', exec)
-      return await resultOf(surface, exec, result, absolute, plan.render)
+      return await cleaningUp(absolute, async () => {
+        const result = script === undefined
+          ? await run(host, convertArguments(input ?? '', absolute, convert, preview), root, exec)
+          : await run(host, evalArguments(options, plan, preview), root, exec, script)
+        return await resultOf(surface, exec, result, absolute, plan.render)
+      })
     },
   }), defineTool({
     name: 'sculta_inspect',
     description: 'Measure a model with Sculta: for a file (input), its parts\' size, volume, watertightness, non-manifold edges, genus, and detected features (planes, bores, bosses, symmetry, wall thickness); for a script, the same checks plus craftsmanship lint with a contact graph of the parts (intersecting, touching, near gap). Use it to verify a model before you call it done.',
     parameters: {
-      input: { type: 'string', description: 'Existing mesh file to inspect, relative to the working directory or absolute. Give exactly one of input and script.' },
+      input: { type: 'string', description: 'Existing mesh file to inspect, relative to the working directory. Give exactly one of input and script.' },
       script: { type: 'string', description: 'Sculta-Pipe source to evaluate and lint. Give exactly one of input and script.' },
       unit: UNIT_PARAMETER,
       profile: { type: 'string', enum: [...PROFILES], description: 'For a script: lint thresholds: general (default), mechanical, or print.' },
@@ -342,12 +378,13 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
     isConcurrencySafe: () => true,
     async execute(args, exec) {
       if ((args.script === undefined) === (args.input === undefined)) fail('Give exactly one of input and script.')
-      const { options } = await evalOptions(host, { ...args, strict: false }, exec)
+      const root = await host.workingDirectory(exec)
+      const { options } = evalOptions(root, { ...args, strict: false })
       if (args.script !== undefined) {
-        const result = await run(host, lintArguments(options, args.profile ?? 'general'), options.fsRoot ?? '', exec, checkedScript(args.script))
+        const result = await run(host, lintArguments(options, args.profile ?? 'general'), root, exec, checkedScript(args.script))
         return { report: parseObservation(result.stdout).text, linted: true }
       }
-      const result = await run(host, inspectArguments(await host.resolve(args.input, exec), args.unit), options.fsRoot ?? '', exec)
+      const result = await run(host, inspectArguments(inside(root, args.input ?? ''), args.unit), root, exec)
       return { report: parseObservation(result.stdout).text, linted: false }
     },
   }), defineTool({
@@ -358,7 +395,7 @@ export function scultaToolDefinitions(host: ScultaToolHost, surface: ScultaToolS
     timeoutMs,
     isConcurrencySafe: () => true,
     async execute(args, exec) {
-      const result = await run(host, specArguments(args.topic), await host.resolve(undefined, exec), exec)
+      const result = await run(host, specArguments(args.topic), await host.workingDirectory(exec), exec)
       return { spec: result.stdout.trim() }
     },
   })]

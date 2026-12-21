@@ -3,8 +3,10 @@
  * code that names what comes next:
  * - `SCULTA_UNSUPPORTED_PLATFORM`: the release manifest lists no Sculta build for this operating system and processor;
  *   set `binaryPath` to a Sculta executable built for it.
- * - `SCULTA_RUNTIME_MANIFEST`: the release manifest cannot be used: it is not the pinned file, not valid, names another
- *   runtime version or upstream commit than the plugin pins, or lists a download that is not an https URL.
+ * - `SCULTA_PLATFORM_UNAVAILABLE`: the plugin pins no SHA-256 for this platform's build yet, so nothing downloads or runs
+ *   there; set `binaryPath` to a Sculta executable built for it.
+ * - `SCULTA_RUNTIME_MANIFEST`: the release manifest cannot be used: it is not valid, names another runtime version,
+ *   upstream commit, or SHA-256 than the plugin pins, or lists a URL that is not https.
  * - `SCULTA_DOWNLOAD_FAILED`: Sculta could not be downloaded, because the network or the server failed; nothing was
  *   installed, so try again later.
  * - `SCULTA_INTEGRITY`: the download or the installed executable has a size or SHA-256 other than the manifest
@@ -29,6 +31,7 @@ import { HarnessError } from '@deepseek-ai/dsh-error'
 /** Every code of a Sculta failure; the module documentation gives each one's meaning. */
 export const SCULTA_ERROR_CODES = [
   'SCULTA_UNSUPPORTED_PLATFORM',
+  'SCULTA_PLATFORM_UNAVAILABLE',
   'SCULTA_RUNTIME_MANIFEST',
   'SCULTA_DOWNLOAD_FAILED',
   'SCULTA_INTEGRITY',

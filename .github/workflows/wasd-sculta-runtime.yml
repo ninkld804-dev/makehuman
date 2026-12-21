@@ -30,7 +30,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The inputs must be what the plugin pins, so a run cannot publish a build that the plugin would refuse or, worse, accept.
+  check:
+    name: Check the inputs against the plugin's pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - name: Check out the pin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packages/gamedev/sculta/src/pin.ts
+
+      - name: Compare the version and the commit with src/pin.ts
+        run: |
+          pin=packages/gamedev/sculta/src/pin.ts
+          pinned_version=$(sed -n "s/^export const SCULTA_RUNTIME_VERSION = '\(.*\)'$/\1/p" "$pin")
+          pinned_commit=$(sed -n "s/^export const SCULTA_UPSTREAM_COMMIT = '\(.*\)'$/\1/p" "$pin")
+          [ "$VERSION" = "$pinned_version" ] || { echo "::error::version $VERSION is not the pinned $pinned_version"; exit 1; }
+          [ "$COMMIT" = "$pinned_commit" ] || { echo "::error::commit $COMMIT is not the pinned $pinned_commit"; exit 1; }
+
   build:
+    needs: check
     name: Build ${{ matrix.artifact }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -60,6 +89,8 @@ jobs:
       COMMIT: ${{ inputs.commit }}
       TARGET: ${{ matrix.target }}
       FILE: ${{ matrix.file }}
+      # Pinned so that a rebuild of the same commit uses the same compiler.
+      RUST_VERSION: 1.97.0
     steps:
       - name: Check out the upstream commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,12 +98,17 @@ jobs:
           repository: wrong-nebula/sculta
           ref: ${{ inputs.commit }}
           path: sculta
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Check that the checkout is the pinned commit
         run: |
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character SHA"; exit 1; }
           [ "$(git -C sculta rev-parse HEAD)" = "$COMMIT" ] || { echo "::error::the checkout is not $COMMIT"; exit 1; }
+          # The commit must be part of the upstream default branch's history, not a commit of some fork or branch.
+          branch=$(git -C sculta remote show origin | sed -n 's/^ *HEAD branch: //p')
+          git -C sculta fetch --quiet origin "$branch"
+          git -C sculta merge-base --is-ancestor "$COMMIT" FETCH_HEAD || { echo "::error::$COMMIT is not reachable from upstream $branch"; exit 1; }
 
       - name: Install the musl tools
         if: runner.os == 'Linux'
@@ -80,8 +116,8 @@ jobs:
 
       - name: Install the Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal --target "$TARGET"
-          rustup default stable
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target "$TARGET"
+          rustup default "$RUST_VERSION"
 
       - name: Build the executable
         working-directory: sculta
@@ -112,6 +148,8 @@ jobs:
           cp sculta/LICENSE "$out/LICENSE-sculta.txt"
           version=$("$out/$asset" --version | awk '{print $2}')
           echo "$asset $version" > "$out/describe.txt"
+          digest=$(python3 -I -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$out/$asset")
+          echo "| ${{ matrix.artifact }} | \`$digest\` |" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the executable
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -124,7 +162,7 @@ jobs:
 
   release:
     name: Publish sculta-${{ inputs.version }}
-    needs: build
+    needs: [check, build]
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -150,7 +188,7 @@ jobs:
           cp "$RUNNER_TEMP"/artifacts/sculta-*/sculta-* "$release_dir/"
           cp "$RUNNER_TEMP/artifacts/sculta-linux-x64/LICENSE-sculta.txt" "$release_dir/"
           python3 -I - "$release_dir" "$VERSION" "$COMMIT" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/sculta-$VERSION/" <<'PY'
-          import hashlib, json, os, re, subprocess, sys
+          import glob, hashlib, json, os, re, sys
           directory, version, commit, base = sys.argv[1:5]
           assert re.fullmatch(r"[0-9a-f]{40}", commit), commit
           artifacts, upstream = {}, set()
@@ -159,13 +197,19 @@ jobs:
               path = os.path.join(directory, name)
               data = open(path, "rb").read()
               artifacts[key] = {"url": base + name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-          for describe in sorted(os.popen("cat " + directory + "/../artifacts/sculta-*/describe.txt").read().splitlines()):
-              upstream.add(describe.split()[1])
+          for path in sorted(glob.glob(os.path.join(directory, "..", "artifacts", "sculta-*", "describe.txt"))):
+              upstream.add(open(path).read().split()[1])
           assert len(upstream) == 1, upstream
           manifest = {"format": 1, "version": version, "sculta": upstream.pop(), "commit": commit, "artifacts": artifacts}
           open(os.path.join(directory, "manifest.json"), "w").write(json.dumps(manifest, indent=2) + "\n")
           PY
           cat "$release_dir/manifest.json"
+          {
+            echo "### Pin these SHA-256 digests in packages/gamedev/sculta/src/pin.ts (SCULTA_BINARY_SHA256)"
+            echo "| Platform | SHA-256 |"
+            echo "|---|---|"
+            jq -r '.artifacts | to_entries[] | "| \(.key) | `\(.value.sha256)` |"' "$release_dir/manifest.json"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # The release starts as a draft, which stays hidden until its assets are attached; publishing it creates the tag at
       # this run's commit. A draft that an earlier failed run left is moved to this run's commit and its assets are
@@ -181,14 +225,20 @@ jobs:
           tag="sculta-$VERSION"
           title="Sculta runtime $VERSION"
           notes="Sculta executables $VERSION for macOS arm64, Linux x64 (static musl), and Windows x64, built from https://github.com/wrong-nebula/sculta/tree/$COMMIT, which the Sculta plugin of WASD Engine downloads on first use. Sculta is licensed under GPL-3.0-or-later (LICENSE-sculta.txt); the corresponding source is the commit linked here, and the executable runs as a separate process. Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
-          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+          # Only "release not found" means that the release is absent; any other failure stops the run.
+          status=0
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || status=$?
+          if [ "$status" -eq 0 ]; then
             if [ "$draft" != true ]; then
               echo "::error::The release $tag is already published and must not change; dispatch a new runtime version."
               exit 1
             fi
             gh release edit "$tag" --target "$GITHUB_SHA"
-          else
+          elif [[ "$draft" == *"release not found"* ]]; then
             gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          else
+            echo "::error::Cannot look up the release $tag: $draft"
+            exit 1
           fi
           gh release upload "$tag" "$release_dir"/sculta-* "$release_dir/LICENSE-sculta.txt" --clobber
           gh release upload "$tag" "$release_dir/manifest.json" --clobber

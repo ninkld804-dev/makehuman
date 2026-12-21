@@ -39,9 +39,9 @@ describe('argument lists', () => {
     ])
   })
 
-  it('forbids file access when no root is given, and passes every evaluation option', () => {
-    expect(evalArguments({ strict: false, scene: true, critique: true, unit: 'mm', pivot: 'base', smooth: 0 }, { meshes: [] }, {})).toEqual([
-      'eval', '--no-strict', '--unit', 'mm', '--no-fs', '--scene', '--critique', '--pivot', 'base', '--smooth', '0', '-',
+  it('passes every evaluation option', () => {
+    expect(evalArguments({ strict: false, scene: true, critique: true, unit: 'mm', pivot: 'base', smooth: 0, fsRoot: '/work' }, { meshes: [] }, {})).toEqual([
+      'eval', '--no-strict', '--unit', 'mm', '--fs-root', '/work', '--scene', '--critique', '--pivot', 'base', '--smooth', '0', '-',
     ])
   })
 

@@ -4,7 +4,7 @@
  */
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import type { AttachmentId, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
@@ -14,28 +14,25 @@ import { ScultaRuntime } from '../src/runtime.ts'
 import { scultaToolDefinitions, type ScultaToolHost } from '../src/tools.ts'
 import { containing } from './helpers.ts'
 
-/** The runtime whose executable is the stand-in, with no install. */
-class FakeRuntime extends ScultaRuntime {
-  constructor(path: string) {
-    super({ dataRoot: tmpdir(), binaryPath: path, runtimeVersion: 'test', manifestUrl: 'https://example.test/manifest.json', manifestSha256: '', downloadTimeoutMs: 1 })
-  }
-}
-
 const FAKE = `#!/bin/sh
 printf '%s\\n' "$@" > "$SCULTA_FAKE_ARGS"
 input=$(cat)
 printf '%s' "$input" > "$SCULTA_FAKE_STDIN"
+write_outputs() {
+prev=""
+for arg in "$@"; do
+  case "$prev" in --out|--render|--draw|-o) if [ "$SCULTA_FAKE_SKIP" != "$arg" ]; then printf 'DATA' > "$arg"; fi ;; esac
+  prev="$arg"
+done
+}
+case "$input" in *PARTIAL*) write_outputs "$@"; echo 'ERR: late failure' >&2; exit 1 ;; esac
 case "$input" in *NONMANIFOLD*) echo 'WT!=ok NM=4'; exit 3 ;; esac
 case "$input" in *SYNTAX*) echo 'ERR: line 1: unknown identifier' >&2; exit 1 ;; esac
 case "$1" in
   spec) echo 'Sculta-Pipe (Z-up)'; exit 0 ;;
   inspect) echo 'OK [0.2ms]'; echo '- out: V=24'; exit 0 ;;
 esac
-prev=""
-for arg in "$@"; do
-  case "$prev" in --out|--render|--draw|-o) if [ "$SCULTA_FAKE_SKIP" != "$arg" ]; then printf 'DATA' > "$arg"; fi ;; esac
-  prev="$arg"
-done
+write_outputs "$@"
 echo 'OK [1.5ms] parts=1'
 echo '- part: V=24 F=26 WT=ok'
 `
@@ -68,9 +65,9 @@ describe.skipIf(process.platform === 'win32')('Sculta tools', () => {
     await chmod(join(root, 'fake-sculta'), 0o755)
     previews = []
     const host: ScultaToolHost = {
-      runtime: new FakeRuntime(join(root, 'fake-sculta')),
+      runtime: new ScultaRuntime({ dataRoot: root, binaryPath: join(root, 'fake-sculta'), runtimeVersion: 'test', manifestUrl: 'https://example.test/manifest.json', downloadTimeoutMs: 1 }),
       commandTimeoutMs: 10_000, downloadTimeoutMs: 1000, maxOutputBytes: 1 << 20, scratchRoot: join(root, 'scratch'),
-      resolve: requested => Promise.resolve(requested === undefined ? work : resolve(work, requested)),
+      workingDirectory: () => Promise.resolve(work),
     }
     await mkdir(work, { recursive: true })
     tools = new Map(scultaToolDefinitions(host, {
@@ -121,6 +118,43 @@ describe.skipIf(process.platform === 'win32')('Sculta tools', () => {
     await expect(call('sculta_eval', { script: 'a', smooth: 400 })).rejects.toThrow(/smooth/u)
     await expect(call('sculta_eval', { script: 'a', size: 9999 })).rejects.toThrow(/size/u)
     await expect(readFile(join(root, 'args.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('refuses a path outside the working directory, relative or absolute, before it starts Sculta', async () => {
+    const outside = join(root, 'elsewhere')
+    await expect(call('sculta_eval', { script: 'a', outputs: ['../escape.glb'] })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_eval', { script: 'a', outputs: [join(outside, 'a.glb')] })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_render', { script: 'a', path: '../a.png' })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_export', { input: '/etc/passwd', outputs: ['a.glb'] })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_export', { input: '../in.glb', outputs: ['a.glb'] })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_inspect', { input: '/etc/passwd' })).rejects.toThrow(/outside the working directory/u)
+    await expect(call('sculta_inspect', { input: '../a.glb' })).rejects.toThrow(/outside the working directory/u)
+    await expect(readFile(join(root, 'args.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(await readdir(root)).not.toContain('elsewhere')
+    // An absolute path inside the working directory is fine.
+    expect(await call('sculta_eval', { script: 'a', outputs: [join(work, 'in/a.glb')] })).toMatchObject({ files: [{ bytes: 4 }] })
+  })
+
+  it('makes no folder for an export whose arguments are invalid', async () => {
+    await expect(call('sculta_export', { script: 'a', outputs: ['new/a.txt'] })).rejects.toThrow(/no supported extension/u)
+    await expect(call('sculta_export', { script: '', outputs: ['new/a.glb'] })).rejects.toThrow(/script is empty/u)
+    await expect(call('sculta_export', { input: 'a.glb', outputs: ['new/a.glb'], voxelResolution: 1000 })).rejects.toThrow(/voxelResolution/u)
+    expect(await readdir(work)).toEqual([])
+  })
+
+  it('removes the outputs that a failed run left, and keeps those that existed before', async () => {
+    await writeFile(join(work, 'old.glb'), 'OLD')
+    await expect(call('sculta_eval', { script: 'PARTIAL', outputs: ['old.glb', 'fresh/new.glb', 'fresh/new.png'] })).rejects.toMatchObject({ code: 'SCULTA_SCRIPT_FAILED' })
+    expect(await readFile(join(work, 'old.glb'), 'utf8')).toBe('DATA')
+    await expect(stat(join(work, 'fresh/new.glb'))).rejects.toMatchObject({ code: 'ENOENT' })
+    await expect(stat(join(work, 'fresh/new.png'))).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('marks a render that keeps its PNG as unsafe to run beside another call', () => {
+    const render = tools.get('sculta_render')
+    expect(render?.isConcurrencySafe?.({ script: 'a' })).toBe(true)
+    expect(render?.isConcurrencySafe?.({ script: 'a', path: 'a.png' })).toBe(false)
+    expect(tools.get('sculta_eval')?.isConcurrencySafe?.({ script: 'a' }) ?? false).toBe(false)
   })
 
   it('fails when Sculta reports success but leaves an output unwritten', async () => {

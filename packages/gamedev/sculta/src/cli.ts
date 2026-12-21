@@ -105,8 +105,8 @@ export interface EvalOptions {
   readonly pivot?: Pivot
   /** Auto-smooth angle in degrees; 0 is flat. */
   readonly smooth?: number
-  /** Folder whose files a script may import; undefined forbids every file access of the script. */
-  readonly fsRoot?: string
+  /** Folder whose files a script may import: the Session's working directory. */
+  readonly fsRoot: string
 }
 
 /** Preview options. */
@@ -121,7 +121,7 @@ function sharedEvalFlags(options: EvalOptions): string[] {
   return [
     options.strict ? '--strict' : '--no-strict',
     ...options.unit === undefined ? [] : ['--unit', options.unit],
-    ...options.fsRoot === undefined ? ['--no-fs'] : ['--fs-root', options.fsRoot],
+    '--fs-root', options.fsRoot,
     ...options.scene ? ['--scene'] : [],
     ...options.critique ? ['--critique'] : [],
     ...options.pivot === undefined ? [] : ['--pivot', options.pivot],
@@ -311,6 +311,8 @@ export async function runProcess(executable: string, args: readonly string[], op
     }
     child.stdout.on('data', collect(out))
     child.stderr.on('data', collect(err))
+    child.stdout.on('error', (error) => { end(new ScultaError(`Cannot read Sculta's output: ${error.message}`, 'SCULTA_START_FAILED', { cause: error })) })
+    child.stderr.on('error', (error) => { end(new ScultaError(`Cannot read Sculta's output: ${error.message}`, 'SCULTA_START_FAILED', { cause: error })) })
     child.once('error', (error) => {
       failure ??= new ScultaError(`Cannot start Sculta at ${executable}: ${error.message}`, 'SCULTA_START_FAILED', { cause: error })
     })
@@ -320,8 +322,10 @@ export async function runProcess(executable: string, args: readonly string[], op
       if (failure !== undefined) reject(failure)
       else resolve({ code: code ?? 1, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') })
     })
-    // A process that exits without reading its input closes the pipe; its exit code says why.
-    child.stdin.on('error', (error) => { void error })
+    child.stdin.on('error', (error) => {
+      // A process that exits without reading its input closes the pipe (EPIPE); its exit code says why.
+      void error
+    })
     child.stdin.end(options.stdin ?? '')
   })
 }

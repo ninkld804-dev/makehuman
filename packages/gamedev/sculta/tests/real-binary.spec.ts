@@ -5,7 +5,7 @@
  */
 import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { isAbsolute, join, resolve } from 'node:path'
+import { join } from 'node:path'
 import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ScultaRuntime } from '../src/runtime.ts'
@@ -27,10 +27,10 @@ describe.skipIf(binary === '')('Sculta tools with the real executable', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'sculta-real-'))
     await mkdir(join(root, 'project'))
-    const runtime = new ScultaRuntime({ dataRoot: root, binaryPath: binary, runtimeVersion: 'test', manifestUrl: 'https://example.test/manifest.json', manifestSha256: '', downloadTimeoutMs: 1 })
+    const runtime = new ScultaRuntime({ dataRoot: root, binaryPath: binary, runtimeVersion: 'test', manifestUrl: 'https://example.test/manifest.json', downloadTimeoutMs: 1 })
     tools = new Map(scultaToolDefinitions({
       runtime, commandTimeoutMs: 30_000, downloadTimeoutMs: 1000, maxOutputBytes: 1 << 20, scratchRoot: join(root, 'scratch'),
-      resolve: requested => Promise.resolve(requested === undefined ? join(root, 'project') : isAbsolute(requested) ? requested : resolve(root, 'project', requested)),
+      workingDirectory: () => Promise.resolve(join(root, 'project')),
     }, {
       preview: async (_exec, load) => {
         await load(new AbortController().signal)

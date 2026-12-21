@@ -43,10 +43,9 @@ The Plugins page's Game tools tab lists the row, and its switch turns it off wit
 | `dataRoot` | none, required | Absolute folder for the downloaded runtime and for scratch previews |
 | `binaryPath` | `''` | Absolute Sculta executable that replaces the download; for a developer's own build |
 | `runtimeVersion` | `0.4.8-dev-wasd.1` | The runtime version the manifest must describe |
-| `manifestUrl` | the `sculta-<version>` release's `manifest.json` of this repository | Where the manifest comes from |
-| `manifestSha256` | `''` | SHA-256 the manifest's bytes must have; empty accepts any manifest, whose executables are still checked |
+| `manifestUrl` | the `sculta-<version>` release's `manifest.json` of this repository | Where the manifest comes from: https, or http on this computer |
 | `commandTimeoutMs` | `60000` | Time limit of one Sculta process |
-| `downloadTimeoutMs` | `300000` | Time added to the first call's limit for the download |
+| `downloadTimeoutMs` | `300000` | Time limit of the install, which the first call waits for and later callers share |
 | `maxOutputBytes` | `4194304` | Most text one process may print before it is ended |
 
 ### The tools
@@ -59,11 +58,11 @@ The Plugins page's Game tools tab lists the row, and its switch turns it off wit
 | `sculta_inspect` | Measures a file, or lints a script with the contact graph of its parts |
 | `sculta_spec` | Prints the language reference, about 500 tokens, or a deeper topic |
 
-Relative paths resolve against the Session's working directory. Scripts may read files only below the working directory (`--fs-root`). Sculta rejects results that are not watertight (strict mode, exit code 3) and writes nothing; `strict: false` shows them anyway.
+Every path, input or output, must lie inside the Session's working directory: `../x` and absolute paths elsewhere are refused before Sculta starts. Scripts may read files only below the working directory (`--fs-root`); a symbolic link inside it that points outside is not followed up. Sculta rejects results that are not watertight (strict mode, exit code 3) and writes nothing; `strict: false` shows them anyway.
 
 ### The runtime download
 
-The first tool call reads `manifest.json` of the release `sculta-<version>`, which [`wasd-sculta-runtime.yml`](../../../.github/workflows/wasd-sculta-runtime.yml) publishes. The manifest names the upstream commit, which must equal `SCULTA_UPSTREAM_COMMIT` in [`src/pin.ts`](src/pin.ts), and, for `<platform>-<arch>` such as `linux-x64`, the executable's URL, size, and SHA-256. The plugin streams the file while it checks both, makes it executable, and moves it to `<dataRoot>/runtime/<version>/<platform>-<arch>/`. A mismatch fails the call with `SCULTA_INTEGRITY` and installs nothing. Each process compares the installed file's SHA-256 with its record once before it runs it. Sculta is licensed under GPL-3.0-or-later; the release links the corresponding source and the executable runs as a separate process.
+The trust anchor is the SHA-256 of each platform's executable, pinned in source in `SCULTA_BINARY_SHA256` of [`src/pin.ts`](src/pin.ts), not the release server or the manifest. The first tool call reads `manifest.json` of the release `sculta-<version>`, which [`wasd-sculta-runtime.yml`](../../../.github/workflows/wasd-sculta-runtime.yml) publishes. The manifest supplies only the URL and size of `<platform>-<arch>` such as `linux-x64`; its commit must equal `SCULTA_UPSTREAM_COMMIT`, and its SHA-256 for the platform must equal the pinned one, or the install fails with `SCULTA_RUNTIME_MANIFEST`. The plugin streams the file into a staging file while it checks size and the pinned digest, makes it executable, and renames it to `<dataRoot>/runtime/<version>/<platform>-<arch>/sculta`; a mismatch fails with `SCULTA_INTEGRITY` and installs nothing. A platform whose pin is `null` has no published build yet and fails with `SCULTA_PLATFORM_UNAVAILABLE`; nothing unpinned runs, except the executable that `binaryPath` names, which is the developer's own and is not checked. Before every run the installed file is hashed against the pin, so a changed file fails with `SCULTA_INTEGRITY`; a process of the same user that swaps the file between that hash and the start is not caught. Processes that install at the same time take a lock file (`runtime/.install.lock`, stale after the limit plus a minute); the install runs under its own time limit, so one caller's cancellation does not stop it for the others. Sculta is licensed under GPL-3.0-or-later; the release links the corresponding source and the executable runs as a separate process.
 
 ### Why one process per call
 
@@ -86,7 +85,7 @@ The Plugins page's Game tools tab shows [`icon.svg`](icon.svg), a faceted solid 
 | File | Role |
 |---|---|
 | [`src/index.ts`](src/index.ts) | Config and tool registration |
-| [`src/pin.ts`](src/pin.ts) | The pinned upstream commit, runtime version, and manifest URL |
+| [`src/pin.ts`](src/pin.ts) | The pinned upstream commit, runtime version, manifest URL, and per-platform SHA-256 |
 | [`src/runtime.ts`](src/runtime.ts) | Finding, downloading, checking, and installing the executable |
 | [`src/cli.ts`](src/cli.ts) | Output planning, argument lists, the process runner, and exit codes |
 | [`src/tools.ts`](src/tools.ts) | The tool definitions and their result text |
@@ -152,7 +151,8 @@ These limits define what the tools offer; they are current package constraints.
 - **Not offered to connected agents** — the tools register for Sessions only, not on WASD Engine's MCP server.
 - **Pinned to a development commit** — the build has `sculta convert` and its 20 formats, which the latest tag v0.4.7 lacks; the pin moves to a tag once one has them.
 - **Executable size** — the pinned commit builds to about 5 MB, not the 1.7 MB that upstream states for its tag.
-- **Unsigned download** — the executable is checked against the manifest's SHA-256; on macOS the first run may need the quarantine attribute removed if the download path adds it.
+- **Digests pending for two platforms, and linux-x64 is a local build** — `darwin-arm64` and `win32-x64` are `null` in `pin.ts` until the workflow has run, and the `linux-x64` digest is of a local glibc build, so the workflow's static musl build must replace it; until then the managed install works only on a computer whose build matches, and `binaryPath` covers the rest.
+- **Unsigned download** — the executable is checked against the pinned SHA-256; on macOS the first run may need the quarantine attribute removed if the download path adds it.
 
 <a id="dev-note"></a>
 ### Dev Note
@@ -160,6 +160,6 @@ These limits define what the tools offer; they are current package constraints.
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-To pin a new build: dispatch `wasd-sculta-runtime.yml` with a new `version` and an upstream `commit`, then set `SCULTA_UPSTREAM_COMMIT`, `SCULTA_UPSTREAM_VERSION`, and `SCULTA_RUNTIME_VERSION` in `src/pin.ts`, and optionally `manifestSha256` in the overlay to the digest of the published `manifest.json`. Releases are never changed after publication. `inspect` takes no `--`; `convert` does. `eval --out` takes `.svg` only through `--draw`.
+To pin a new build: set `SCULTA_UPSTREAM_COMMIT`, `SCULTA_UPSTREAM_VERSION`, and `SCULTA_RUNTIME_VERSION` in `src/pin.ts` first, because the workflow's check job compares its inputs with them, and dispatch `wasd-sculta-runtime.yml` with that `version` and `commit`; then copy each platform's SHA-256 from the run's summary into `SCULTA_BINARY_SHA256`. The workflow requires the commit to be reachable from upstream's default branch. Releases are never changed after publication. `inspect` takes no `--`; `convert` does. `eval --out` takes `.svg` only through `--draw`.
 
 </details>

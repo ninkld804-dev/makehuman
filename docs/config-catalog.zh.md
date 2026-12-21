@@ -5069,7 +5069,7 @@ export interface Config {
 ## `@deepseek-ai/dsh-sculta`
 
 - `inject`: `tools` · `workingDirectory`
-- `source`: [`packages/gamedev/sculta/src/index.ts:34`](../packages/gamedev/sculta/src/index.ts)
+- `source`: [`packages/gamedev/sculta/src/index.ts:35`](../packages/gamedev/sculta/src/index.ts)
 
 ```ts config-catalog
 /** Deployment configuration of the Sculta tools. */
@@ -5080,13 +5080,14 @@ export interface Config {
   binaryPath: string
   /** Runtime version that the release manifest must describe. */
   runtimeVersion: string
-  /** URL of the release manifest of `runtimeVersion`. */
+  /**
+ * URL of the release manifest of `runtimeVersion`: https, or http on this computer. The manifest supplies URLs and sizes
+ * only; the executables' SHA-256 digests are pinned in `pin.ts`.
+ */
   manifestUrl: string
-  /** SHA-256 that the manifest's bytes must have; empty accepts any manifest, whose executables are still checked by size and SHA-256. */
-  manifestSha256: string
   /** Time limit of one Sculta process. */
   commandTimeoutMs: number
-  /** Time limit added to the first call for downloading the runtime. */
+  /** Time limit of installing the runtime, which the first call waits for and later callers share. */
   downloadTimeoutMs: number
   /** Most bytes of text that one Sculta process may print. */
   maxOutputBytes: number
